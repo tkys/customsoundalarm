@@ -34,7 +34,8 @@ struct StackOfferLogicTests {
         fadeIn: PlaylistFadeIn = .off,
         skipsHolidays: Bool = false,
         holidayRingOverrides: [String] = [],
-        skipDates: [String] = []
+        skipDates: [String] = [],
+        skipDisabledDate: String? = nil
     ) -> AlarmEntry {
         AlarmEntry(
             id: id,
@@ -50,7 +51,8 @@ struct StackOfferLogicTests {
             fadeIn: fadeIn,
             skipDates: skipDates,
             skipsHolidays: skipsHolidays,
-            holidayRingOverrides: holidayRingOverrides
+            holidayRingOverrides: holidayRingOverrides,
+            skipDisabledDate: skipDisabledDate
         )
     }
 
@@ -282,7 +284,7 @@ struct StackOfferLogicTests {
     }
 
     @Test
-    func entriesCopyTheSavedSettingsButDropBackupAndSkips() throws {
+    func entriesCopyTheSavedSettingsIncludingSkipsButDropBackup() throws {
         let playlistID = UUID()
         let saved = alarm(
             6,
@@ -296,7 +298,8 @@ struct StackOfferLogicTests {
             fadeIn: .fifteen,
             skipsHolidays: true,
             holidayRingOverrides: ["2026-12-25"],
-            skipDates: ["2026-12-01"]
+            skipDates: ["2026-12-01"],
+            skipDisabledDate: "2026-12-02"
         )
         let existing = alarm(6, 0)
         let offer = StackOffer(
@@ -324,9 +327,10 @@ struct StackOfferLogicTests {
         #expect(entries.allSatisfy { $0.fadeIn == .fifteen })
         #expect(entries.allSatisfy { $0.isEnabled })
         #expect(entries.allSatisfy { $0.backupMinutes == nil })
-        #expect(entries.allSatisfy { $0.skipDates.isEmpty })
-        #expect(entries.allSatisfy { !$0.skipsHolidays })
-        #expect(entries.allSatisfy { $0.holidayRingOverrides.isEmpty })
+        #expect(entries.allSatisfy { $0.skipDates == ["2026-12-01"] })
+        #expect(entries.allSatisfy { $0.skipsHolidays })
+        #expect(entries.allSatisfy { $0.holidayRingOverrides == ["2026-12-25"] })
+        #expect(entries.allSatisfy { $0.skipDisabledDate == "2026-12-02" })
         #expect(entries[0].hour == 6 && entries[0].minute == 10)
         #expect(entries[1].hour == 6 && entries[1].minute == 15)
     }

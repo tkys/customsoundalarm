@@ -139,10 +139,10 @@ enum StackOfferLogic {
                 backupMinutes: nil,
                 playlistID: saved.playlistID,
                 fadeIn: saved.fadeIn,
-                skipDates: [],
-                skipsHolidays: false,
-                holidayRingOverrides: [],
-                skipDisabledDate: nil
+                skipDates: saved.skipDates,
+                skipsHolidays: saved.skipsHolidays,
+                holidayRingOverrides: saved.holidayRingOverrides,
+                skipDisabledDate: saved.skipDisabledDate
             )
         }
     }
