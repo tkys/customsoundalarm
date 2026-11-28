@@ -50,6 +50,9 @@ struct AnalyticsEventsDocTests {
         "holiday_ring_override",
         "custom_sound_imported",
         "sound_analyzed",
+        "stack_offer_shown",
+        "stack_offer_accepted",
+        "stack_offer_undone",
         "feature_unlock_shown",
         "feature_unlock_action",
         "playlist_apply_shown",
@@ -148,6 +151,24 @@ struct AnalyticsEventsDocTests {
         #expect(analyzed.contains("source"))
         for key in ["has_music_sound", "has_voice_sound", "has_animal_sound"] {
             #expect(doc.contains("| `\(key)` |"))
+        }
+    }
+
+    @Test
+    func stackOfferAnalyticsAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let created = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `alarm_created` |") }
+        )
+        #expect(created.contains("stack_offer"))
+        #expect(created.contains("batch_id"))
+        #expect(created.contains("batch_index"))
+        for name in ["stack_offer_shown", "stack_offer_accepted", "stack_offer_undone"] {
+            let row = try #require(
+                doc.split(separator: "\n").first { $0.hasPrefix("| `\(name)` |") }
+            )
+            #expect(row.contains("interval"))
+            #expect(row.contains("count"))
         }
     }
 

@@ -446,6 +446,19 @@ enum AppGroup {
 #endif
     }
 
+    /// UIテスト用: 追加画面の初期時刻を「今からN分後」にする（DEBUGのみ・#198）。
+    /// 例: `-uitest-add-time-offset=120`
+    static var uitestAddAlarmTimeOffsetMinutes: Int? {
+#if DEBUG
+        guard let argument = CommandLine.arguments.first(where: {
+            $0.hasPrefix("-uitest-add-time-offset=")
+        }) else { return nil }
+        return Int(argument.dropFirst("-uitest-add-time-offset=".count))
+#else
+        return nil
+#endif
+    }
+
     /// UIテスト用: 共有シートの受け取りを1件 staging に置く（DEBUGのみ・#222）
     static var isUITestSeedShareImportAudio: Bool {
     #if DEBUG
@@ -678,6 +691,24 @@ enum AppGroup {
     static var isUITestSoundKindAnalysis: Bool {
     #if DEBUG
         CommandLine.arguments.contains("-uitest-sound-kind-analysis")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 5分前のオンのアラームを1本置く（#198）
+    static var isUITestSeedStackOffer: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-stack-offer")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 1時間以内に鳴る状態を作る（#198）
+    static var isUITestSeedStackOfferSoon: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-stack-offer-soon")
     #else
         false
     #endif

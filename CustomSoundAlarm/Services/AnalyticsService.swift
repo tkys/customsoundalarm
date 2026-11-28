@@ -34,6 +34,7 @@ enum AlarmEditedVia: String, Sendable, CaseIterable {
 /// アラーム作成の入口（#231）
 enum AlarmCreatedSource: String, Sendable, CaseIterable {
     case emptyQuick = "empty_quick"
+    case stackOffer = "stack_offer"
 }
 
 /// 許可バナーの行動の段階（#239）
@@ -64,8 +65,19 @@ enum AnalyticsEvent: Sendable {
         timeSuggestionUsed: Bool = false,
         carriedOver: Bool = false,
         context: AlarmEventContext? = nil,
-        source: AlarmCreatedSource? = nil
+        source: AlarmCreatedSource? = nil,
+        batchID: UUID? = nil,
+        batchIndex: Int? = nil
     )
+
+    /// 連続アラームの提案を出した（#198）
+    case stackOfferShown(interval: Int, count: Int)
+
+    /// 連続アラームの提案を押して足した（#198）
+    case stackOfferAccepted(interval: Int, count: Int)
+
+    /// 足した連続アラームを取り消した（#198）
+    case stackOfferUndone(interval: Int, count: Int)
 
     /// カスタムサウンドのインポート成功
     /// - source: "video" または "audio"
@@ -439,6 +451,9 @@ enum AnalyticsEvent: Sendable {
     var name: String {
         switch self {
         case .alarmCreated: return "alarm_created"
+        case .stackOfferShown: return "stack_offer_shown"
+        case .stackOfferAccepted: return "stack_offer_accepted"
+        case .stackOfferUndone: return "stack_offer_undone"
         case .customSoundImported: return "custom_sound_imported"
         case .soundAnalyzed: return "sound_analyzed"
         case .soundPreviewPlayed: return "sound_preview_played"
@@ -542,7 +557,9 @@ enum AnalyticsEvent: Sendable {
             timeSuggestionUsed,
             carriedOver,
             context,
-            source
+            source,
+            batchID,
+            batchIndex
         ):
             var d: [String: Any] = [
                 "has_custom_sound": hasCustomSound,
@@ -556,7 +573,13 @@ enum AnalyticsEvent: Sendable {
             ]
             if let context { d.merge(context.properties) { _, new in new } }
             if let source { d["source"] = source.rawValue }
+            if let batchID { d["batch_id"] = batchID.uuidString }
+            if let batchIndex { d["batch_index"] = batchIndex }
             return d
+        case let .stackOfferShown(interval, count),
+             let .stackOfferAccepted(interval, count),
+             let .stackOfferUndone(interval, count):
+            return ["interval": interval, "count": count]
         case let .customSoundImported(
             source,
             peakDbBucket,
@@ -1413,6 +1436,28 @@ enum AlarmSaveAnalytics {
             soundChanged: soundChanged,
             via: via,
             context: context
+        )
+    }
+
+    /// 連続アラームで足した1本の alarm_created を作る（#198）。
+    static func createdEvent(
+        entry: AlarmEntry,
+        context: AlarmEventContext,
+        source: AlarmCreatedSource? = nil,
+        batchID: UUID? = nil,
+        batchIndex: Int? = nil
+    ) -> AnalyticsEvent {
+        .alarmCreated(
+            hasCustomSound: hasCustomSound(entry),
+            isRepeating: !entry.repeatWeekdays.isEmpty,
+            snoozeMinutes: entry.snoozeMinutes,
+            backupMinutes: entry.backupMinutes ?? 0,
+            soundMode: AlarmSoundModeResolver.soundMode(for: entry),
+            fadeIn: entry.fadeIn,
+            context: context,
+            source: source,
+            batchID: batchID,
+            batchIndex: batchIndex
         )
     }
 

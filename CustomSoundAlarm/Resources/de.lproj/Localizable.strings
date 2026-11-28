@@ -391,6 +391,9 @@
 "playlist_apply_title" = "Wecker auswählen";
 "playlist_apply_later" = "Später";
 "playlist_apply_apply" = "Verwenden";
+"stack_offer_button_fmt" = "Noch %2$d, alle %1$d Min.";
+"stack_offer_added_fmt" = "%d Wecker hinzugefügt";
+"stack_offer_undo" = "Rückgängig";
 "volume_notice" = "Lauter gemacht, damit du es gut hörst.";
 "permission_banner_title" = "Alarm-Berechtigung ist aus";
 "permission_banner_allow" = "Einschalten";

@@ -1,0 +1,102 @@
+import XCTest
+
+@MainActor
+final class StackOfferUITests: XCTestCase {
+
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    private func launch(seeding: String?, offsetMinutes: Int) {
+        var arguments = [
+            "-uitest-add-time-offset=\(offsetMinutes)",
+            "-uitest-open-add-alarm",
+            "-uitest-skip-alarm-sync",
+            "-uitest-force-light",
+            "-AppleLanguages", "(ja)",
+            "-AppleLocale", "ja_JP"
+        ]
+        if let seeding {
+            arguments.append(seeding)
+        }
+        app.launchArguments = arguments
+        app.launch()
+    }
+
+    private func saveNewAlarm() {
+        XCTAssertTrue(
+            app.buttons["addAlarm.save"].waitForExistence(timeout: 15),
+            app.debugDescription
+        )
+        app.buttons["addAlarm.save"].tap()
+        XCTAssertTrue(
+            app.buttons["alarmList.add"].waitForExistence(timeout: 15),
+            "alarm list should be back: \(app.debugDescription)"
+        )
+    }
+
+    private func rowQuery() -> XCUIElementQuery {
+        app.switches.matching(identifier: "alarm.row")
+    }
+
+    private func waitForRowCount(_ count: Int, timeout: TimeInterval = 10) -> Bool {
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "count == %d", count),
+            object: rowQuery()
+        )
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// 2本目の保存で提案が出て、押すと2本並び、取り消すと戻る。
+    func testSecondAlarmShowsOfferAddsTwoAndUndo() {
+        launch(seeding: "-uitest-seed-stack-offer", offsetMinutes: 120)
+        saveNewAlarm()
+
+        let offer = app.buttons["alarm.stackOffer"]
+        XCTAssertTrue(
+            offer.waitForExistence(timeout: 15),
+            "stack offer should appear: \(app.debugDescription)"
+        )
+        XCTAssertTrue(waitForRowCount(2), "expected existing + saved: \(app.debugDescription)")
+
+        // 提案の行の下端へ寄せる動きが終わってから押す（#198 レビュー）
+        Thread.sleep(forTimeInterval: 0.5)
+        offer.tap()
+        XCTAssertTrue(
+            app.buttons["alarm.stackUndo"].waitForExistence(timeout: 10),
+            "undo should appear after adding: \(app.debugDescription)"
+        )
+        XCTAssertTrue(waitForRowCount(4), "expected two more alarms: \(app.debugDescription)")
+
+        app.buttons["alarm.stackUndo"].tap()
+        XCTAssertTrue(waitForRowCount(2), "undo should remove the two added alarms: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons["alarm.stackUndo"].exists)
+        XCTAssertFalse(app.buttons["alarm.stackOffer"].exists)
+    }
+
+    /// 1本目の保存では提案を出さない。
+    func testFirstAlarmDoesNotShowOffer() {
+        launch(seeding: nil, offsetMinutes: 120)
+        saveNewAlarm()
+
+        XCTAssertFalse(
+            app.buttons["alarm.stackOffer"].waitForExistence(timeout: 5),
+            "first alarm should not show the offer: \(app.debugDescription)"
+        )
+    }
+
+    /// 1時間以内に鳴るアラームでは提案を出さない。
+    func testAlarmWithinOneHourDoesNotShowOffer() {
+        launch(seeding: "-uitest-seed-stack-offer-soon", offsetMinutes: 30)
+        saveNewAlarm()
+
+        XCTAssertFalse(
+            app.buttons["alarm.stackOffer"].waitForExistence(timeout: 5),
+            "an alarm within one hour should not show the offer: \(app.debugDescription)"
+        )
+    }
+}

@@ -452,6 +452,31 @@ struct AnalyticsEventTests {
         #expect(props["source"] as? String == "empty_quick")
     }
 
+    @Test
+    func stackOfferAlarmCreatedCarriesBatch() {
+        let batchID = UUID()
+        let props = AnalyticsEvent.alarmCreated(
+            hasCustomSound: false,
+            isRepeating: false,
+            snoozeMinutes: 9,
+            source: .stackOffer,
+            batchID: batchID,
+            batchIndex: 2
+        ).properties
+        #expect(props["source"] as? String == "stack_offer")
+        #expect(props["batch_id"] as? String == batchID.uuidString)
+        #expect(props["batch_index"] as? Int == 2)
+    }
+
+    @Test
+    func stackOfferEventsCarryIntervalAndCount() {
+        let shown = AnalyticsEvent.stackOfferShown(interval: 5, count: 2).properties
+        #expect(shown["interval"] as? Int == 5)
+        #expect(shown["count"] as? Int == 2)
+        #expect(AnalyticsEvent.stackOfferAccepted(interval: 5, count: 2).properties["interval"] as? Int == 5)
+        #expect(AnalyticsEvent.stackOfferUndone(interval: 5, count: 2).properties["count"] as? Int == 2)
+    }
+
     // MARK: test_ring_scheduled / test_ring_stopped (#109)
 
     @Test
@@ -760,6 +785,9 @@ struct AnalyticsEventTests {
             .customSoundImported(source: .video),
             .customSoundImported(source: .audio),
             .soundAnalyzed(contentKind: .cat, bpmBucket: "none", trigger: .backfill),
+            .stackOfferShown(interval: 5, count: 2),
+            .stackOfferAccepted(interval: 5, count: 2),
+            .stackOfferUndone(interval: 5, count: 2),
             .soundPreviewPlayed(source: .selectTap),
             .alarmSkipSet(scope: .day, days: 1, alarmCount: 1),
             .alarmSkipUndone,

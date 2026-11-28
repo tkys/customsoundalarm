@@ -373,6 +373,37 @@ struct CustomSoundAlarmApp: App {
                         }
                     }
 
+                    // UIテスト用: 5分前のオンのアラームを1本置く（#198）
+                    if AppGroup.isUITestSeedStackOffer || AppGroup.isUITestSeedStackOfferSoon {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        PlaylistStore.shared.resetForUITest()
+                        SoundStore.shared.resetForUITest()
+                        SoundStore.shared.resetPresetNamesForUITest()
+                        AppGroup.dismissedPresetFileNames = []
+                        AppGroup.playlistUnlockShown = true
+
+                        let offset = AppGroup.uitestAddAlarmTimeOffsetMinutes
+                            ?? (AppGroup.isUITestSeedStackOfferSoon ? 30 : 120)
+                        if let date = Calendar.current.date(
+                            byAdding: .minute,
+                            value: offset - 5,
+                            to: Date()
+                        ) {
+                            let components = Calendar.current.dateComponents(
+                                [.hour, .minute],
+                                from: date
+                            )
+                            AlarmStore.shared.add(AlarmEntry(
+                                hour: components.hour ?? 9,
+                                minute: components.minute ?? 0,
+                                isEnabled: true,
+                                label: "Existing",
+                                soundFileName: "PresetBell.caf"
+                            ))
+                        }
+                    }
+
                     // UIテスト用: 1.8.5 より前から2つ以上の音を取り込んでいた状態（#280）
                     if AppGroup.isUITestSeedExistingUnlock
                         || AppGroup.isUITestSeedExistingUnlockOneSound

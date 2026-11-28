@@ -32,6 +32,14 @@ final class AlarmScheduler {
 
     private(set) var scheduledAlarmCount: Int = 0
 
+    /// いま AlarmKit に登録されている数（本体・寝過ごし防止・試しアラーム）。
+    /// 連続アラームの提案で、上限に近いかを判断する（#198）。
+    var registeredAlarmCount: Int {
+        alarmIDMap.count
+            + backupAlarmIDMap.count
+            + AppGroup.testAlarmRecords.count
+    }
+
     /// 試しに鳴らすボタンの権限状態（#109）
     private(set) var testRingPermission: TestRingPermission = .unknown
 
