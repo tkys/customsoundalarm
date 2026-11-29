@@ -42,6 +42,9 @@ private struct AlarmSpotlightRequest: Equatable {
     let untilRing: PendingUntilRing?
     /// 保存直後に出す連続アラームの提案（#198）
     let stackOffer: StackOffer?
+    /// 「あと2本」で足した行を入れるときの、範囲の始まり（保存した行・#336）。
+    /// nil なら従来どおり `alarmIDs` の先頭の行だけを見る。
+    let scrollAnchorAlarmID: UUID?
 }
 
 /// 自分で動かすスクロールの開始・終了位置（#282 レビュー）。
@@ -1307,7 +1310,8 @@ struct ContentView: View {
             insertAfterScroll: insertAfterScroll,
             revealInPlace: revealInPlace,
             untilRing: untilRing,
-            stackOffer: stackOffer
+            stackOffer: stackOffer,
+            scrollAnchorAlarmID: nil
         )
     }
 
@@ -1376,9 +1380,23 @@ struct ContentView: View {
                 properties: AlarmSaveAnalytics.hoursUntilProperties(for: entry)
             )
         }
-        addedStackAlarmIDs = entries.map(\.id)
+        let addedIDs = entries.map(\.id)
+        addedStackAlarmIDs = addedIDs
         AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+
+        // 足した行は、保存したときと同じ「すき間が開いて光る」入り方にする（#336）。
+        // 前の演出（保存した行）が残っていたら、その行は出し切ってから次へ。
+        if !pendingRevealAlarmIDs.isEmpty {
+            revealedAlarmIDs.formUnion(pendingRevealAlarmIDs)
+            shownRevealAlarmIDs.formUnion(pendingRevealAlarmIDs)
+            pendingRevealAlarmIDs.removeAll()
+        }
+        addedIDs.forEach { measuredRevealHeights.removeValue(forKey: $0) }
+        shownRevealAlarmIDs.subtract(addedIDs)
+        revealedAlarmIDs.subtract(addedIDs)
+        pendingRevealAlarmIDs.formUnion(addedIDs)
         syncDisplayedAlarms()
+
         AnalyticsService.shared.capture(.stackOfferAccepted(
             interval: offer.intervalMinutes,
             count: offer.count
@@ -1393,10 +1411,26 @@ struct ContentView: View {
             for: saved.id,
             stackAction: .undo
         )
+
+        // 保存した行から足した最後の行までを、スクロールしてから開いて光らせる（#336）
+        spotlightRequest = AlarmSpotlightRequest(
+            alarmIDs: addedIDs,
+            startOffset: listScrollView?.contentOffset.y ?? 0,
+            insertAfterScroll: false,
+            revealInPlace: true,
+            untilRing: nil,
+            stackOffer: nil,
+            scrollAnchorAlarmID: saved.id
+        )
     }
 
     private func undoStackOffer() {
+        // 足した行の演出中なら止める。取り消しではスクロールしない（#336）
+        spotlightRequest = nil
         let ids = Set(addedStackAlarmIDs)
+        pendingRevealAlarmIDs.subtract(ids)
+        revealedAlarmIDs.subtract(ids)
+        shownRevealAlarmIDs.subtract(ids)
         let entries = StackOfferLogic.entriesToRemove(
             from: alarmStore.alarms,
             ids: ids
@@ -1639,6 +1673,128 @@ struct ContentView: View {
         return SpotlightScrollTarget(from: from, to: clamped, isVisible: isVisible)
     }
 
+    /// #282 のスクロールを1回行う。見えているなら動かさず、距離に応じた時間で送る。
+    private func scrollForSpotlight(
+        _ scrollView: UIScrollView,
+        target: SpotlightScrollTarget
+    ) async {
+        guard !target.isVisible, abs(target.to - target.from) >= 0.5 else { return }
+        if reduceMotion {
+            scrollView.setContentOffset(
+                CGPoint(x: scrollView.contentOffset.x, y: target.to),
+                animated: false
+            )
+        } else {
+            let duration = RowSpotlightTiming.scrollDuration(
+                for: abs(target.to - target.from)
+            )
+            await withTaskCancellationHandler {
+                await scrollAnimator.animate(
+                    scrollView: scrollView,
+                    from: target.from,
+                    to: target.to,
+                    duration: duration
+                )
+            } onCancel: {
+                Task { @MainActor in
+                    scrollAnimator.stop()
+                }
+            }
+        }
+    }
+
+    /// 「あと2本」で足した行を、保存した行から最後の行まで見せるための位置（#336）。
+    ///
+    /// 足した行は高さ0ですき間を開ける前なので、測った自然な高さから
+    /// 開いたあとの下端を出す。範囲は保存した行と足した行の、いちばん上といちばん下。
+    private func stackOfferScrollTarget(
+        anchorID: UUID,
+        addedIDs: [UUID],
+        scrollView: UIScrollView
+    ) -> SpotlightScrollTarget? {
+        guard spotlightViewport.height > 0,
+              let collectionView = scrollView as? UICollectionView,
+              !addedIDs.isEmpty
+        else { return nil }
+
+        let offsetBeforeLayout = scrollView.contentOffset.y
+        collectionView.collectionViewLayout.invalidateLayout()
+        collectionView.layoutIfNeeded()
+        scrollView.setContentOffset(
+            CGPoint(x: scrollView.contentOffset.x, y: offsetBeforeLayout),
+            animated: false
+        )
+
+        let leadingRows = (permissionBannerStatus != nil ? 1 : 0)
+            + (activeGlobalSkip != nil ? 1 : 0)
+        func indexOf(_ id: UUID) -> Int? {
+            displayedAlarms.firstIndex(where: { $0.id == id })
+        }
+        func attributes(at index: Int) -> UICollectionViewLayoutAttributes? {
+            let indexPath = IndexPath(row: leadingRows + index, section: 0)
+            return collectionView.layoutAttributesForItem(at: indexPath)
+                ?? collectionView.collectionViewLayout.layoutAttributesForItem(at: indexPath)
+        }
+
+        guard let anchorIndex = indexOf(anchorID) else { return nil }
+        let indices = [anchorIndex] + addedIDs.compactMap(indexOf)
+        guard let minIndex = indices.min(),
+              let maxIndex = indices.max(),
+              let minAttributes = attributes(at: minIndex),
+              let maxAttributes = attributes(at: maxIndex),
+              let anchorAttributes = attributes(at: anchorIndex)
+        else { return nil }
+
+        // 行の高さのうち、中身の外側（List の行の余白）。足した行の高さは
+        // 測った中身の高さ + この余白で見積もる。
+        let anchorContentHeight = alarmFrameStore.frame(for: anchorID)?.height ?? 0
+        let rowGap = max(0, anchorAttributes.frame.height - anchorContentHeight)
+        let fallbackRowHeight = anchorAttributes.frame.height
+
+        var extraHeight: CGFloat = 0
+        for id in addedIDs {
+            guard let index = indexOf(id), let attributes = attributes(at: index) else {
+                continue
+            }
+            let naturalHeight = measuredRevealHeights[id] ?? 0
+            let finalHeight = naturalHeight > 0
+                ? naturalHeight + rowGap
+                : fallbackRowHeight
+            extraHeight += max(0, finalHeight - attributes.frame.height)
+        }
+
+        let target = StackOfferScrollLogic.target(
+            rangeTop: minAttributes.frame.minY,
+            rangeBottom: maxAttributes.frame.maxY + extraHeight,
+            anchorTop: anchorAttributes.frame.minY,
+            currentOffset: scrollView.contentOffset.y,
+            boundsHeight: scrollView.bounds.height,
+            adjustedTop: scrollView.adjustedContentInset.top,
+            adjustedBottom: scrollView.adjustedContentInset.bottom,
+            contentHeight: collectionView.contentSize.height + extraHeight,
+            inset: RowSpotlightTiming.minimumVisibleInset
+        )
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] stack from=%.1f to=%.1f range=%.1f...%.1f extra=%.1f visible=%d",
+                Double(scrollView.contentOffset.y),
+                Double(target.offset),
+                Double(minAttributes.frame.minY),
+                Double(maxAttributes.frame.maxY + extraHeight),
+                Double(extraHeight),
+                target.isVisible ? 1 : 0
+            )
+        )
+        #endif
+        return SpotlightScrollTarget(
+            from: scrollView.contentOffset.y,
+            to: target.offset,
+            isVisible: target.isVisible
+        )
+    }
+
     /// 開く行の中身の自然な高さが測れるまで待つ（#282 レビュー）。
     /// 測れる前に `revealed` にすると、高さ0から自然な高さへ跳んでしまう。
     private func waitForRevealMeasurement(
@@ -1692,42 +1848,38 @@ struct ContentView: View {
         // UIScrollView を CADisplayLink で自分で動かす（#282 レビュー）
         var handledByCustomScroll = false
         if let scrollView = listScrollView {
-            // シートが閉じた直後はバーの余白がまだ確定していないことがある。
-            // 止まった位置でもう一度確かめ、ずれていたら合わせ直す（最大2回）。
-            for pass in 0..<2 {
-                guard let target = spotlightScrollTarget(
-                    for: first,
-                    scrollView: scrollView,
-                    startOffset: pass == 0
-                        ? request.startOffset
-                        : scrollView.contentOffset.y,
-                    rowIsInserted: !request.insertAfterScroll
-                ) else { break }
-                handledByCustomScroll = true
-                // 見えているなら送らない。送る場合も「見えるところまで」の最小距離だけ
-                guard !target.isVisible, abs(target.to - target.from) >= 0.5 else {
-                    break
+            if let anchorID = request.scrollAnchorAlarmID {
+                // 「あと2本」で足した行。自然な高さを測ってから、
+                // 保存した行から最後の行までのスクロール先を決める（#336）
+                await waitForRevealMeasurement(ids)
+                guard !Task.isCancelled else { return }
+                if let target = stackOfferScrollTarget(
+                    anchorID: anchorID,
+                    addedIDs: ids,
+                    scrollView: scrollView
+                ) {
+                    handledByCustomScroll = true
+                    await scrollForSpotlight(scrollView, target: target)
+                    guard !Task.isCancelled else { return }
                 }
-                let distance = abs(target.to - target.from)
-                if reduceMotion {
-                    scrollView.setContentOffset(
-                        CGPoint(x: scrollView.contentOffset.x, y: target.to),
-                        animated: false
-                    )
-                } else {
-                    let duration = RowSpotlightTiming.scrollDuration(for: distance)
-                    await withTaskCancellationHandler {
-                        await scrollAnimator.animate(
-                            scrollView: scrollView,
-                            from: target.from,
-                            to: target.to,
-                            duration: duration
-                        )
-                    } onCancel: {
-                        Task { @MainActor in
-                            scrollAnimator.stop()
-                        }
+            } else {
+                // シートが閉じた直後はバーの余白がまだ確定していないことがある。
+                // 止まった位置でもう一度確かめ、ずれていたら合わせ直す（最大2回）。
+                for pass in 0..<2 {
+                    guard let target = spotlightScrollTarget(
+                        for: first,
+                        scrollView: scrollView,
+                        startOffset: pass == 0
+                            ? request.startOffset
+                            : scrollView.contentOffset.y,
+                        rowIsInserted: !request.insertAfterScroll
+                    ) else { break }
+                    handledByCustomScroll = true
+                    // 見えているなら送らない。送る場合も「見えるところまで」の最小距離だけ
+                    guard !target.isVisible, abs(target.to - target.from) >= 0.5 else {
+                        break
                     }
+                    await scrollForSpotlight(scrollView, target: target)
                     guard !Task.isCancelled else { return }
                 }
             }

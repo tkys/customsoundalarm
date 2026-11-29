@@ -373,8 +373,10 @@ struct CustomSoundAlarmApp: App {
                         }
                     }
 
-                    // UIテスト用: 5分前のオンのアラームを1本置く（#198）
-                    if AppGroup.isUITestSeedStackOffer || AppGroup.isUITestSeedStackOfferSoon {
+                    // UIテスト用: 5分前のオンのアラームを置く（#198 / #336）
+                    if AppGroup.isUITestSeedStackOffer
+                        || AppGroup.isUITestSeedStackOfferSoon
+                        || AppGroup.isUITestSeedStackOfferLong {
                         AppGroup.hasCompletedOnboarding = true
                         AlarmStore.shared.resetForUITest()
                         PlaylistStore.shared.resetForUITest()
@@ -385,11 +387,14 @@ struct CustomSoundAlarmApp: App {
 
                         let offset = AppGroup.uitestAddAlarmTimeOffsetMinutes
                             ?? (AppGroup.isUITestSeedStackOfferSoon ? 10 : 120)
-                        if let date = Calendar.current.date(
-                            byAdding: .minute,
-                            value: offset - 5,
-                            to: Date()
-                        ) {
+                        // 長い一覧では、保存した行がいちばん下に来るように前の時刻へ8本置く
+                        let count = AppGroup.isUITestSeedStackOfferLong ? 8 : 1
+                        for index in 1...count {
+                            guard let date = Calendar.current.date(
+                                byAdding: .minute,
+                                value: offset - 5 * index,
+                                to: Date()
+                            ) else { continue }
                             let components = Calendar.current.dateComponents(
                                 [.hour, .minute],
                                 from: date
