@@ -391,6 +391,9 @@
 "playlist_apply_title" = "Choisir les alarmes";
 "playlist_apply_later" = "Plus tard";
 "playlist_apply_apply" = "Utiliser";
+"stack_offer_button_fmt" = "Encore %2$d, toutes les %1$d min";
+"stack_offer_added_fmt" = "%d alarmes ajoutées";
+"stack_offer_undo" = "Annuler";
 "volume_notice" = "Volume augmenté pour mieux l’entendre.";
 "permission_banner_title" = "L’autorisation des alarmes est désactivée";
 "permission_banner_allow" = "Activer";

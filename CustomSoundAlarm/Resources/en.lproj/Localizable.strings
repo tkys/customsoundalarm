@@ -391,6 +391,9 @@
 "playlist_apply_title" = "Choose alarms";
 "playlist_apply_later" = "Not now";
 "playlist_apply_apply" = "Use";
+"stack_offer_button_fmt" = "%2$d more, every %1$d min";
+"stack_offer_added_fmt" = "%d alarms added";
+"stack_offer_undo" = "Undo";
 "volume_notice" = "Made louder so it's easy to hear.";
 "permission_banner_title" = "Alarm permission is off";
 "permission_banner_allow" = "Turn On";

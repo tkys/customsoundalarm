@@ -391,6 +391,9 @@
 "playlist_apply_title" = "Vybrat budíky";
 "playlist_apply_later" = "Teď ne";
 "playlist_apply_apply" = "Použít";
+"stack_offer_button_fmt" = "Ještě %2$d, každých %1$d min";
+"stack_offer_added_fmt" = "Přidány %d budíky";
+"stack_offer_undo" = "Zpět";
 "volume_notice" = "Zvýšili jsme hlasitost, aby to bylo lépe slyšet.";
 "permission_banner_title" = "Oprávnění k budíkům je vypnuté";
 "permission_banner_allow" = "Zapnout";

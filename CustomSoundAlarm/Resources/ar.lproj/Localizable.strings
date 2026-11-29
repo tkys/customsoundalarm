@@ -391,6 +391,9 @@
 "playlist_apply_title" = "اختيار المنبهات";
 "playlist_apply_later" = "لاحقًا";
 "playlist_apply_apply" = "استخدام";
+"stack_offer_button_fmt" = "%2$d إضافيان كل %1$d دقائق";
+"stack_offer_added_fmt" = "تمت إضافة %d منبهات";
+"stack_offer_undo" = "تراجع";
 "volume_notice" = "رفعنا مستوى الصوت ليسهل سماعه.";
 "permission_banner_title" = "إذن المنبهات غير مفعّل";
 "permission_banner_allow" = "تفعيل";

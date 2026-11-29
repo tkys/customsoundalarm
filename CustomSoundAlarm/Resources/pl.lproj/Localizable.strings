@@ -391,6 +391,9 @@
 "playlist_apply_title" = "Wybierz budziki";
 "playlist_apply_later" = "Nie teraz";
 "playlist_apply_apply" = "Użyj";
+"stack_offer_button_fmt" = "Jeszcze %2$d, co %1$d min";
+"stack_offer_added_fmt" = "Dodano %d budzików";
+"stack_offer_undo" = "Cofnij";
 "volume_notice" = "Zwiększyliśmy głośność, żeby było lepiej słychać.";
 "permission_banner_title" = "Uprawnienie do alarmów jest wyłączone";
 "permission_banner_allow" = "Włącz";

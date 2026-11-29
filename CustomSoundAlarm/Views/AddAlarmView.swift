@@ -45,7 +45,7 @@ struct AlarmDetailView: View {
     /// 保存したアラーム（#282: 一覧でその行に寄せるため）。
     /// 第2引数は光らせるか（新規作成、または時刻を変えた編集だけ true）。
     /// 第3引数は次に鳴るまでの1文を出すか（時刻・曜日・休み・オン/オフを変えた保存・#289）。
-    var onSaved: ((AlarmEntry, Bool, Bool) -> Void)?
+    var onSaved: ((AlarmEntry, Bool, Bool, StackOffer?) -> Void)?
     /// 新規作成時に引き継いだ値（#206）
     private let carryOver: AlarmCarryOver
     /// プレイリストを作った直後に、そのプレイリストを選んだ状態で開く（#324）
@@ -114,7 +114,7 @@ struct AlarmDetailView: View {
         initialSound: AlarmSound? = nil,
         initialPlaylistID: UUID? = nil,
         onClose: (() -> Void)? = nil,
-        onSaved: ((AlarmEntry, Bool, Bool) -> Void)? = nil
+        onSaved: ((AlarmEntry, Bool, Bool, StackOffer?) -> Void)? = nil
     ) {
         self.mode = mode
         self.initialImport = initialImport
@@ -164,7 +164,9 @@ struct AlarmDetailView: View {
             // UIテスト・録画用: 追加画面の初期時刻を固定する（DEBUGのみ・#282）
             let presetTime = AppGroup.uitestAddAlarmTime
                 .flatMap { Calendar.current.date(from: $0) }
-            startTime = presetTime ?? Date()
+            let offsetTime = AppGroup.uitestAddAlarmTimeOffsetMinutes
+                .flatMap { Calendar.current.date(byAdding: .minute, value: $0, to: Date()) }
+            startTime = presetTime ?? offsetTime ?? Date()
             startLabel = String(localized: "alarm_placeholder")
             // 前回保存時に使った音をデフォルト選択（存在しない/削除済みなら nil）
             let lastUsedSound = SoundUsageHistory.lastUsedFileName.flatMap { fileName in
@@ -1402,6 +1404,7 @@ struct AlarmDetailView: View {
         }
 
         let savedEntry: AlarmEntry
+        var savedStackOffer: StackOffer?
 
         switch mode {
         case .add:
@@ -1421,6 +1424,14 @@ struct AlarmDetailView: View {
                 skipDates: Array(skipDates).sorted()
             )
             alarmStore.add(entry)
+            let stackOffer = StackOfferLogic.offer(
+                for: entry,
+                alarms: alarmStore.alarms,
+                now: Date(),
+                isNew: true,
+                registeredAlarmCount: AlarmScheduler.shared.registeredAlarmCount
+            )
+            savedStackOffer = stackOffer
             AnalyticsService.shared.capture(
                 .alarmCreated(
                     hasCustomSound: hasCustomSound,
@@ -1442,7 +1453,9 @@ struct AlarmDetailView: View {
                         suggestionIndex: timeSuggestionIndex,
                         secondsToSave: max(0, Int(Date().timeIntervalSince(openedAt))),
                         prevAlarmTime: nil
-                    )
+                    ),
+                    batchID: stackOffer?.batchID,
+                    batchIndex: stackOffer == nil ? nil : 0
                 ),
                 properties: AlarmSaveAnalytics.hoursUntilProperties(for: entry)
             )
@@ -1526,7 +1539,7 @@ struct AlarmDetailView: View {
         )
 
         // 保存した時点で一覧側へ知らせ、シートが閉じるまでは行を出さない（#282 レビュー）
-        onSaved?(savedEntry, shouldSpotlight, shouldAnnounce)
+        onSaved?(savedEntry, shouldSpotlight, shouldAnnounce, savedStackOffer)
 
         if BackupAlarmAccess.shouldGrantEarlyAccess(isEnabled: backupMinutes != nil) {
             AppGroup.backupEarlyAccessGranted = true

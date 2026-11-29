@@ -40,6 +40,8 @@ private struct AlarmSpotlightRequest: Equatable {
     let revealInPlace: Bool
     /// 光るときに、次に鳴るまでの1文も出す（#289）
     let untilRing: PendingUntilRing?
+    /// 保存直後に出す連続アラームの提案（#198）
+    let stackOffer: StackOffer?
 }
 
 /// 自分で動かすスクロールの開始・終了位置（#282 レビュー）。
@@ -70,6 +72,12 @@ struct ContentView: View {
     @State private var untilRingNotice = UntilRingNoticeController()
     /// この保存で出す1文と行（#289）
     @State private var pendingUntilRing: PendingUntilRing?
+    /// この保存で出す連続アラームの提案（#198）
+    @State private var pendingStackOffer: StackOffer?
+    /// いま画面に出している提案（#198）
+    @State private var activeStackOffer: StackOffer?
+    /// 提案で足したアラームの ID。取り消しで使う（#198）
+    @State private var addedStackAlarmIDs: [UUID] = []
     /// シートが閉じるまで一覧に出さない行（#282 レビュー）
     @State private var hiddenUntilDismissAlarmIDs: Set<UUID> = []
     /// 開く前の中身の自然な高さ（#282 レビュー）
@@ -270,11 +278,12 @@ struct ContentView: View {
                         addAlarmRequest = nil
                         schedulePlaylistUnlockAttempt()
                     },
-                    onSaved: { saved, shouldSpotlight, shouldAnnounce in
+                    onSaved: { saved, shouldSpotlight, shouldAnnounce, stackOffer in
                         handleAlarmSaved(
                             saved,
                             shouldSpotlight: shouldSpotlight,
-                            shouldAnnounce: shouldAnnounce
+                            shouldAnnounce: shouldAnnounce,
+                            stackOffer: stackOffer
                         )
                     }
                 )
@@ -297,11 +306,12 @@ struct ContentView: View {
                         selectedAlarm = nil
                         schedulePlaylistUnlockAttempt()
                     },
-                    onSaved: { saved, shouldSpotlight, shouldAnnounce in
+                    onSaved: { saved, shouldSpotlight, shouldAnnounce, stackOffer in
                         handleAlarmSaved(
                             saved,
                             shouldSpotlight: shouldSpotlight,
-                            shouldAnnounce: shouldAnnounce
+                            shouldAnnounce: shouldAnnounce,
+                            stackOffer: stackOffer
                         )
                     }
                 )
@@ -1150,6 +1160,9 @@ struct ContentView: View {
             onFirstAlarmFollowup: { action in
                 applyFirstAlarmFollowup(action, to: alarm)
             },
+            onStackNoticeAction: {
+                handleStackNoticeAction(for: alarm.id)
+            },
             onToggle: {
                 if firstAlarmFollowupAlarmID == alarm.id {
                     ignoreFirstAlarmFollowupIfNeeded()
@@ -1187,9 +1200,13 @@ struct ContentView: View {
     private func handleAlarmSaved(
         _ alarm: AlarmEntry,
         shouldSpotlight: Bool,
-        shouldAnnounce: Bool
+        shouldAnnounce: Bool,
+        stackOffer: StackOffer?
     ) {
         pendingUntilRing = nil
+        pendingStackOffer = stackOffer
+        activeStackOffer = nil
+        addedStackAlarmIDs = []
         if shouldAnnounce,
            let message = NextRingAnnouncement.message(for: alarm) {
             pendingUntilRing = PendingUntilRing(
@@ -1222,11 +1239,13 @@ struct ContentView: View {
     private func startPendingSpotlight() {
         let untilRing = pendingUntilRing
         pendingUntilRing = nil
+        let stackOffer = pendingStackOffer
+        pendingStackOffer = nil
 
         guard !pendingSpotlightAlarmIDs.isEmpty else {
             // 行を光らせない保存（曜日・休みだけ変えたとき）でも1文は出す（#289）
             if let untilRing {
-                untilRingNotice.show(untilRing.message, for: untilRing.alarmID)
+                presentUntilRingNotice(untilRing, stackOffer: stackOffer)
             }
             return
         }
@@ -1308,8 +1327,115 @@ struct ContentView: View {
             startOffset: startOffset,
             insertAfterScroll: insertAfterScroll,
             revealInPlace: revealInPlace,
-            untilRing: untilRing
+            untilRing: untilRing,
+            stackOffer: stackOffer
         )
+    }
+
+    /// 次に鳴るまでの1文と、連続アラームの提案を出す（#289 / #198）。
+    private func presentUntilRingNotice(
+        _ untilRing: PendingUntilRing,
+        stackOffer: StackOffer?
+    ) {
+        if let stackOffer {
+            activeStackOffer = stackOffer
+            addedStackAlarmIDs = []
+            AnalyticsService.shared.capture(.stackOfferShown(
+                interval: stackOffer.intervalMinutes,
+                count: stackOffer.count
+            ))
+        }
+        untilRingNotice.show(
+            untilRing.message,
+            for: untilRing.alarmID,
+            stackAction: stackOffer.map {
+                .offer(intervalMinutes: $0.intervalMinutes, count: $0.count)
+            }
+        )
+    }
+
+    /// 行の下に出ている提案のボタンを押した（#198）。
+    private func handleStackNoticeAction(for alarmID: UUID) {
+        guard untilRingNotice.alarmID == alarmID,
+              let action = untilRingNotice.stackAction else { return }
+        switch action {
+        case .offer:
+            acceptStackOffer()
+        case .undo:
+            undoStackOffer()
+        }
+    }
+
+    private func acceptStackOffer() {
+        guard let offer = activeStackOffer,
+              let saved = alarmStore.alarms.first(where: { $0.id == offer.savedAlarmID })
+        else {
+            untilRingNotice.hide()
+            activeStackOffer = nil
+            return
+        }
+        let listBefore = alarmStore.alarms
+        let entries = StackOfferLogic.entries(for: saved, offer: offer)
+        guard !entries.isEmpty else {
+            untilRingNotice.hide()
+            activeStackOffer = nil
+            return
+        }
+
+        for (index, entry) in entries.enumerated() {
+            alarmStore.add(entry)
+            var context = AlarmHistoryLogic.context(for: entry)
+            context.list = AlarmHistoryLogic.listSnapshot(listBefore)
+            AnalyticsService.shared.capture(
+                AlarmSaveAnalytics.createdEvent(
+                    entry: entry,
+                    context: context,
+                    source: .stackOffer,
+                    batchID: offer.batchID,
+                    batchIndex: index + 1
+                ),
+                properties: AlarmSaveAnalytics.hoursUntilProperties(for: entry)
+            )
+        }
+        addedStackAlarmIDs = entries.map(\.id)
+        AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+        syncDisplayedAlarms()
+        AnalyticsService.shared.capture(.stackOfferAccepted(
+            interval: offer.intervalMinutes,
+            count: offer.count
+        ))
+
+        let text = String(
+            format: String(localized: "stack_offer_added_fmt"),
+            offer.count
+        )
+        untilRingNotice.show(
+            text,
+            for: saved.id,
+            stackAction: .undo
+        )
+    }
+
+    private func undoStackOffer() {
+        let ids = Set(addedStackAlarmIDs)
+        let entries = StackOfferLogic.entriesToRemove(
+            from: alarmStore.alarms,
+            ids: ids
+        )
+        if !entries.isEmpty {
+            alarmStore.remove(entries)
+            AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+            syncDisplayedAlarms()
+        }
+        if let offer = activeStackOffer {
+            AnalyticsService.shared.capture(.stackOfferUndone(
+                interval: offer.intervalMinutes,
+                count: offer.count
+            ))
+        }
+        addedStackAlarmIDs = []
+        activeStackOffer = nil
+        untilRingNotice.hide()
     }
 
     /// スクロールが止まったあとで、上・中に入る行を collapsed で足す（#282 レビュー）。
@@ -1696,7 +1822,20 @@ struct ContentView: View {
 
         // 光るのと同じタイミングで、その行の2行目に次に鳴るまでの1文を出す（#289）
         if let untilRing = request.untilRing {
-            untilRingNotice.show(untilRing.message, for: untilRing.alarmID)
+            presentUntilRingNotice(untilRing, stackOffer: request.stackOffer)
+        }
+
+        // 連続アラームの提案では、行の下に出るボタンまで見えるように下端へ寄せる（#198）
+        if request.stackOffer != nil, dynamicTypeSize.isAccessibilitySize {
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            withAnimation(
+                reduceMotion
+                    ? .easeInOut(duration: 0.2)
+                    : .easeInOut(duration: 0.25)
+            ) {
+                proxy.scrollTo(first, anchor: .bottom)
+            }
         }
 
         if let first = ids.first, UIAccessibility.isVoiceOverRunning {
@@ -2079,6 +2218,7 @@ struct AlarmRow: View {
     let onPausedTap: () -> Void
     let onFixSilentSound: () -> Void
     let onFirstAlarmFollowup: (FirstAlarmFollowupAction) -> Void
+    let onStackNoticeAction: () -> Void
     let onToggle: () -> Void
     let onTap: () -> Void
 
@@ -2105,6 +2245,18 @@ struct AlarmRow: View {
             // 初めての1回きりアラームのあとの提案（#247）。押すまで何も変えない。
             if showsFirstAlarmFollowup {
                 followupButtons
+            }
+
+            // 保存直後の連続アラームの提案（#198）。行のタップとは別のボタン。
+            if let stackAction = activeStackAction {
+                stackNoticeButton(stackAction)
+                    .transition(.opacity)
+                    .animation(
+                        reduceMotion
+                            ? .easeInOut(duration: 0.2)
+                            : .timingCurve(0.05, 0.7, 0.1, 1, duration: 0.25),
+                        value: stackAction
+                    )
             }
         }
         // 止まっている行は、カードと同じ形の層をかぶせる。行の高さは変えない（#296）。
@@ -2178,6 +2330,46 @@ struct AlarmRow: View {
         case .weekdays: "followup_weekdays"
         case .everyday: "followup_everyday"
         case .ignored: "followup_tomorrow"
+        }
+    }
+
+    // MARK: - Stack offer (#198)
+
+    private var activeStackAction: StackNoticeAction? {
+        guard showsUntilRing, untilRingNotice.alarmID == alarm.id else { return nil }
+        return untilRingNotice.stackAction
+    }
+
+    private func stackNoticeButton(_ action: StackNoticeAction) -> some View {
+        Button {
+            onStackNoticeAction()
+        } label: {
+            stackNoticeLabel(action)
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.bordered)
+        .tint(Color.actionText)
+        .accessibilityIdentifier(stackNoticeIdentifier(action))
+    }
+
+    private func stackNoticeIdentifier(_ action: StackNoticeAction) -> String {
+        if case .offer = action { return "alarm.stackOffer" }
+        return "alarm.stackUndo"
+    }
+
+    @ViewBuilder
+    private func stackNoticeLabel(_ action: StackNoticeAction) -> some View {
+        switch action {
+        case let .offer(interval, count):
+            Text(String(
+                format: String(localized: "stack_offer_button_fmt"),
+                interval,
+                count
+            ))
+        case .undo:
+            Text("stack_offer_undo")
         }
     }
 

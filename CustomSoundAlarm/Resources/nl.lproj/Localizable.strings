@@ -391,6 +391,9 @@
 "playlist_apply_title" = "Wekkers kiezen";
 "playlist_apply_later" = "Niet nu";
 "playlist_apply_apply" = "Gebruiken";
+"stack_offer_button_fmt" = "Nog %2$d, elke %1$d min";
+"stack_offer_added_fmt" = "%d wekkers toegevoegd";
+"stack_offer_undo" = "Ongedaan maken";
 "volume_notice" = "Volume verhoogd zodat je het beter hoort.";
 "permission_banner_title" = "Alarmtoestemming staat uit";
 "permission_banner_allow" = "Aanzetten";
