@@ -128,34 +128,34 @@ struct PlaylistUnlockLogicTests {
             playlistCount: 0,
             hasShown: false
         ) == .secondImport)
-        // 待ちなし × 鳴った記録なし → 既存の人として出す
+        // 待ちなし × 鳴った記録なし → 出さない（既存の人への起動時カードは止めた・#338）
         #expect(PlaylistUnlockLogic.trigger(
             hasPending: false,
             hasFiredAlarm: false,
             customSoundCount: 2,
             playlistCount: 0,
             hasShown: false
-        ) == .existingUser)
-        // 待ちなし × 鳴った記録あり → 既存の人として出す
+        ) == nil)
+        // 待ちなし × 鳴った記録あり → 出さない
         #expect(PlaylistUnlockLogic.trigger(
             hasPending: false,
             hasFiredAlarm: true,
             customSoundCount: 2,
             playlistCount: 0,
             hasShown: false
-        ) == .existingUser)
+        ) == nil)
     }
 
     @Test
-    func existingUserOfferIsOn() {
-        #expect(PlaylistUnlockLogic.offersToExistingUsers)
+    func existingUserOfferIsOff() {
+        #expect(!PlaylistUnlockLogic.offersToExistingUsers)
         #expect(PlaylistUnlockLogic.trigger(
             hasPending: false,
             hasFiredAlarm: false,
             customSoundCount: 5,
             playlistCount: 0,
             hasShown: false
-        ) == .existingUser)
+        ) == nil)
     }
 
     @Test

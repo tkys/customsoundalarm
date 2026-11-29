@@ -387,6 +387,7 @@
 "playlist_unlock_title" = "Estribillo tras estribillo";
 "playlist_unlock_create" = "Crear una playlist";
 "playlist_unlock_later" = "Ahora no";
+"playlist_unlock_summary_fmt" = "%1$d pistas · %2$@";
 "playlist_apply_title" = "Elegir alarmas";
 "playlist_apply_later" = "Ahora no";
 "playlist_apply_apply" = "Usar";

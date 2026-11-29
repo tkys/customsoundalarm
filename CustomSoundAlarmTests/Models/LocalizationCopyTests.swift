@@ -62,6 +62,19 @@ struct LocalizationCopyTests {
         return try #require(NSDictionary(contentsOfFile: path) as? [String: String])
     }
 
+    private func stringsDict(for language: String) throws -> [String: Any] {
+        let path = try #require(
+            Bundle.main.path(
+                forResource: "Localizable",
+                ofType: "stringsdict",
+                inDirectory: nil,
+                forLocalization: language
+            ),
+            "Localizable.stringsdict for \(language)"
+        )
+        return try #require(NSDictionary(contentsOfFile: path) as? [String: Any])
+    }
+
     @Test
     func skipAllEndTimeUsesOneArgumentInEveryLanguage() throws {
         let expected = [
@@ -138,6 +151,100 @@ struct LocalizationCopyTests {
             )
             #expect(strings["skip_all_3d"] == nil, "\(language): 3日間は廃止（#332）")
             #expect(strings["skip_all_active_fmt"] == nil, "\(language): 本数付きの帯は廃止（#332）")
+        }
+    }
+
+    @Test
+    func englishPlaylistApplyConfirmChangesForOneAndTwoAlarms() throws {
+        let enPath = try #require(
+            Bundle.main.path(forResource: "en", ofType: "lproj")
+        )
+        let enBundle = try #require(Bundle(path: enPath))
+        let format = enBundle.localizedString(
+            forKey: "playlist_apply_confirm_fmt",
+            value: nil,
+            table: nil
+        )
+        let one = String(
+            format: format,
+            locale: Locale(identifier: "en"),
+            arguments: [1]
+        )
+        let two = String(
+            format: format,
+            locale: Locale(identifier: "en"),
+            arguments: [2]
+        )
+        #expect(one == "Ring on 1 alarm")
+        #expect(two == "Ring on 2 alarms")
+        #expect(one != two)
+    }
+
+    @Test
+    func playlistApplyConfirmHasThePluralCategoriesOfEachLanguage() throws {
+        let required: [String: [String]] = [
+            "en": ["one", "other"],
+            "ja": ["other"],
+            "fr": ["one", "other"],
+            "de": ["one", "other"],
+            "es": ["one", "other"],
+            "pt-BR": ["one", "other"],
+            "it": ["one", "other"],
+            "nl": ["one", "other"],
+            "ko": ["other"],
+            "zh-Hans": ["other"],
+            "ar": ["zero", "one", "two", "few", "many", "other"],
+            "pl": ["one", "few", "many", "other"],
+            "cs": ["one", "few", "many", "other"],
+        ]
+        for language in Self.languages {
+            let dict = try stringsDict(for: language)
+            let entry = try #require(
+                dict["playlist_apply_confirm_fmt"] as? [String: Any],
+                "\(language): missing playlist_apply_confirm_fmt"
+            )
+            #expect(
+                entry["NSStringLocalizedFormatKey"] as? String == "%#@alarms@",
+                "\(language)"
+            )
+            let variants = try #require(entry["alarms"] as? [String: Any], "\(language): alarms")
+            #expect(
+                variants["NSStringFormatSpecTypeKey"] as? String == "NSStringPluralRuleType",
+                "\(language)"
+            )
+            #expect(variants["NSStringFormatValueTypeKey"] as? String == "d", "\(language)")
+            for category in required[language] ?? ["other"] {
+                #expect(
+                    variants[category] is String,
+                    "\(language): missing \(category)"
+                )
+            }
+        }
+    }
+
+    @Test
+    func playlistUnlockSummaryHasCountAndDurationInEveryLanguage() throws {
+        let expected = [
+            "en": "%1$d tracks · %2$@",
+            "ja": "%1$d曲 %2$@",
+            "fr": "%1$d pistes · %2$@",
+            "de": "%1$d Titel · %2$@",
+            "es": "%1$d pistas · %2$@",
+            "pt-BR": "%1$d faixas · %2$@",
+            "it": "%1$d brani · %2$@",
+            "nl": "%1$d nummers · %2$@",
+            "ko": "%1$d곡 · %2$@",
+            "zh-Hans": "%1$d 首 · %2$@",
+            "ar": "%1$d مقاطع · %2$@",
+            "pl": "%1$d utworów · %2$@",
+            "cs": "%1$d skladeb · %2$@",
+        ]
+        for language in Self.languages {
+            let strings = try strings(for: language)
+            #expect(
+                strings["playlist_unlock_summary_fmt"] == expected[language],
+                "\(language): \(strings["playlist_unlock_summary_fmt"] ?? "nil")"
+            )
         }
     }
 

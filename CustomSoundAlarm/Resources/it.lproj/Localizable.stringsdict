@@ -18,5 +18,21 @@
         <string>%d sveglie usano questa playlist. Se la elimini, suoneranno con il primo brano della playlist.</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Suona su %d sveglia</string>
+            <key>other</key>
+            <string>Suona su %d sveglie</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

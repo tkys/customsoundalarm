@@ -18,5 +18,21 @@
         <string>%d alarmes usam esta playlist. Se você apagá-la, eles tocarão com o primeiro som da playlist.</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Tocar em %d alarme</string>
+            <key>other</key>
+            <string>Tocar em %d alarmes</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

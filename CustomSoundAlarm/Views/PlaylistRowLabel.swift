@@ -31,6 +31,50 @@ struct PlaylistRowLabel: View {
     }
 }
 
+/// プレイリストの名前・曲数・合計時間の行（#338）。
+/// 解放カードと、作ったあとのアラームを選ぶ画面で同じ見た目にする。
+struct PlaylistSummaryRow: View {
+    let summary: PlaylistSummary
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // 最大の文字では、名前と曲数・合計時間を縦に積んで切らない
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "music.note.list")
+                            .foregroundStyle(Color.actionText)
+                            .accessibilityHidden(true)
+                        Text(summary.name)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(summary.detailText)
+                        .font(.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    Image(systemName: "music.note.list")
+                        .foregroundStyle(Color.actionText)
+                        .accessibilityHidden(true)
+                    Text(summary.name)
+                        .lineLimit(2)
+                    Spacer(minLength: 8)
+                    Text(summary.detailText)
+                        .font(.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// プレイリスト見出し。
 struct PlaylistSectionHeader: View {
     var body: some View {

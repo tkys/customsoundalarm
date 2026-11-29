@@ -58,3 +58,25 @@ enum PlaylistApplyLogic {
         }
     }
 }
+
+
+/// 選ぶ段階のシートの高さ（#338 レビュー）。
+enum PlaylistApplySheetSize: Equatable, Sendable {
+    case medium
+    case large
+}
+
+enum PlaylistApplyPresentation {
+    /// これ以上なら large。3本以下は medium のまま。
+    static let largeAlarmCount = 4
+
+    static func size(
+        alarmCount: Int,
+        isAccessibilitySize: Bool,
+        isChoosingAlarms: Bool
+    ) -> PlaylistApplySheetSize {
+        if isAccessibilitySize { return .large }
+        guard isChoosingAlarms else { return .medium }
+        return alarmCount >= largeAlarmCount ? .large : .medium
+    }
+}

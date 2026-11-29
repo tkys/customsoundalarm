@@ -387,6 +387,7 @@
 "playlist_unlock_title" = "Chorus after chorus";
 "playlist_unlock_create" = "Make a playlist";
 "playlist_unlock_later" = "Not now";
+"playlist_unlock_summary_fmt" = "%1$d tracks · %2$@";
 "playlist_apply_title" = "Choose alarms";
 "playlist_apply_later" = "Not now";
 "playlist_apply_apply" = "Use";

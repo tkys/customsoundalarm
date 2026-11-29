@@ -22,5 +22,25 @@
         <string>%d budzika używają tej playlisty. Po jej usunięciu zadzwonią dźwiękiem pierwszego utworu z playlisty.</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Dzwoni na %d budziku</string>
+            <key>few</key>
+            <string>Dzwoni na %d budzikach</string>
+            <key>many</key>
+            <string>Dzwoni na %d budzikach</string>
+            <key>other</key>
+            <string>Dzwoni na %d budzika</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

@@ -13,8 +13,10 @@ enum PlaylistUnlockLogic {
     /// 解放を出す取り込み音の数。
     static let requiredCustomSoundCount = 2
 
-    /// 既存の人にも出すか（#280 / #324）。
-    static let offersToExistingUsers = true
+    /// 既存の人にも出すか（#280 / #324 / #338）。
+    /// 1.8.6 では起動の瞬間に割り込まないよう止める。前からいる人には
+    /// ライブラリの提案の1行だけを残す。
+    static let offersToExistingUsers = false
 
     /// 取り込んだ音が2つになった時点で、解放を待たせるか。
     /// プレイリストがある・すでに出した・2つ以外（3つ目以降）は出さない。

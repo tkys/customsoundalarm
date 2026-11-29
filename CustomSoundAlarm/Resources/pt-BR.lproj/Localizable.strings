@@ -387,6 +387,7 @@
 "playlist_unlock_title" = "Refrão após refrão";
 "playlist_unlock_create" = "Criar uma playlist";
 "playlist_unlock_later" = "Agora não";
+"playlist_unlock_summary_fmt" = "%1$d faixas · %2$@";
 "playlist_apply_title" = "Escolher alarmes";
 "playlist_apply_later" = "Agora não";
 "playlist_apply_apply" = "Usar";

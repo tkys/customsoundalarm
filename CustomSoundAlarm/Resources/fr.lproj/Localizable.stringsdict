@@ -18,5 +18,21 @@
         <string>%d alarmes utilisent cette playlist. Si vous la supprimez, elles sonneront avec le premier titre de la playlist.</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Sonner sur %d alarme</string>
+            <key>other</key>
+            <string>Sonner sur %d alarmes</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

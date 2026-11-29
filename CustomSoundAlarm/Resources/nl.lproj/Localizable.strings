@@ -387,6 +387,7 @@
 "playlist_unlock_title" = "Refrein na refrein";
 "playlist_unlock_create" = "Playlist maken";
 "playlist_unlock_later" = "Niet nu";
+"playlist_unlock_summary_fmt" = "%1$d nummers · %2$@";
 "playlist_apply_title" = "Wekkers kiezen";
 "playlist_apply_later" = "Niet nu";
 "playlist_apply_apply" = "Gebruiken";

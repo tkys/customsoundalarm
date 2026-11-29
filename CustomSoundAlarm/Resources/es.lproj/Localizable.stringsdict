@@ -18,5 +18,21 @@
         <string>%d alarmas usan esta lista. Si la eliminas, sonarán con la primera pista de la lista.</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Sonar en %d alarma</string>
+            <key>other</key>
+            <string>Sonar en %d alarmas</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

@@ -94,17 +94,32 @@ struct RootTabView: View {
                 unlock.isPresented = false
             }
             unlock.handleDismiss()
-            if let id = unlock.takeCreatedPlaylistID(),
-               let playlist = PlaylistStore.shared.playlist(id: id) {
-                apply.offer(playlist: playlist, source: .unlock)
-            }
         }) {
+            let playlist = unlock.createdPlaylistID.flatMap {
+                PlaylistStore.shared.playlist(id: $0)
+            }
             PlaylistUnlockSheet(
+                plan: unlock.suggestionPlan,
+                createdPlaylist: playlist,
                 onCreate: { unlock.create() },
+                onApplyFinish: { action, selectedCount in
+                    if action == .apply {
+                        selection = .alarms
+                    }
+                    apply.finish(action, selectedCount: selectedCount)
+                    unlock.isPresented = false
+                },
                 onLater: { unlock.later() }
             )
+            // 選ぶ段階は、アラームが3本以下なら medium のまま（#338 レビュー）
             .presentationDetents(
-                dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium]
+                PlaylistApplyPresentation.size(
+                    alarmCount: AlarmStore.shared.alarms.count,
+                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+                    isChoosingAlarms: playlist != nil
+                ) == .large
+                    ? [.large]
+                    : [.medium]
             )
         }
         .sheet(item: $apply.request) { request in
