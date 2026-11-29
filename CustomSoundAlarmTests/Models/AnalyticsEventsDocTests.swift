@@ -135,8 +135,18 @@ struct AnalyticsEventsDocTests {
     }
 
     @Test
-    func soundKindAnalyticsAreDocumented() throws {
+    func firstAlarmFollowupEventsAreDocumentedAsDeprecated() throws {
         let doc = try String(contentsOf: docURL, encoding: .utf8)
+        for name in ["first_alarm_followup_shown", "first_alarm_followup_action"] {
+            let row = try #require(
+                doc.split(separator: "\n").first { $0.hasPrefix("| `\(name)` |") }
+            )
+            #expect(row.contains("1.8.6 で廃止"))
+        }
+    }
+
+    @Test
+    func soundKindAnalyticsAreDocumented() throws {        let doc = try String(contentsOf: docURL, encoding: .utf8)
         let imported = try #require(
             doc.split(separator: "\n").first { $0.hasPrefix("| `custom_sound_imported` |") }
         )

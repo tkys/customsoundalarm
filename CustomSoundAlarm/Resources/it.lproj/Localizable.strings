@@ -412,9 +412,6 @@
 "silent_sound_whole_file_message" = "Questo audio non contiene suoni. Scegli un altro suono.";
 "settings_mail_diagnostics_notice" = "Per aiutarci a indagare, è allegato lo stato dell’app (non include titoli di brani né file audio). Puoi rimuovere l’allegato prima di inviare.\n";
 "settings_support_page" = "Pagina di supporto";
-"followup_tomorrow" = "Domani";
-"followup_weekdays" = "Feriali";
-"followup_everyday" = "Ogni giorno";
 "add_from_music" = "Aggiungi da Musica";
 "music_library_unavailable" = "Questo brano non può essere importato.";
 "music_library_permission_denied" = "Consenti l’accesso a Musica nelle Impostazioni.";

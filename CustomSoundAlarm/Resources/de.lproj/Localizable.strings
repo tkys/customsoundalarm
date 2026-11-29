@@ -412,9 +412,6 @@
 "silent_sound_whole_file_message" = "Diese Audiodatei enthält keinen Ton. Wähle einen anderen Ton.";
 "settings_mail_diagnostics_notice" = "Zur Untersuchung ist der App-Status beigefügt (keine Songtitel oder Audiodateien enthalten). Du kannst den Anhang vor dem Senden entfernen.\n";
 "settings_support_page" = "Support-Seite";
-"followup_tomorrow" = "Morgen";
-"followup_weekdays" = "Werktags";
-"followup_everyday" = "Jeden Tag";
 "add_from_music" = "Aus Musik hinzufügen";
 "music_library_unavailable" = "Dieser Titel kann nicht importiert werden.";
 "music_library_permission_denied" = "Erlaube den Zugriff auf Musik in den Einstellungen.";
