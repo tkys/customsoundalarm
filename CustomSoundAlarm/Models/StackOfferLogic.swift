@@ -28,8 +28,9 @@ enum StackOfferLogic {
     static let minimumIntervalMinutes = 1
     static let maximumIntervalMinutes = 15
     static let addedCount = 2
-    /// 1時間以内に鳴るアラーム（試しに作ったもの）には出さない。
-    static let minimumLeadSeconds: TimeInterval = 60 * 60
+    /// 15分以内に鳴るアラーム（試しに作ったもの）には出さない。
+    /// 1時間以内の1回きりのうち85%は10分以内（11/29 集計）。昼寝などの本番には出したいので15分にした。
+    static let minimumLeadSeconds: TimeInterval = 15 * 60
     /// AlarmKit の上限は公開されていない。未文書の実測として 64 件前後という報告があるため、
     /// 安全側で 64 を目安にし、足す余裕が無いときは提案しない。
     static let maximumScheduledAlarms = 64
@@ -51,7 +52,7 @@ enum StackOfferLogic {
         guard let savedNext = saved.nextFireDate(from: now, calendar: calendar) else {
             return nil
         }
-        // 試しに作った1時間以内のアラームには出さない。
+        // 試しに作った15分以内のアラームには出さない。
         guard savedNext.timeIntervalSince(now) >= minimumLeadSeconds else { return nil }
 
         let candidates = alarms

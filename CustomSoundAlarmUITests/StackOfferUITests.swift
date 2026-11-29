@@ -89,14 +89,14 @@ final class StackOfferUITests: XCTestCase {
         )
     }
 
-    /// 1時間以内に鳴るアラームでは提案を出さない。
-    func testAlarmWithinOneHourDoesNotShowOffer() {
-        launch(seeding: "-uitest-seed-stack-offer-soon", offsetMinutes: 30)
+    /// 15分以内に鳴るアラームでは提案を出さない。
+    func testAlarmWithinFifteenMinutesDoesNotShowOffer() {
+        launch(seeding: "-uitest-seed-stack-offer-soon", offsetMinutes: 10)
         saveNewAlarm()
 
         XCTAssertFalse(
             app.buttons["alarm.stackOffer"].waitForExistence(timeout: 5),
-            "an alarm within one hour should not show the offer: \(app.debugDescription)"
+            "an alarm within fifteen minutes should not show the offer: \(app.debugDescription)"
         )
     }
 }

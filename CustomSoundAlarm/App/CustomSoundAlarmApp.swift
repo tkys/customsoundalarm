@@ -384,7 +384,7 @@ struct CustomSoundAlarmApp: App {
                         AppGroup.playlistUnlockShown = true
 
                         let offset = AppGroup.uitestAddAlarmTimeOffsetMinutes
-                            ?? (AppGroup.isUITestSeedStackOfferSoon ? 30 : 120)
+                            ?? (AppGroup.isUITestSeedStackOfferSoon ? 10 : 120)
                         if let date = Calendar.current.date(
                             byAdding: .minute,
                             value: offset - 5,
