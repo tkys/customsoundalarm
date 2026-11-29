@@ -192,7 +192,7 @@ struct ContentView: View {
                         Button {
                             showingSkipAll = true
                         } label: {
-                            AlarmOffIcon()
+                            AlarmOffIcon(alignsWithToolbarIcons: true)
                         }
                         .foregroundStyle(isGlobalSkipActive ? Brand.orange : Color.primary)
                         .accessibilityLabel(Text("skip_all_button"))
@@ -438,6 +438,10 @@ struct ContentView: View {
         .sensoryFeedback(.success, trigger: quickSaveFeedbackTrigger)
         .onChange(of: soundStore.hasPendingPlaylistUnlock) { _, hasPending in
             if hasPending { schedulePlaylistUnlockAttempt() }
+        }
+        .onChange(of: showingSkipAll) { _, isShowing in
+            guard isShowing else { return }
+            AnalyticsService.shared.capture(.skipAllSheetOpened)
         }
         .onChange(of: apply.pendingAddAlarmPlaylistID) { _, playlistID in
             guard playlistID != nil else { return }
@@ -994,7 +998,6 @@ struct ContentView: View {
                 if let skip = noticeSkip {
                     GlobalSkipNoticeRow(
                         skip: skip,
-                        entries: alarmStore.alarms,
                         onResume: {
                             AlarmSkipService.undoAll()
                             refreshGlobalSkip()
@@ -1011,7 +1014,6 @@ struct ContentView: View {
                         // 開く前に、閉じたまま同じ幅で自然な高さを測る。
                         GlobalSkipNoticeRow(
                             skip: skip,
-                            entries: alarmStore.alarms,
                             onResume: {}
                         )
                         .fixedSize(horizontal: false, vertical: true)

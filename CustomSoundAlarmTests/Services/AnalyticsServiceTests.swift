@@ -63,6 +63,7 @@ struct AnalyticsEventTests {
         #expect(AnalyticsEvent.alarmSkipSet(scope: .day, days: 1, alarmCount: 3).name == "alarm_skip_set")
         #expect(AnalyticsEvent.alarmSkipUndone.name == "alarm_skip_undone")
         #expect(AnalyticsEvent.skipAllSet(preset: "24h", alarmCount: 3).name == "skip_all_set")
+        #expect(AnalyticsEvent.skipAllSheetOpened.name == "skip_all_sheet_opened")
         #expect(AnalyticsEvent.skipAllUndone.name == "skip_all_undone")
         #expect(AnalyticsEvent.holidaySkipToggled(enabled: true).name == "holiday_skip_toggled")
         #expect(AnalyticsEvent.holidayRingOverride.name == "holiday_ring_override")
@@ -792,6 +793,7 @@ struct AnalyticsEventTests {
             .alarmSkipSet(scope: .day, days: 1, alarmCount: 1),
             .alarmSkipUndone,
             .skipAllSet(preset: "7d", alarmCount: 2),
+            .skipAllSheetOpened,
             .skipAllUndone,
             .holidaySkipToggled(enabled: false),
             .holidayRingOverride,
@@ -1096,6 +1098,11 @@ struct AnalyticsEventTests {
     }
 
     // MARK: playlist (#151)
+
+    @Test
+    func skipAllSheetOpenedProperties() {
+        #expect(AnalyticsEvent.skipAllSheetOpened.properties.isEmpty)
+    }
 
     @Test
     func skipAllSetProperties() {
