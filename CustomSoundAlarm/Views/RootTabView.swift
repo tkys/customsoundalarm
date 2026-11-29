@@ -111,9 +111,13 @@ struct RootTabView: View {
                 },
                 onLater: { unlock.later() }
             )
-            // 選ぶ段階では、高さを大きくする（#338）
+            // 選ぶ段階は、アラームが3本以下なら medium のまま（#338 レビュー）
             .presentationDetents(
-                playlist != nil || dynamicTypeSize.isAccessibilitySize
+                PlaylistApplyPresentation.size(
+                    alarmCount: AlarmStore.shared.alarms.count,
+                    isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+                    isChoosingAlarms: playlist != nil
+                ) == .large
                     ? [.large]
                     : [.medium]
             )

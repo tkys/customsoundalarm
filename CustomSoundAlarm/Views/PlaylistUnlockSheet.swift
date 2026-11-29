@@ -138,8 +138,13 @@ struct PlaylistUnlockSheet: View {
                     .accessibilityIdentifier("playlistUnlock.sound")
                 }
 
-                Divider()
+                // 「この音がこのプレイリストになる」を形で見せる（#338 レビュー）
+                Image(systemName: "arrow.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 2)
+                    .accessibilityHidden(true)
 
                 PlaylistSummaryRow(summary: plan.summary)
                     .accessibilityIdentifier("playlistUnlock.playlist")

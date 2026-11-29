@@ -214,6 +214,8 @@ struct PlaylistApplyView: View {
     let playlist: Playlist
     let onFinish: (PlaylistApplyAction, Int) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         PlaylistApplyContent(
             playlistID: playlist.id,
@@ -223,7 +225,15 @@ struct PlaylistApplyView: View {
             ),
             onFinish: onFinish
         )
-        .presentationDetents([.large])
+        .presentationDetents(
+            PlaylistApplyPresentation.size(
+                alarmCount: AlarmStore.shared.alarms.count,
+                isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+                isChoosingAlarms: true
+            ) == .large
+                ? [.large]
+                : [.medium]
+        )
         .presentationDragIndicator(.visible)
     }
 }

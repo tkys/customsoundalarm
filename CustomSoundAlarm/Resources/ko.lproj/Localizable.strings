@@ -387,7 +387,6 @@
 "playlist_unlock_title" = "좋아하는 후렴이 잇따라";
 "playlist_unlock_create" = "플레이리스트 만들기";
 "playlist_unlock_later" = "나중에";
-"playlist_apply_confirm_fmt" = "%d개 알람에서 울리기";
 "playlist_unlock_summary_fmt" = "%1$d곡 · %2$@";
 "playlist_apply_title" = "사용할 알람 선택";
 "playlist_apply_later" = "나중에";

@@ -387,7 +387,6 @@
 "playlist_unlock_title" = "Refrain um Refrain";
 "playlist_unlock_create" = "Playlist erstellen";
 "playlist_unlock_later" = "Später";
-"playlist_apply_confirm_fmt" = "Auf %d Weckern klingeln";
 "playlist_unlock_summary_fmt" = "%1$d Titel · %2$@";
 "playlist_apply_title" = "Wecker auswählen";
 "playlist_apply_later" = "Später";

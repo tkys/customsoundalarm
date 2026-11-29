@@ -62,6 +62,19 @@ struct LocalizationCopyTests {
         return try #require(NSDictionary(contentsOfFile: path) as? [String: String])
     }
 
+    private func stringsDict(for language: String) throws -> [String: Any] {
+        let path = try #require(
+            Bundle.main.path(
+                forResource: "Localizable",
+                ofType: "stringsdict",
+                inDirectory: nil,
+                forLocalization: language
+            ),
+            "Localizable.stringsdict for \(language)"
+        )
+        return try #require(NSDictionary(contentsOfFile: path) as? [String: Any])
+    }
+
     @Test
     func skipAllEndTimeUsesOneArgumentInEveryLanguage() throws {
         let expected = [
@@ -142,34 +155,68 @@ struct LocalizationCopyTests {
     }
 
     @Test
-    func playlistApplyConfirmUsesTheSelectedCountInEveryLanguage() throws {
-        let expected = [
-            "en": "Ring on %d alarms",
-            "ja": "%d本のアラームで鳴らす",
-            "fr": "Sonne sur %d alarmes",
-            "de": "Auf %d Weckern klingeln",
-            "es": "Sonar en %d alarmas",
-            "pt-BR": "Tocar em %d alarmes",
-            "it": "Suona su %d sveglie",
-            "nl": "Klinkt op %d wekkers",
-            "ko": "%d개 알람에서 울리기",
-            "zh-Hans": "在 %d 个闹钟上响铃",
-            "ar": "الرنين على %d منبهات",
-            "pl": "Dzwoni na %d budzikach",
-            "cs": "Zvonit na %d budících",
+    func englishPlaylistApplyConfirmChangesForOneAndTwoAlarms() throws {
+        let enPath = try #require(
+            Bundle.main.path(forResource: "en", ofType: "lproj")
+        )
+        let enBundle = try #require(Bundle(path: enPath))
+        let format = enBundle.localizedString(
+            forKey: "playlist_apply_confirm_fmt",
+            value: nil,
+            table: nil
+        )
+        let one = String(
+            format: format,
+            locale: Locale(identifier: "en"),
+            arguments: [1]
+        )
+        let two = String(
+            format: format,
+            locale: Locale(identifier: "en"),
+            arguments: [2]
+        )
+        #expect(one == "Ring on 1 alarm")
+        #expect(two == "Ring on 2 alarms")
+        #expect(one != two)
+    }
+
+    @Test
+    func playlistApplyConfirmHasThePluralCategoriesOfEachLanguage() throws {
+        let required: [String: [String]] = [
+            "en": ["one", "other"],
+            "ja": ["other"],
+            "fr": ["one", "other"],
+            "de": ["one", "other"],
+            "es": ["one", "other"],
+            "pt-BR": ["one", "other"],
+            "it": ["one", "other"],
+            "nl": ["one", "other"],
+            "ko": ["other"],
+            "zh-Hans": ["other"],
+            "ar": ["zero", "one", "two", "few", "many", "other"],
+            "pl": ["one", "few", "many", "other"],
+            "cs": ["one", "few", "many", "other"],
         ]
         for language in Self.languages {
-            let strings = try strings(for: language)
-            let format = try #require(
-                strings["playlist_apply_confirm_fmt"],
+            let dict = try stringsDict(for: language)
+            let entry = try #require(
+                dict["playlist_apply_confirm_fmt"] as? [String: Any],
                 "\(language): missing playlist_apply_confirm_fmt"
             )
-            #expect(format == expected[language], "\(language): \(format)")
-            #expect(format.contains("%d"), "\(language): \(format)")
-            for count in [0, 1, 2] {
+            #expect(
+                entry["NSStringLocalizedFormatKey"] as? String == "%#@alarms@",
+                "\(language)"
+            )
+            let variants = try #require(entry["alarms"] as? [String: Any], "\(language): alarms")
+            #expect(
+                variants["NSStringFormatSpecTypeKey"] as? String == "NSStringPluralRuleType",
+                "\(language)"
+            )
+            #expect(variants["NSStringFormatValueTypeKey"] as? String == "d", "\(language)")
+            for category in required[language] ?? ["other"] {
                 #expect(
-                    String(format: format, count).contains("\(count)"),
-                    "\(language): count \(count)"
+                    variants[category] is String,
+                    "\(language): missing \(category)"
                 )
             }
         }

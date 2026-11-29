@@ -16,5 +16,19 @@
         <string>有 %d 个闹钟正在使用此播放列表。删除后，这些闹钟将用播放列表第一首曲目的声音响起。</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>other</key>
+            <string>在 %d 个闹钟上响铃</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

@@ -16,5 +16,19 @@
         <string>このプレイリストを使っているアラームが%d件あります。削除すると、それらのアラームはプレイリストの1曲目の音で鳴ります。</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>other</key>
+            <string>%d本のアラームで鳴らす</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

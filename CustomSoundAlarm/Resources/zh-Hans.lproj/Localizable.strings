@@ -387,7 +387,6 @@
 "playlist_unlock_title" = "喜欢的副歌，一首接一首";
 "playlist_unlock_create" = "创建播放列表";
 "playlist_unlock_later" = "稍后";
-"playlist_apply_confirm_fmt" = "在 %d 个闹钟上响铃";
 "playlist_unlock_summary_fmt" = "%1$d 首 · %2$@";
 "playlist_apply_title" = "选择要使用的闹钟";
 "playlist_apply_later" = "稍后";

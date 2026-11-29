@@ -49,6 +49,50 @@ struct PlaylistApplyLogicTests {
     }
 
     @Test
+    func sheetSizeKeepsMediumForThreeOrFewerAlarms() {
+        #expect(PlaylistApplyPresentation.size(
+            alarmCount: 0,
+            isAccessibilitySize: false,
+            isChoosingAlarms: true
+        ) == .medium)
+        #expect(PlaylistApplyPresentation.size(
+            alarmCount: 3,
+            isAccessibilitySize: false,
+            isChoosingAlarms: true
+        ) == .medium)
+    }
+
+    @Test
+    func sheetSizeUsesLargeForFourOrMoreAlarmsOrAccessibilityText() {
+        #expect(PlaylistApplyPresentation.size(
+            alarmCount: 4,
+            isAccessibilitySize: false,
+            isChoosingAlarms: true
+        ) == .large)
+        #expect(PlaylistApplyPresentation.size(
+            alarmCount: 10,
+            isAccessibilitySize: false,
+            isChoosingAlarms: true
+        ) == .large)
+        #expect(PlaylistApplyPresentation.size(
+            alarmCount: 1,
+            isAccessibilitySize: true,
+            isChoosingAlarms: true
+        ) == .large)
+        // カードの段階は、最大の文字のときだけ large
+        #expect(PlaylistApplyPresentation.size(
+            alarmCount: 0,
+            isAccessibilitySize: false,
+            isChoosingAlarms: false
+        ) == .medium)
+        #expect(PlaylistApplyPresentation.size(
+            alarmCount: 0,
+            isAccessibilitySize: true,
+            isChoosingAlarms: false
+        ) == .large)
+    }
+
+    @Test
     func alarmCountBucketsMatchTheDocumentedRanges() {
         #expect(PlaylistApplyAlarmCountBucket(count: 0) == .zero)
         #expect(PlaylistApplyAlarmCountBucket(count: 1) == .one)

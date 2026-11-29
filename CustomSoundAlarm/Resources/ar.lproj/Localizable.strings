@@ -387,7 +387,6 @@
 "playlist_unlock_title" = "كورس بعد كورس";
 "playlist_unlock_create" = "إنشاء قائمة تشغيل";
 "playlist_unlock_later" = "لاحقًا";
-"playlist_apply_confirm_fmt" = "الرنين على %d منبهات";
 "playlist_unlock_summary_fmt" = "%1$d مقاطع · %2$@";
 "playlist_apply_title" = "اختيار المنبهات";
 "playlist_apply_later" = "لاحقًا";

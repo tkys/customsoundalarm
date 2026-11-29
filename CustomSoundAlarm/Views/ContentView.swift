@@ -2607,18 +2607,6 @@ struct AlarmRow: View {
     }
 
     private var repeatSummary: String {
-        let labels = [
-            String(localized: "day_sun"), String(localized: "day_mon"),
-            String(localized: "day_tue"), String(localized: "day_wed"),
-            String(localized: "day_thu"), String(localized: "day_fri"),
-            String(localized: "day_sat")
-        ]
-        let days = alarm.repeatWeekdays.sorted()
-        if days.count == 7 { return String(localized: "every_day") }
-        if days == [2, 3, 4, 5, 6] { return String(localized: "weekdays") }
-        if days == [1, 7] { return String(localized: "weekends") }
-        return days.compactMap { d in
-            (1...7).contains(d) ? labels[d - 1] : nil
-        }.joined(separator: " ")
+        AlarmRepeatSummary.text(for: alarm.repeatWeekdays)
     }
 }

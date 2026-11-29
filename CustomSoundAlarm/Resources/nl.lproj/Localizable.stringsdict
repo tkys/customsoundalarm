@@ -18,5 +18,21 @@
         <string>%d wekkers gebruiken deze afspeellijst. Als je die verwijdert, gaan ze af met het eerste nummer van de afspeellijst.</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Klinkt op %d wekker</string>
+            <key>other</key>
+            <string>Klinkt op %d wekkers</string>
+        </dict>
+    </dict>
 </dict>
 </plist>
