@@ -142,6 +142,66 @@ struct LocalizationCopyTests {
     }
 
     @Test
+    func playlistApplyConfirmUsesTheSelectedCountInEveryLanguage() throws {
+        let expected = [
+            "en": "Ring on %d alarms",
+            "ja": "%d本のアラームで鳴らす",
+            "fr": "Sonne sur %d alarmes",
+            "de": "Auf %d Weckern klingeln",
+            "es": "Sonar en %d alarmas",
+            "pt-BR": "Tocar em %d alarmes",
+            "it": "Suona su %d sveglie",
+            "nl": "Klinkt op %d wekkers",
+            "ko": "%d개 알람에서 울리기",
+            "zh-Hans": "在 %d 个闹钟上响铃",
+            "ar": "الرنين على %d منبهات",
+            "pl": "Dzwoni na %d budzikach",
+            "cs": "Zvonit na %d budících",
+        ]
+        for language in Self.languages {
+            let strings = try strings(for: language)
+            let format = try #require(
+                strings["playlist_apply_confirm_fmt"],
+                "\(language): missing playlist_apply_confirm_fmt"
+            )
+            #expect(format == expected[language], "\(language): \(format)")
+            #expect(format.contains("%d"), "\(language): \(format)")
+            for count in [0, 1, 2] {
+                #expect(
+                    String(format: format, count).contains("\(count)"),
+                    "\(language): count \(count)"
+                )
+            }
+        }
+    }
+
+    @Test
+    func playlistUnlockSummaryHasCountAndDurationInEveryLanguage() throws {
+        let expected = [
+            "en": "%1$d tracks · %2$@",
+            "ja": "%1$d曲 %2$@",
+            "fr": "%1$d pistes · %2$@",
+            "de": "%1$d Titel · %2$@",
+            "es": "%1$d pistas · %2$@",
+            "pt-BR": "%1$d faixas · %2$@",
+            "it": "%1$d brani · %2$@",
+            "nl": "%1$d nummers · %2$@",
+            "ko": "%1$d곡 · %2$@",
+            "zh-Hans": "%1$d 首 · %2$@",
+            "ar": "%1$d مقاطع · %2$@",
+            "pl": "%1$d utworów · %2$@",
+            "cs": "%1$d skladeb · %2$@",
+        ]
+        for language in Self.languages {
+            let strings = try strings(for: language)
+            #expect(
+                strings["playlist_unlock_summary_fmt"] == expected[language],
+                "\(language): \(strings["playlist_unlock_summary_fmt"] ?? "nil")"
+            )
+        }
+    }
+
+    @Test
     func pausedRowCopyExistsInEveryLanguage() throws {
         for language in Self.languages {
             let strings = try strings(for: language)

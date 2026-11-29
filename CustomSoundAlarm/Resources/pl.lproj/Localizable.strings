@@ -387,6 +387,8 @@
 "playlist_unlock_title" = "Refren za refrenem";
 "playlist_unlock_create" = "Utwórz playlistę";
 "playlist_unlock_later" = "Nie teraz";
+"playlist_apply_confirm_fmt" = "Dzwoni na %d budzikach";
+"playlist_unlock_summary_fmt" = "%1$d utworów · %2$@";
 "playlist_apply_title" = "Wybierz budziki";
 "playlist_apply_later" = "Nie teraz";
 "playlist_apply_apply" = "Użyj";

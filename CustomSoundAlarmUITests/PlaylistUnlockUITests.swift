@@ -44,15 +44,21 @@ final class PlaylistUnlockUITests: XCTestCase {
         let applyRoot = findElement("playlistApply.root")
         XCTAssertTrue(
             applyRoot.waitForExistence(timeout: 15),
-            "apply sheet should appear after create: \(app.debugDescription)"
+            "the same sheet should switch to choosing alarms: \(app.debugDescription)"
+        )
+        XCTAssertFalse(
+            title.exists,
+            "the card should be replaced inside the same sheet: \(app.debugDescription)"
         )
 
         let applyButton = app.buttons["playlistApply.apply"]
         XCTAssertTrue(applyButton.waitForExistence(timeout: 5))
         XCTAssertFalse(applyButton.isEnabled, "nothing is selected at first")
+        XCTAssertEqual(applyButton.label, "0本のアラームで鳴らす")
 
         selectFirstApplyAlarm()
         XCTAssertTrue(applyButton.isEnabled)
+        XCTAssertEqual(applyButton.label, "1本のアラームで鳴らす")
         applyButton.tap()
         waitForDisappearance(applyRoot)
 
@@ -154,7 +160,10 @@ final class PlaylistUnlockUITests: XCTestCase {
 
     /// 2つ以上取り込んでいてプレイリストがない既存の人に、起動時に1回だけ出る。
     /// ［あとで］で閉じたら、同じ状態で再起動しても出ない。
-    func testExistingUserUnlockShowsOnceThenNeverAgain() {
+    func testExistingUserUnlockShowsOnceThenNeverAgain() throws {
+        // 1.8.6 で既存の人への起動時カードを止めた（#338）
+        throw XCTSkip("offersToExistingUsers = false のため、起動時カードは出ない")
+
         app.launchArguments = existingUserArguments(seeding: ["-uitest-seed-existing-unlock"])
         app.launch()
 
@@ -182,7 +191,10 @@ final class PlaylistUnlockUITests: XCTestCase {
     }
 
     /// 既存の人も、作った後に「使うアラームを選ぶ」シートが出る。
-    func testExistingUserUnlockCreateShowsPlaylistApply() {
+    func testExistingUserUnlockCreateShowsPlaylistApply() throws {
+        // 1.8.6 で既存の人への起動時カードを止めた（#338）
+        throw XCTSkip("offersToExistingUsers = false のため、起動時カードは出ない")
+
         launchExistingUserWithAlarm()
 
         let title = findElement("playlistUnlock.title")
@@ -200,7 +212,10 @@ final class PlaylistUnlockUITests: XCTestCase {
     }
 
     /// 「あとで」で閉じたら、アラームの音は変わらない。
-    func testExistingUserUnlockApplyLaterKeepsAlarmSound() {
+    func testExistingUserUnlockApplyLaterKeepsAlarmSound() throws {
+        // 1.8.6 で既存の人への起動時カードを止めた（#338）
+        throw XCTSkip("offersToExistingUsers = false のため、起動時カードは出ない")
+
         launchExistingUserWithAlarm()
 
         let title = findElement("playlistUnlock.title")
@@ -222,7 +237,10 @@ final class PlaylistUnlockUITests: XCTestCase {
     }
 
     /// アラームが0本なら、シートではなく追加画面を開き、プレイリストが選ばれている。
-    func testExistingUserUnlockWithNoAlarmsOpensAddScreen() {
+    func testExistingUserUnlockWithNoAlarmsOpensAddScreen() throws {
+        // 1.8.6 で既存の人への起動時カードを止めた（#338）
+        throw XCTSkip("offersToExistingUsers = false のため、起動時カードは出ない")
+
         app.launchArguments = existingUserArguments(seeding: ["-uitest-seed-existing-unlock"])
         app.launch()
 

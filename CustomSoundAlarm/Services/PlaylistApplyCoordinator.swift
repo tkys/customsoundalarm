@@ -23,13 +23,19 @@ final class PlaylistApplyCoordinator {
 
     private init() {}
 
-    /// プレイリストを作った直後に呼ぶ。アラームが0本ならシートを出さず、追加画面へ渡す。
-    func offer(playlist: Playlist, source: PlaylistApplySource) {
+    /// 選ぶ段階を出したことを記録する（#338。同じシートの中で出すとき）。
+    func recordShown(source: PlaylistApplySource) {
         let alarmCount = AlarmStore.shared.alarms.count
         AnalyticsService.shared.capture(.playlistApplyShown(
             source: source,
             alarmCountBucket: PlaylistApplyAlarmCountBucket(count: alarmCount)
         ))
+    }
+
+    /// プレイリストを作った直後に呼ぶ。アラームが0本ならシートを出さず、追加画面へ渡す。
+    func offer(playlist: Playlist, source: PlaylistApplySource) {
+        recordShown(source: source)
+        let alarmCount = AlarmStore.shared.alarms.count
 
         if PlaylistApplyLogic.shouldOpenAddAlarm(alarmCount: alarmCount) {
             pendingAddAlarmPlaylistID = playlist.id

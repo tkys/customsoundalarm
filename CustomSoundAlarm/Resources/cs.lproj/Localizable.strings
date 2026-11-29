@@ -387,6 +387,8 @@
 "playlist_unlock_title" = "Refrén za refrénem";
 "playlist_unlock_create" = "Vytvořit playlist";
 "playlist_unlock_later" = "Teď ne";
+"playlist_apply_confirm_fmt" = "Zvonit na %d budících";
+"playlist_unlock_summary_fmt" = "%1$d skladeb · %2$@";
 "playlist_apply_title" = "Vybrat budíky";
 "playlist_apply_later" = "Teď ne";
 "playlist_apply_apply" = "Použít";
