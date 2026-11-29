@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 /// 2本目を保存した直後に出す「5分おきにあと2本」の提案（#198）。
 struct StackOffer: Equatable, Sendable {
@@ -154,5 +155,60 @@ enum StackOfferLogic {
         ids: Set<UUID>
     ) -> [AlarmEntry] {
         alarms.filter { ids.contains($0.id) }
+    }
+}
+
+/// 「あと2本」で足した行を入れるときの、スクロール先の決め方（#336）。
+///
+/// 範囲は「保存した行（取り消すのボタンがある行）から、足した最後の行まで」。
+/// 全部見えていれば動かさず、画面に収まるなら最後の行の下端を画面の下端に合わせ、
+/// 収まらないなら保存した行を画面の上に置く。
+enum StackOfferScrollLogic {
+    struct Target: Equatable, Sendable {
+        let offset: CGFloat
+        let isVisible: Bool
+    }
+
+    static func target(
+        rangeTop: CGFloat,
+        rangeBottom: CGFloat,
+        anchorTop: CGFloat,
+        currentOffset: CGFloat,
+        boundsHeight: CGFloat,
+        adjustedTop: CGFloat,
+        adjustedBottom: CGFloat,
+        contentHeight: CGFloat,
+        inset: CGFloat
+    ) -> Target {
+        let visibleTop = currentOffset + adjustedTop
+        let visibleBottom = currentOffset + boundsHeight - adjustedBottom
+        let visibleHeight = visibleBottom - visibleTop
+        let minOffset = -adjustedTop
+        let maxOffset = max(minOffset, contentHeight - boundsHeight + adjustedBottom)
+
+        let isVisible = rangeTop >= visibleTop + inset
+            && rangeBottom <= visibleBottom - inset
+
+        let targetOffset: CGFloat
+        if isVisible {
+            targetOffset = currentOffset
+        } else if rangeBottom - rangeTop <= visibleHeight - inset * 2 {
+            if rangeTop < visibleTop + inset {
+                // 範囲の上がはみ出している（足した行が前の時刻）: 上端を合わせる
+                targetOffset = rangeTop - adjustedTop - inset
+            } else {
+                // 下にはみ出している: 最後の行の下端を画面の下端に合わせる
+                targetOffset = rangeBottom - (boundsHeight - adjustedBottom - inset)
+            }
+        } else {
+            // 収まらない: 足した行が上でも下でも、保存した行を画面の上に置き、
+            // 取り消すを見せ続ける
+            targetOffset = anchorTop - adjustedTop - inset
+        }
+
+        return Target(
+            offset: min(max(targetOffset, minOffset), maxOffset),
+            isVisible: isVisible
+        )
     }
 }

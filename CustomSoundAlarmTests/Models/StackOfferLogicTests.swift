@@ -359,4 +359,102 @@ struct StackOfferLogicTests {
         #expect(!removed.contains { $0.id == saved.id })
         #expect(!removed.contains { $0.id == existing.id })
     }
+
+    // MARK: - 足した行のスクロール先（#336）
+
+    @Test
+    func scrollTargetKeepsTheOffsetWhenTheRangeIsVisible() {
+        // 見えている範囲: 100...700。範囲 200...500 は余白 24 を含めて収まっている
+        let target = StackOfferScrollLogic.target(
+            rangeTop: 200,
+            rangeBottom: 500,
+            anchorTop: 200,
+            currentOffset: 100,
+            boundsHeight: 600,
+            adjustedTop: 0,
+            adjustedBottom: 0,
+            contentHeight: 1200,
+            inset: 24
+        )
+
+        #expect(target.isVisible)
+        #expect(target.offset == 100)
+    }
+
+    @Test
+    func scrollTargetMovesJustEnoughToShowTheLastRow() {
+        // 範囲 400...700 は収まるが、下端が 700 ではみ出している。
+        // 最後の行の下端を 600 - 24 に合わせる 124 だけ動かす
+        let target = StackOfferScrollLogic.target(
+            rangeTop: 400,
+            rangeBottom: 700,
+            anchorTop: 400,
+            currentOffset: 0,
+            boundsHeight: 600,
+            adjustedTop: 0,
+            adjustedBottom: 0,
+            contentHeight: 1200,
+            inset: 24
+        )
+
+        #expect(!target.isVisible)
+        #expect(target.offset == 124)
+    }
+
+    @Test
+    func scrollTargetPinsTheSavedRowAtTheTopWhenItDoesNotFit() {
+        // 範囲 400...1100（700pt）は 600 - 48 に収まらない。
+        // 保存した行の上端を 24 に置く
+        let target = StackOfferScrollLogic.target(
+            rangeTop: 400,
+            rangeBottom: 1100,
+            anchorTop: 400,
+            currentOffset: 0,
+            boundsHeight: 600,
+            adjustedTop: 0,
+            adjustedBottom: 0,
+            contentHeight: 1400,
+            inset: 24
+        )
+
+        #expect(!target.isVisible)
+        #expect(target.offset == 376)
+    }
+
+    @Test
+    func scrollTargetIsClampedToTheContentEnd() {
+        let target = StackOfferScrollLogic.target(
+            rangeTop: 400,
+            rangeBottom: 1000,
+            anchorTop: 400,
+            currentOffset: 0,
+            boundsHeight: 600,
+            adjustedTop: 0,
+            adjustedBottom: 0,
+            contentHeight: 900,
+            inset: 24
+        )
+
+        #expect(target.offset == 300)
+    }
+
+    @Test
+    func scrollTargetPinsTheSavedRowWhenAddedRowsAreAboveIt() {
+        // 足した行が前の時刻なので、保存した行は範囲の下端（900...1100）。
+        // 収まらないときは、範囲の上端ではなく保存した行の上端を画面の上に置く
+        let target = StackOfferScrollLogic.target(
+            rangeTop: 400,
+            rangeBottom: 1100,
+            anchorTop: 900,
+            currentOffset: 0,
+            boundsHeight: 600,
+            adjustedTop: 0,
+            adjustedBottom: 0,
+            contentHeight: 1600,
+            inset: 24
+        )
+
+        #expect(!target.isVisible)
+        #expect(target.offset == 876)
+    }
 }

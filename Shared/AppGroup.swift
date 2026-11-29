@@ -684,6 +684,15 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト用: 保存した行がいちばん下に来る長い一覧を作る（#336）
+    static var isUITestSeedStackOfferLong: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-stack-offer-long")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト用: 1時間以内に鳴る状態を作る（#198）
     static var isUITestSeedStackOfferSoon: Bool {
     #if DEBUG
