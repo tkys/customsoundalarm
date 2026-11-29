@@ -72,13 +72,13 @@ struct StackOfferLogicTests {
     }
 
     @Test
-    func doesNotOfferWithinOneHour() {
+    func doesNotOfferWithinFifteenMinutes() {
         let saved = alarm(5, 30)
         let existing = alarm(5, 25)
         let offer = StackOfferLogic.offer(
             for: saved,
             alarms: [existing, saved],
-            now: date(5, 0),
+            now: date(5, 20),
             calendar: calendar,
             isNew: true,
             registeredAlarmCount: 0
@@ -87,13 +87,13 @@ struct StackOfferLogicTests {
     }
 
     @Test
-    func offersExactlyOneHourAway() {
+    func offersExactlyFifteenMinutesAway() {
         let saved = alarm(6, 0)
         let existing = alarm(5, 55)
         let offer = StackOfferLogic.offer(
             for: saved,
             alarms: [existing, saved],
-            now: date(5, 0),
+            now: date(5, 45),
             calendar: calendar,
             isNew: true,
             registeredAlarmCount: 0
