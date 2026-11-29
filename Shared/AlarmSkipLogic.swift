@@ -679,14 +679,14 @@ enum AlarmSkipLogic {
 
     /// シートの上に出す「鳴らなくなる時刻」（#332）。
     ///
-    /// 区間内で最初に鳴るはずだった日時を時刻順に並べ、上限を超えた分は本数だけ返す。
-    /// 時刻が同じアラームも1本ずつ数える（「ほかN本」と数を合わせるため）。
+    /// 区間内で最初に鳴るはずだった日時を時刻順に並べ、上限を超えた分は数だけ返す。
+    /// 同じ時刻のアラームは1つにまとめる（#332 レビュー）。
     struct SilencedPreview: Equatable, Sendable {
         var times: [Date]
         var remaining: Int
     }
 
-    /// 上に並べる本数。5本以上は4本と「ほかN本」（#332）。
+    /// 上に並べる時刻の数。5つ以上は4つと「ほかN本」（#332）。
     static let silencedPreviewLimit = 4
 
     static func silencedPreview(
@@ -695,11 +695,22 @@ enum AlarmSkipLogic {
         limit: Int = silencedPreviewLimit,
         calendar: Calendar = .current
     ) -> SilencedPreview {
-        let times = entries
+        let firstTimes = entries
             .compactMap {
                 occurrences(of: $0, in: interval, calendar: calendar).first
             }
             .sorted()
+
+        var seenMinutes = Set<Int>()
+        var times: [Date] = []
+        for time in firstTimes {
+            let components = calendar.dateComponents([.hour, .minute], from: time)
+            let minutes = (components.hour ?? 0) * 60 + (components.minute ?? 0)
+            if seenMinutes.insert(minutes).inserted {
+                times.append(time)
+            }
+        }
+
         let shown = Array(times.prefix(max(0, limit)))
         return SilencedPreview(
             times: shown,

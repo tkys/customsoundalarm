@@ -1009,7 +1009,7 @@ struct ContentView: View {
                     .allowsHitTesting(noticeOpen)
                     .accessibilityHidden(!noticeOpen)
                     .listRowBackground(Color.clear)
-                    .listRowSeparator(noticeOpen ? .visible : .hidden)
+                    .listRowSeparator(.hidden)
                     .background(alignment: .top) {
                         // 開く前に、閉じたまま同じ幅で自然な高さを測る。
                         GlobalSkipNoticeRow(

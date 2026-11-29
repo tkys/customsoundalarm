@@ -265,21 +265,26 @@ struct GlobalSkipNoticeRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 12) {
-                    message
-                    resumeButton
-                }
-            } else {
-                HStack(alignment: .center, spacing: 12) {
-                    message
-                    Spacer(minLength: 8)
-                    resumeButton
+        VStack(alignment: .leading, spacing: 16) {
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 12) {
+                        message
+                        resumeButton
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 12) {
+                        message
+                        Spacer(minLength: 8)
+                        resumeButton
+                    }
                 }
             }
+            // 帯と一覧の間はこの1本だけ（上には線を出さない・#332 レビュー）。
+            Divider()
         }
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4)
     }
 
     private var message: some View {

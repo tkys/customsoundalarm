@@ -152,8 +152,13 @@ final class AlarmSkipUITests: XCTestCase {
         )
         let times = app.staticTexts.matching(identifier: "skipAll.silencedTime")
         XCTAssertEqual(
-            times.count, 4,
-            "four times should be struck through: \(app.debugDescription)"
+            times.count, 3,
+            "the two alarms at the same time should be one line: \(app.debugDescription)"
+        )
+        let labels = times.allElementsBoundByIndex.map { $0.label }
+        XCTAssertEqual(
+            Set(labels).count, labels.count,
+            "the same time should not be repeated: \(labels)"
         )
         XCTAssertTrue(primary.label.contains("24時間 鳴らさない"), primary.label)
         XCTAssertTrue(sevenDays.label.contains("7日間 鳴らさない"), sevenDays.label)

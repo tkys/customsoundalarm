@@ -493,6 +493,47 @@ extension AlarmSkipLogicTests {
     }
 
     @Test
+    func silencedPreviewShowsOneTimeForAlarmsAtTheSameTime() {
+        let now = date(2026, 11, 13, 12)
+        let interval = AlarmSkipLogic.presetInterval(
+            .hours24, from: now, calendar: calendar
+        )!
+        let entries = [
+            repeating([1, 2, 3, 4, 5, 6, 7], hour: 7),
+            repeating([1, 2, 3, 4, 5, 6, 7], hour: 7)
+        ]
+
+        let preview = AlarmSkipLogic.silencedPreview(
+            entries: entries, in: interval, calendar: calendar
+        )
+        #expect(preview.times == [date(2026, 11, 14, 7)])
+        #expect(preview.remaining == 0)
+    }
+
+    @Test
+    func silencedPreviewCountsUniqueTimesForTheRest() {
+        let now = date(2026, 11, 13, 12)
+        let interval = AlarmSkipLogic.presetInterval(
+            .hours24, from: now, calendar: calendar
+        )!
+        // 7:00 が2本。時刻としては5つなので、4つ見せて残り1つ。
+        let entries = [6, 7, 7, 8, 9, 10].map {
+            repeating([1, 2, 3, 4, 5, 6, 7], hour: $0)
+        }
+
+        let preview = AlarmSkipLogic.silencedPreview(
+            entries: entries, in: interval, calendar: calendar
+        )
+        #expect(preview.times == [
+            date(2026, 11, 14, 6),
+            date(2026, 11, 14, 7),
+            date(2026, 11, 14, 8),
+            date(2026, 11, 14, 9)
+        ])
+        #expect(preview.remaining == 1)
+    }
+
+    @Test
     func silencedPreviewKeepsEverythingUpToFour() {
         let now = date(2026, 11, 13, 12)
         let interval = AlarmSkipLogic.presetInterval(
