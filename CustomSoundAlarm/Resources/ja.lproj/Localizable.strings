@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "しばらく鳴らさない";
 "skip_all_title" = "しばらく鳴らさない";
-"skip_all_24h" = "24時間";
-"skip_all_3d" = "3日間";
-"skip_all_7d" = "7日間";
-"skip_all_row_fmt" = "%@ まで・%d回";
+"skip_all_24h" = "24時間 鳴らさない";
+"skip_all_7d" = "7日間 鳴らさない";
+"skip_all_row_fmt" = "%@ まで";
+"skip_all_until" = "まで鳴りません";
 "skip_all_custom" = "日付を選ぶ";
-"skip_all_active_fmt" = "%1$@ まで鳴りません・%2$d本";
 "skip_row_paused_a11y_fmt" = "鳴りません、%@ まで。";
 "skip_row_skip_fmt" = "%@ は鳴らさない";
 "skip_row_undo" = "元に戻す";

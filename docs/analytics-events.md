@@ -71,7 +71,8 @@
 | `alarm_editor_more_opened` | — | アラーム編集画面の「その他」を開いた | まとめた設定（スヌーズ・ラベル・やさしく鳴り始める）の利用 | アプリ動作中のみ | 1.8.4 |
 | `alarm_skip_set` | `scope` string（day/selected/range）, `days` int, `alarm_count` int | 日付でアラームを休んだ（休みを付けたアラーム数） | 休みの使われ方（日・選択・期間） | アプリ動作中のみ | 1.8.2 |
 | `alarm_skip_undone` | — | 休みを取り消した | 取り消しの頻度 | アプリ動作中のみ | 1.8.2 |
-| `skip_all_set` | `preset` string（24h/3d/7d/custom）, `alarm_count` int | すべてのアラームを休んだ | 全体の休みの使われ方 | アプリ動作中のみ | 1.8.2 |
+| `skip_all_set` | `preset` string（24h/7d/custom）, `alarm_count` int | すべてのアラームを休んだ（3d は 1.8.6 で廃止・#332） | 全体の休みの使われ方 | アプリ動作中のみ | 1.8.2 |
+| `skip_all_sheet_opened` | — | 「しばらく鳴らさない」のシートを開いた（#332） | 開いた人のうち設定した割合 | アプリ動作中のみ | 1.8.6 |
 | `skip_all_undone` | — | 全体の休みを取り消した | 取り消しの頻度 | アプリ動作中のみ | 1.8.2 |
 | `holiday_skip_toggled` | `enabled` bool | 「祝日は鳴らさない」を切り替えた | 祝日スキップの利用率 | アプリ動作中のみ | 1.8.2 |
 | `holiday_ring_override` | — | 「この祝日は鳴らす」を切り替えた | 祝日に出勤する人の利用 | アプリ動作中のみ | 1.8.2 |

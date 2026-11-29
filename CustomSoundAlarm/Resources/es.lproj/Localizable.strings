@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "Pausar alarmas";
 "skip_all_title" = "Pausar alarmas";
-"skip_all_24h" = "24 horas";
-"skip_all_3d" = "3 días";
-"skip_all_7d" = "7 días";
-"skip_all_row_fmt" = "hasta el %@ · %d veces";
+"skip_all_24h" = "Pausar 24 horas";
+"skip_all_7d" = "Pausar 7 días";
+"skip_all_row_fmt" = "hasta el %@";
+"skip_all_until" = "sin alarmas hasta entonces";
 "skip_all_custom" = "Elegir fechas";
-"skip_all_active_fmt" = "En pausa hasta el %1$@ · %2$d";
 "skip_row_paused_a11y_fmt" = "No suena hasta el %@.";
 "skip_row_skip_fmt" = "Pausar el %@";
 "skip_row_undo" = "Cancelar la pausa";

@@ -265,8 +265,10 @@ enum AnalyticsEvent: Sendable {
     case alarmSkipSet(scope: AlarmSkipScope, days: Int, alarmCount: Int)
     case alarmSkipUndone
     /// すべてのアラームを休んだ（#197 画面作り直し）
-    /// - preset: 24h / 3d / 7d / custom
+    /// - preset: 24h / 7d / custom（3d は 1.8.6 で廃止・#332）
     case skipAllSet(preset: String, alarmCount: Int)
+    /// 「しばらく鳴らさない」のシートを開いた（#332）
+    case skipAllSheetOpened
     case skipAllUndone
     case holidaySkipToggled(enabled: Bool)
     case holidayRingOverride
@@ -485,6 +487,7 @@ enum AnalyticsEvent: Sendable {
         case .alarmSkipSet: return "alarm_skip_set"
         case .alarmSkipUndone: return "alarm_skip_undone"
         case .skipAllSet: return "skip_all_set"
+        case .skipAllSheetOpened: return "skip_all_sheet_opened"
         case .skipAllUndone: return "skip_all_undone"
         case .holidaySkipToggled: return "holiday_skip_toggled"
         case .holidayRingOverride: return "holiday_ring_override"
@@ -771,7 +774,7 @@ enum AnalyticsEvent: Sendable {
                 "preset": preset,
                 "alarm_count": alarmCount
             ]
-        case .alarmSkipUndone, .skipAllUndone, .holidayRingOverride:
+        case .alarmSkipUndone, .skipAllSheetOpened, .skipAllUndone, .holidayRingOverride:
             return [:]
         case let .holidaySkipToggled(enabled):
             return ["enabled": enabled]

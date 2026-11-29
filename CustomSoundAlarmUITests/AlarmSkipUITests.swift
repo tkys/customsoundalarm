@@ -1,8 +1,8 @@
 import XCTest
 
-/// 休みの画面（#197 画面作り直し）。
+/// 休みの画面（#197 画面作り直し / #332 ボタン化）。
 ///
-/// 一覧右上の目覚まし時計＋禁止マーク → 24時間 → 上部の1行 → 取り消し、
+/// 一覧右上の目覚まし時計＋禁止マーク → 24時間・7日間 → 上部の帯 → 再開、
 /// 行の右スワイプ → 次の1回を休む → 行の案内 → 取り消し。
 final class AlarmSkipUITests: XCTestCase {
 
@@ -86,8 +86,12 @@ final class AlarmSkipUITests: XCTestCase {
         apply24HourSkip(app)
 
         let notice = app.staticTexts["skipAll.notice"]
-        XCTAssertTrue(notice.label.contains("鳴りません"), notice.label)
-        XCTAssertTrue(notice.label.contains("3本"), notice.label)
+        XCTAssertTrue(notice.waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            app.staticTexts["skipAll.noticeUntil"].label.contains("鳴りません"),
+            "the band should say what the big end time means"
+        )
+        XCTAssertFalse(notice.label.contains("本"), "the alarm count is removed (#332)")
         XCTAssertFalse(
             app.staticTexts["skip.row.globalSummary"].firstMatch.exists,
             "the old gray row line should be removed"
@@ -131,6 +135,69 @@ final class AlarmSkipUITests: XCTestCase {
         XCTAssertEqual(readingToggle.value as? String, "0")
         XCTAssertEqual(oneTimeToggle.value as? String, "1")
         attach("skip-all-one-time-resumed")
+    }
+
+    func testSheetShowsSilencedTimesAndBothLengths() {
+        let app = launchSkipSeed()
+
+        let bell = app.buttons["alarmList.skipAll"]
+        XCTAssertTrue(bell.waitForExistence(timeout: 15))
+        bell.tap()
+
+        let primary = app.buttons["skipAll.preset.24h"]
+        let sevenDays = app.buttons["skipAll.preset.7d"]
+        XCTAssertTrue(
+            primary.waitForExistence(timeout: 10),
+            "skip-all sheet should open: \(app.debugDescription)"
+        )
+        let times = app.staticTexts.matching(identifier: "skipAll.silencedTime")
+        XCTAssertEqual(
+            times.count, 4,
+            "four times should be struck through: \(app.debugDescription)"
+        )
+        XCTAssertTrue(primary.label.contains("24時間 鳴らさない"), primary.label)
+        XCTAssertTrue(sevenDays.label.contains("7日間 鳴らさない"), sevenDays.label)
+        XCTAssertFalse(
+            app.buttons["skipAll.preset.3d"].exists,
+            "3 days is removed (#332)"
+        )
+        XCTAssertTrue(app.buttons["skipAll.custom"].exists)
+        attach("skip-all-sheet-24h-7d")
+
+        app.buttons["キャンセル"].tap()
+        XCTAssertTrue(primary.waitForNonExistence(timeout: 5))
+    }
+
+    func testSevenDaySkipShowsBandAndResume() {
+        let app = launchSkipSeed()
+
+        let bell = app.buttons["alarmList.skipAll"]
+        XCTAssertTrue(bell.waitForExistence(timeout: 15))
+        bell.tap()
+
+        let sevenDays = app.buttons["skipAll.preset.7d"]
+        XCTAssertTrue(sevenDays.waitForExistence(timeout: 10))
+        if !sevenDays.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
+        sevenDays.tap()
+
+        let notice = app.staticTexts["skipAll.notice"]
+        XCTAssertTrue(
+            notice.waitForExistence(timeout: 10),
+            "seven-day rest should show the band: \(app.debugDescription)"
+        )
+        XCTAssertTrue(app.staticTexts["skipAll.noticeUntil"].exists)
+        attach("skip-all-seven-days")
+
+        app.buttons["skipAll.resume"].tap()
+        XCTAssertTrue(notice.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(
+            app.descendants(matching: .any)
+                .matching(identifier: "paused.row.overlay").count,
+            0,
+            "paused layers should disappear after resume"
+        )
     }
 
     func testPausedLayerTapOpensSheetAndDoesNotToggle() {
@@ -243,6 +310,9 @@ final class AlarmSkipUITests: XCTestCase {
 
         let custom = app.buttons["skipAll.custom"]
         XCTAssertTrue(custom.waitForExistence(timeout: 10))
+        if !custom.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
         custom.tap()
 
         XCTAssertTrue(

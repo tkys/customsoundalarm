@@ -45,6 +45,7 @@ struct AnalyticsEventsDocTests {
         "alarm_skip_set",
         "alarm_skip_undone",
         "skip_all_set",
+        "skip_all_sheet_opened",
         "skip_all_undone",
         "holiday_skip_toggled",
         "holiday_ring_override",
@@ -146,7 +147,22 @@ struct AnalyticsEventsDocTests {
     }
 
     @Test
-    func soundKindAnalyticsAreDocumented() throws {        let doc = try String(contentsOf: docURL, encoding: .utf8)
+    func skipAllPresetsAndSheetOpenedAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let opened = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `skip_all_sheet_opened` |") }
+        )
+        #expect(opened.contains("1.8.6"))
+        let set = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `skip_all_set` |") }
+        )
+        #expect(set.contains("24h/7d/custom"))
+        #expect(!set.contains("3d/"), "3日間は 1.8.6 で廃止（#332）")
+    }
+
+    @Test
+    func soundKindAnalyticsAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
         let imported = try #require(
             doc.split(separator: "\n").first { $0.hasPrefix("| `custom_sound_imported` |") }
         )

@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "Wecker pausieren";
 "skip_all_title" = "Wecker pausieren";
-"skip_all_24h" = "24 Stunden";
-"skip_all_3d" = "3 Tage";
-"skip_all_7d" = "7 Tage";
-"skip_all_row_fmt" = "bis %@ · %d Mal";
+"skip_all_24h" = "24 Stunden pausieren";
+"skip_all_7d" = "7 Tage pausieren";
+"skip_all_row_fmt" = "bis %@";
+"skip_all_until" = "bis dahin kein Alarm";
 "skip_all_custom" = "Daten wählen";
-"skip_all_active_fmt" = "Pause bis %1$@ · %2$d";
 "skip_row_paused_a11y_fmt" = "Kein Klingeln bis %@.";
 "skip_row_skip_fmt" = "Am %@ pausieren";
 "skip_row_undo" = "Pause beenden";

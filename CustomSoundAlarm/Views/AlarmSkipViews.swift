@@ -12,6 +12,8 @@ import UIKit
 struct AlarmOffIcon: View {
     /// メニュー用に ImageRenderer から描くときの固定サイズ。nil なら Dynamic Type。
     var pointSize: CGFloat?
+    /// ツールバーで＋・歯車に合わせる（#301）。行の層や帯では使わない。
+    var alignsWithToolbarIcons: Bool = false
     /// 時計の濃さ。層が出たあとに時計を出すために使う（#296）。
     var clockOpacity: Double = 1
     /// 禁止の丸を描く進み具合（0...1）。
@@ -21,7 +23,7 @@ struct AlarmOffIcon: View {
     /// 時計の抜きを広げる進み具合（0...1）。丸と一緒に動かす。
     var gapProgress: CGFloat = 1
 
-    @ScaledMetric(relativeTo: .body) private var scaledPointSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var scaledPointSize: CGFloat = 20
 
     private var size: CGFloat { pointSize ?? scaledPointSize }
 
@@ -32,6 +34,8 @@ struct AlarmOffIcon: View {
     /// 禁止の丸（中心線）の半径と線の太さ。`nosign` を測って合わせた値。
     static let badgeRingRadiusRatio: CGFloat = 0.340
     static let badgeRingStrokeRatio: CGFloat = 0.118
+    /// ツールバーでは＋・歯車の線（約 2pt）に合わせて少し太くする（#301）。
+    static let toolbarBadgeRingStrokeRatio: CGFloat = 0.135
     /// 斜線の端（丸の内側）の位置。
     static let badgeSlashRadiusRatio: CGFloat = 0.235
 
@@ -64,7 +68,11 @@ struct AlarmOffIcon: View {
         let radius = badgeDiameter / 2
         let cutoutRadius = (radius + size * Self.badgeGapRatio) * gapProgress
         let ringDiameter = badgeDiameter * Self.badgeRingRadiusRatio * 2
-        let ringStroke = badgeDiameter * Self.badgeRingStrokeRatio
+        let ringStroke = badgeDiameter * (
+            alignsWithToolbarIcons
+                ? Self.toolbarBadgeRingStrokeRatio
+                : Self.badgeRingStrokeRatio
+        )
         ZStack(alignment: .topLeading) {
             Image(systemName: "alarm")
                 .resizable()
@@ -92,6 +100,12 @@ struct AlarmOffIcon: View {
             .position(badgeCenter)
         }
         .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
+        // 禁止マークが右下にはみ出す分、枠の中心と時計の丸の中心がずれる。
+        // ツールバーでは時計の丸を＋・歯車の中心にそろえる（#301）。
+        .offset(
+            x: alignsWithToolbarIcons ? (canvasSize.width - clockSize.width) / 2 : 0,
+            y: alignsWithToolbarIcons ? (canvasSize.height - clockSize.height) / 2 : 0
+        )
         .accessibilityHidden(true)
     }
 }
@@ -241,12 +255,11 @@ enum AlarmSkipFormat {
 
 // MARK: - 一覧上部の1行
 
-/// 「⊘ 11/20（木）22:40 まで鳴りません・4本 ［再開］」（#197 / #296）。
+/// 「⊘ 11/20（木）22:40 / まで鳴りません ［再開］」（#197 / #296 / #332）。
 ///
-/// いつまで・何本を出すのは一覧のこの1行だけ。カードや影は付けない。
+/// いつまでを大きく出し、再開は押せる形にする。カードや影は付けない。
 struct GlobalSkipNoticeRow: View {
     let skip: GlobalSkip
-    let entries: [AlarmEntry]
     let onResume: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -254,7 +267,7 @@ struct GlobalSkipNoticeRow: View {
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 12) {
                     message
                     resumeButton
                 }
@@ -266,32 +279,35 @@ struct GlobalSkipNoticeRow: View {
                 }
             }
         }
-        .accessibilityElement(children: .contain)
+        .padding(.vertical, 4)
     }
 
     private var message: some View {
-        HStack(alignment: .center, spacing: 6) {
+        HStack(alignment: .center, spacing: 10) {
             AlarmOffIcon()
                 .foregroundStyle(Color.actionText)
-            Text(String(
-                format: String(localized: "skip_all_active_fmt"),
-                AlarmSkipFormat.dayAndTime(skip.end),
-                count
-            ))
-            .font(.subheadline)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("skipAll.notice")
+            VStack(alignment: .leading, spacing: 1) {
+                Text(AlarmSkipFormat.dayAndTime(skip.end))
+                    .font(.title3)
+                    .monospacedDigit()
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("skipAll.notice")
+                Text("skip_all_until")
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+                    .accessibilityIdentifier("skipAll.noticeUntil")
+            }
         }
     }
 
     private var resumeButton: some View {
         Button("skip_resume", action: onResume)
-            .buttonStyle(.borderless)
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .tint(Color.actionText)
             .accessibilityIdentifier("skipAll.resume")
-    }
-
-    private var count: Int {
-        AlarmSkipLogic.globalSkipAlarmCount(skip: skip, entries: entries)
     }
 }
 
@@ -545,6 +561,7 @@ struct SkipAllSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var showingCalendar = false
+
     /// 押す前から出す案内は、いちばん短い24時間で計算する。
     private var previewInterval: DateInterval? {
         AlarmSkipLogic.presetInterval(.hours24, from: Date())
@@ -553,34 +570,15 @@ struct SkipAllSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    VStack(spacing: 0) {
-                        presetRow(.hours24)
-                        Divider().padding(.leading, 16)
-                        presetRow(.days3)
-                        Divider().padding(.leading, 16)
-                        presetRow(.days7)
-                    }
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color(.secondarySystemGroupedBackground))
-                    )
+                VStack(alignment: .leading, spacing: 20) {
+                    silencedPreview
 
-                    Button {
-                        showingCalendar = true
-                    } label: {
-                        Label("skip_all_custom", systemImage: "calendar")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(spacing: 12) {
+                        presetButton(.hours24, prominent: true)
+                        presetButton(.days7, prominent: false)
                     }
-                    .buttonStyle(.plain)
-                    .padding(16)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color(.secondarySystemGroupedBackground))
-                    )
-                    .accessibilityIdentifier("skipAll.custom")
 
-                    summary
+                    customRow
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
@@ -609,152 +607,216 @@ struct SkipAllSheet: View {
                 .presentationDetents([.large])
             }
         }
-        .presentationDetents([.medium, .large])
+        // 最大の文字サイズでは、最初から広げてボタンまで見えるようにする。
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+    }
+
+    // MARK: - 鳴らなくなる時刻（#332）
+
+    @ViewBuilder
+    private var silencedPreview: some View {
+        if let interval = previewInterval {
+            let preview = AlarmSkipLogic.silencedPreview(entries: entries, in: interval)
+            let oneTime = AlarmSkipLogic.oneTimeCount(entries: entries, in: interval)
+            if !preview.times.isEmpty || oneTime > 0 {
+                VStack(alignment: .leading, spacing: 10) {
+                    if !preview.times.isEmpty {
+                        Text("skip_all_silenced_title")
+                            .font(.footnote)
+                            .foregroundStyle(Color.textSecondary)
+                            .accessibilityIdentifier("skipAll.silencedTitle")
+
+                        WrappingHStack(spacing: 14, lineSpacing: 8) {
+                            ForEach(Array(preview.times.enumerated()), id: \.offset) { item in
+                                Text(AlarmSkipFormat.time(item.element))
+                                    .font(.title3)
+                                    .monospacedDigit()
+                                    .strikethrough()
+                                    .accessibilityIdentifier("skipAll.silencedTime")
+                            }
+                            if preview.remaining > 0 {
+                                Text(String(
+                                    format: String(localized: "skip_all_more_fmt"),
+                                    preview.remaining
+                                ))
+                                .font(.subheadline)
+                                .foregroundStyle(Color.textSecondary)
+                                .padding(.top, 3)
+                                .accessibilityIdentifier("skipAll.more")
+                            }
+                        }
+                    }
+
+                    if oneTime > 0 {
+                        Text(String(
+                            format: String(localized: "skip_one_time_warning"),
+                            oneTime
+                        ))
+                        .font(.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("skipAll.oneTimeWarning")
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Presets
 
-    private func presetRow(_ preset: AlarmSkipLogic.GlobalSkipPreset) -> some View {
+    @ViewBuilder
+    private func presetButton(
+        _ preset: AlarmSkipLogic.GlobalSkipPreset,
+        prominent: Bool
+    ) -> some View {
         let interval = AlarmSkipLogic.presetInterval(preset, from: Date())
         let count = interval.map {
             AlarmSkipLogic.occurrenceCount(entries: entries, in: $0)
         } ?? 0
-        return Button {
+        let action = {
             AlarmSkipService.skipAll(preset: preset)
             dismiss()
-        } label: {
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(title(for: preset))
-                        endText(interval: interval, count: count)
-                    }
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(title(for: preset))
-                            .foregroundStyle(.primary)
-                        Spacer(minLength: 8)
-                        endText(interval: interval, count: count)
-                    }
+        }
+
+        if prominent {
+            Button(action: action) {
+                VStack(spacing: 2) {
+                    Text(title(for: preset))
+                        .font(.headline)
+                    Text(endText(interval))
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.white.opacity(0.9))
                 }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(Color.actionFillEnd)
+            .disabled(count == 0)
+            .accessibilityIdentifier("skipAll.preset.\(preset.rawValue)")
+        } else {
+            Button(action: action) {
+                VStack(spacing: 2) {
+                    Text(title(for: preset))
+                        .font(.headline)
+                        .foregroundStyle(Color.actionText)
+                    Text(endText(interval))
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.textSecondary)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .background {
+                Capsule()
+                    .strokeBorder(Color.actionText.opacity(0.45), lineWidth: 1.5)
+            }
+            .opacity(count == 0 ? 0.45 : 1)
+            .disabled(count == 0)
+            .accessibilityIdentifier("skipAll.preset.\(preset.rawValue)")
+        }
+    }
+
+    private var customRow: some View {
+        Button {
+            showingCalendar = true
+        } label: {
+            HStack(spacing: 8) {
+                Text("skip_all_custom")
+                    .font(.body)
+                    .foregroundStyle(Color.actionText)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.textMuted)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(16)
-        .disabled(count == 0)
-        .accessibilityIdentifier("skipAll.preset.\(preset.rawValue)")
+        .accessibilityIdentifier("skipAll.custom")
     }
 
-    private func endText(interval: DateInterval?, count: Int) -> some View {
-        Text(String(
+    private func endText(_ interval: DateInterval?) -> String {
+        guard let interval else { return "" }
+        return String(
             format: String(localized: "skip_all_row_fmt"),
-            interval.map { AlarmSkipFormat.dayAndTime($0.end) } ?? "",
-            count
-        ))
-        .font(.footnote)
-        .foregroundStyle(Color.textSecondary)
-        .fixedSize(horizontal: false, vertical: true)
+            AlarmSkipFormat.dayAndTime(interval.end)
+        )
     }
 
     private func title(for preset: AlarmSkipLogic.GlobalSkipPreset) -> LocalizedStringKey {
         switch preset {
         case .hours24: "skip_all_24h"
-        case .days3: "skip_all_3d"
         case .days7: "skip_all_7d"
         case .custom: "skip_all_custom"
         }
     }
-
-    /// 24時間の間に鳴らなくなるアラーム（最大4本＋「ほかN本」）。
-    private func silencedEntries(in interval: DateInterval) -> [AlarmEntry] {
-        entries.filter { alarm in
-            !AlarmSkipLogic.occurrences(of: alarm, in: interval).isEmpty
-        }
-        .sorted { ($0.hour, $0.minute) < ($1.hour, $1.minute) }
-    }
-
-    // MARK: - Summary
-
-    @ViewBuilder
-    private var summary: some View {
-        if let interval = previewInterval {
-            let silenced = silencedEntries(in: interval)
-            let oneTime = AlarmSkipLogic.oneTimeCount(entries: entries, in: interval)
-            VStack(alignment: .leading, spacing: 8) {
-                if !silenced.isEmpty {
-                    Text("skip_all_silenced_title")
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
-                        .accessibilityIdentifier("skipAll.silencedTitle")
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(silenced.prefix(4)) { alarm in
-                            SkipSilencedAlarmRow(alarm: alarm)
-                        }
-                        if silenced.count > 4 {
-                            Text(String(
-                                format: String(localized: "skip_all_more_fmt"),
-                                silenced.count - 4
-                            ))
-                            .font(.footnote)
-                            .foregroundStyle(Color.textSecondary)
-                            .accessibilityIdentifier("skipAll.more")
-                        }
-                    }
-                    .accessibilityIdentifier("skipAll.silencedList")
-                }
-
-                if oneTime > 0 {
-                    Text(String(
-                        format: String(localized: "skip_one_time_warning"),
-                        oneTime
-                    ))
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("skipAll.oneTimeWarning")
-                }
-            }
-        }
-    }
 }
 
-/// 一括シートに出す「鳴らなくなるアラーム」の小さな行（#197 実機レビュー）。
-private struct SkipSilencedAlarmRow: View {
-    let alarm: AlarmEntry
+/// 時刻を並べ、入りきらない分は次の行に回す（#332。最大の文字サイズでも切らない）。
+private struct WrappingHStack: Layout {
+    var spacing: CGFloat = 12
+    var lineSpacing: CGFloat = 6
 
-    var body: some View {
-        HStack(spacing: 10) {
-            SoundThumbnail(
-                sound: AlarmSoundDisplay.representativeSound(for: alarm),
-                size: 26
-            )
-            VStack(alignment: .leading, spacing: 1) {
-                AlarmTimeText(
-                    hour: alarm.hour,
-                    minute: alarm.minute,
-                    typography: AlarmTimeTypography(
-                        digits: .subheadline,
-                        period: .caption2,
-                        spacing: 2
-                    )
-                )
-                Text(displayName)
-                    .font(.caption)
-                    .foregroundStyle(Color.textSecondary)
-                    .lineLimit(1)
+    func sizeThatFits(
+        proposal: ProposedViewSize,
+        subviews: Subviews,
+        cache: inout ()
+    ) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        var widest: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += lineHeight + lineSpacing
+                lineHeight = 0
             }
-            Spacer(minLength: 0)
+            x += size.width + spacing
+            widest = max(widest, x - spacing)
+            lineHeight = max(lineHeight, size.height)
         }
-        .accessibilityElement(children: .combine)
+        return CGSize(width: widest, height: y + lineHeight)
     }
 
-    private var displayName: String {
-        if !alarm.label.isEmpty { return alarm.label }
-        let soundName = AlarmSoundDisplay.name(for: alarm)
-        return soundName.isEmpty ? String(localized: "default_sound") : soundName
+    func placeSubviews(
+        in bounds: CGRect,
+        proposal: ProposedViewSize,
+        subviews: Subviews,
+        cache: inout ()
+    ) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var lineHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > bounds.minX, x + size.width > bounds.maxX {
+                x = bounds.minX
+                y += lineHeight + lineSpacing
+                lineHeight = 0
+            }
+            subview.place(
+                at: CGPoint(x: x, y: y),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(size)
+            )
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
     }
 }
 
@@ -949,8 +1011,7 @@ struct SkipAllCalendarSheet: View {
             if let interval {
                 Text(String(
                     format: String(localized: "skip_all_row_fmt"),
-                    AlarmSkipFormat.dayAndTime(interval.end),
-                    occurrenceCount
+                    AlarmSkipFormat.dayAndTime(interval.end)
                 ))
                 .font(.footnote)
                 .foregroundStyle(Color.textSecondary)

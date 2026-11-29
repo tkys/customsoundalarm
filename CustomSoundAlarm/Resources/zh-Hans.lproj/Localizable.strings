@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "让闹钟休息";
 "skip_all_title" = "让闹钟休息";
-"skip_all_24h" = "24小时";
-"skip_all_3d" = "3天";
-"skip_all_7d" = "7天";
-"skip_all_row_fmt" = "至 %@ · %d次";
+"skip_all_24h" = "24小时不响";
+"skip_all_7d" = "7天不响";
+"skip_all_row_fmt" = "至 %@";
+"skip_all_until" = "在此之前不会响";
 "skip_all_custom" = "选择日期";
-"skip_all_active_fmt" = "休息至 %1$@ · %2$d个";
 "skip_row_paused_a11y_fmt" = "至 %@ 不会响。";
 "skip_row_skip_fmt" = "让 %@ 休息";
 "skip_row_undo" = "取消休息";
