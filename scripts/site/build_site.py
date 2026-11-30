@@ -886,6 +886,13 @@ def howto_page(lang, c):
         + "</tr>"
         for row in d["table_rows"]
     )
+    # 比較表は導入のすぐ下に置く（#345）。表の直後に App Store のボタンを1つ出す。
+    compare = (
+        f'<section><h2>{esc(d["table_title"])}</h2>'
+        f'<div class="tablewrap"><table class="compare"><thead><tr>{head}</tr></thead>'
+        f'<tbody>{rows}</tbody></table></div>'
+        f'<div class="cta">{badge(c, img, "howto_compare")}</div></section>'
+    )
     howto_langs = [l for l in PAGES if l in HOWTO]
     langs = " ".join(
         f'<a href="{BASE + PAGES[o]["path"]}howto.html{"?lang=en" if not PAGES[o]["path"] else ""}"'
@@ -923,9 +930,8 @@ def howto_page(lang, c):
 <main class="doc howto">
 <h1>{esc(d["h1"])}</h1>
 <div class="intro">{intro}</div>
+{compare}
 {sections}
-<section><h2>{esc(d["table_title"])}</h2>
-<div class="tablewrap"><table class="compare"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div></section>
 <div class="cta">{badge(c, img, "howto_bottom")}</div>
 </main>
 <nav id="languages" class="langs" aria-label="Language">{langs}</nav>
