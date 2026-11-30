@@ -393,7 +393,11 @@ final class AlarmScheduler {
             pending.entries = entries
             pending.forceRescheduleEntryIDs.formUnion(forceRescheduleEntryIDs)
             pending.editedEntryIDs.formUnion(editedEntryIDs)
-            pending.trigger = trigger
+            // .intent は「バックグラウンドかもしれないので描画しない・掃除しない」を
+            // 表す。まとめる要求のどれかが .intent なら、制約の強い .intent を残す。
+            pending.trigger = (pending.trigger == .intent || trigger == .intent)
+                ? .intent
+                : trigger
             pendingSync = pending
         } else {
             pendingSync = PendingSync(

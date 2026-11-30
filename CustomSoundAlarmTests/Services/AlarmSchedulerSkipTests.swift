@@ -566,6 +566,24 @@ extension AlarmSchedulerSkipTests {
     }
 
     @Test
+    func coalescedSyncKeepsIntentWhenAnyRequestIsIntent() async throws {
+        try await withCleanState {
+            let fake = RecordingAlarmManager()
+            let scheduler = AlarmScheduler(manager: fake)
+            scheduler.syncDebounceMilliseconds = 50
+            AppGroup.alarmSyncLog = []
+            let entry = AlarmEntry(hour: 7, minute: 0, label: "intent")
+
+            scheduler.syncAlarms([entry], trigger: .intent)
+            scheduler.syncAlarms([entry], trigger: .foreground)
+            await scheduler.waitForPendingSync()
+
+            let log = try #require(AppGroup.alarmSyncLog.last)
+            #expect(log.trigger == .intent)
+        }
+    }
+
+    @Test
     func syncLogRecordsScheduledAndCancelledCounts() async throws {
         try await withCleanState {
             let fake = RecordingAlarmManager()
