@@ -1046,3 +1046,67 @@ enum AppGroup {
         return url
     }
 }
+
+/// アラームが鳴り始めた時刻の試作記録（#343）。
+///
+/// ウィジェットの Live Activity が `.alert` になった最初の表示時刻を、
+/// アラーム（activity）と日ごとに1回だけ残す。オーナーの iPhone で
+/// 「予定時刻 → 実際に表示された時刻」を比べるためのもの。
+struct RingDelayProbeRecord: Codable, Equatable, Identifiable, Sendable {
+    let id: String
+    let activityID: String
+    let entryID: String
+    let firstSeenAt: Date
+}
+
+enum RingDelayProbe {
+    private static let key = "ring_delay_probe_records"
+    static let maxRecords = 20
+
+    static func recordIfNeeded(
+        activityID: String,
+        entryID: String,
+        now: Date = Date()
+    ) {
+        guard !activityID.isEmpty, !entryID.isEmpty else { return }
+        // 同じ Live Activity が同じ日に何度も描き直されても、最初の1回だけ残す。
+        // 翌日（次の回）は別の記録になる。
+        let dayStart = Calendar.current.startOfDay(for: now)
+        let id = "\(activityID)-\(Int(dayStart.timeIntervalSince1970))"
+        var records = load()
+        guard !records.contains(where: { $0.id == id }) else { return }
+        records.append(RingDelayProbeRecord(
+            id: id,
+            activityID: activityID,
+            entryID: entryID,
+            firstSeenAt: now
+        ))
+        if records.count > maxRecords {
+            records.removeFirst(records.count - maxRecords)
+        }
+        save(records)
+    }
+
+    static func records() -> [RingDelayProbeRecord] {
+        load()
+    }
+
+    static func clear() {
+        AppGroup.userDefaults.removeObject(forKey: key)
+    }
+
+    private static func load() -> [RingDelayProbeRecord] {
+        guard let data = AppGroup.userDefaults.data(forKey: key),
+              let records = try? JSONDecoder().decode(
+                  [RingDelayProbeRecord].self,
+                  from: data
+              )
+        else { return [] }
+        return records
+    }
+
+    private static func save(_ records: [RingDelayProbeRecord]) {
+        guard let data = try? JSONEncoder().encode(records) else { return }
+        AppGroup.userDefaults.set(data, forKey: key)
+    }
+}

@@ -39,6 +39,17 @@ struct AlarmLiveActivity: Widget {
                     }
                 }
                 .padding()
+                #if DEBUG
+                .onAppear {
+                    // #343 の試作: 鳴り始め（.alert）の最初の表示時刻を残す。
+                    if case .alert = context.state.mode {
+                        RingDelayProbe.recordIfNeeded(
+                            activityID: context.activityID,
+                            entryID: metadata.alarmEntryID
+                        )
+                    }
+                }
+                #endif
             }
         } dynamicIsland: { context in
             let metadata = context.attributes.metadata

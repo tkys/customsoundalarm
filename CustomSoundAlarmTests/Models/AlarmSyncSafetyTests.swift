@@ -175,3 +175,43 @@ struct AlarmSyncLogTests {
         #expect(decoded == original)
     }
 }
+
+/// 鳴り始めの試作記録（#343）。
+struct RingDelayProbeTests {
+
+    @Test
+    func recordsTheFirstAlertOncePerActivityAndDay() throws {
+        RingDelayProbe.clear()
+        defer { RingDelayProbe.clear() }
+
+        let day = try #require(Calendar.current.date(from: DateComponents(
+            year: 2026,
+            month: 11,
+            day: 30,
+            hour: 6,
+            minute: 30
+        )))
+        RingDelayProbe.recordIfNeeded(
+            activityID: "activity-1",
+            entryID: "entry-1",
+            now: day
+        )
+        RingDelayProbe.recordIfNeeded(
+            activityID: "activity-1",
+            entryID: "entry-1",
+            now: day.addingTimeInterval(10)
+        )
+
+        let first = RingDelayProbe.records()
+        #expect(first.count == 1)
+        #expect(abs(first[0].firstSeenAt.timeIntervalSince(day)) < 0.001)
+
+        let nextDay = try #require(Calendar.current.date(byAdding: .day, value: 1, to: day))
+        RingDelayProbe.recordIfNeeded(
+            activityID: "activity-1",
+            entryID: "entry-1",
+            now: nextDay
+        )
+        #expect(RingDelayProbe.records().count == 2)
+    }
+}
