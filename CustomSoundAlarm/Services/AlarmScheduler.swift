@@ -74,8 +74,29 @@ final class AlarmScheduler {
     /// AlarmEntry.id → 最終アラームの AlarmKit Alarm.ID のマッピング（#110）
     private var backupAlarmIDMap: [UUID: Alarm.ID] = [:]
 
-    /// sync の直列化用（連続操作時に前回をキャンセルして最新のみ実行）
+    /// sync の直列化用（実行中の同期を止めず、終わってから次を実行する）
     private var syncTask: Task<Void, Never>?
+
+    /// 短い間に続いた同期をまとめるための、次に実行する1件（#342）。
+    private var pendingSync: PendingSync?
+    /// まとめた同期を実行するワーカー（#342）。
+    private var syncWorker: Task<Void, Never>?
+    /// 続けて呼ばれた同期を待つ時間（#342）。テストで短くできる。
+    var syncDebounceMilliseconds: Int = 500
+
+    private struct PendingSync {
+        var entries: [AlarmEntry]
+        var forceRescheduleEntryIDs: Set<UUID>
+        var editedEntryIDs: Set<UUID>
+        var trigger: AlarmSyncTrigger
+    }
+
+    /// その同期で AlarmKit に送った予約・取消の回数（#342）。
+    private final class SyncCallCounts {
+        var scheduled = 0
+        var cancelled = 0
+    }
+    private var syncCallCounts: SyncCallCounts?
 
     /// 延期した作り直しの再試行（#163）。アプリが生きている間のベストエフォート。
     private var deferredRetryTask: Task<Void, Never>?
@@ -366,24 +387,88 @@ final class AlarmScheduler {
         if AppGroup.isUITestSkipAlarmSync { return }
         #endif
 
-        // 前の同期を止めずに、終わってから次を始める（取り残し防止）。
-        // 途中で止めると、AlarmKit に登録済みなのに対応表に書かれないアラームが残り、
-        // アプリに出ないまま毎日鳴り続ける（App Store レビュー・1.8.0）。
-        let previous = syncTask
-        syncTask = Task {
-            await previous?.value
-            await performSync(
-                entries,
+        // 短い間に続いた同期は1回にまとめる（#342）。中身は最後の呼び出しを採り、
+        // 強制・即時反映の ID は落とさないように和を取る。
+        if var pending = pendingSync {
+            pending.entries = entries
+            pending.forceRescheduleEntryIDs.formUnion(forceRescheduleEntryIDs)
+            pending.editedEntryIDs.formUnion(editedEntryIDs)
+            // .intent は「バックグラウンドかもしれないので描画しない・掃除しない」を
+            // 表す。まとめる要求のどれかが .intent なら、制約の強い .intent を残す。
+            pending.trigger = (pending.trigger == .intent || trigger == .intent)
+                ? .intent
+                : trigger
+            pendingSync = pending
+        } else {
+            pendingSync = PendingSync(
+                entries: entries,
                 forceRescheduleEntryIDs: forceRescheduleEntryIDs,
                 editedEntryIDs: editedEntryIDs,
                 trigger: trigger
             )
         }
+        startSyncWorkerIfNeeded()
+    }
+
+    /// まとめた同期を実行するワーカーを、まだ無ければ始める（#342）。
+    private func startSyncWorkerIfNeeded() {
+        guard syncWorker == nil, pendingSync != nil else { return }
+        syncWorker = Task { [weak self] in
+            await self?.runSyncWorker()
+        }
+    }
+
+    /// デバウンスしてから、その時点の最後の1件を実行する（#342）。
+    /// `syncTask` の鎖には乗せるので、実行中の同期や停止後の作り直しとは重ならない。
+    private func runSyncWorker() async {
+        while !Task.isCancelled {
+            if syncDebounceMilliseconds > 0 {
+                try? await Task.sleep(for: .milliseconds(syncDebounceMilliseconds))
+            }
+            guard !Task.isCancelled else { break }
+            guard let request = pendingSync else { break }
+            pendingSync = nil
+            await enqueueSync(request)
+        }
+        syncWorker = nil
+        // 終わる直前に次の要求が来ていたら、もう一度始める。
+        if pendingSync != nil { startSyncWorkerIfNeeded() }
+    }
+
+    /// 実行中の同期の後ろに、1件の同期を直列でつなぐ（#163 の取り残し防止）。
+    private func enqueueSync(_ request: PendingSync) async {
+        let previous = syncTask
+        let task = Task { [weak self] in
+            await previous?.value
+            guard let self, !Task.isCancelled else { return }
+            await self.performSync(
+                request.entries,
+                forceRescheduleEntryIDs: request.forceRescheduleEntryIDs,
+                editedEntryIDs: request.editedEntryIDs,
+                trigger: request.trigger
+            )
+        }
+        syncTask = task
+        await task.value
     }
 
     /// 実行中の同期が終わるまで待つ（テスト用）。
+    /// まとめ待ち・実行中のワーカー・停止後の作り直しの鎖をすべて待つ（#342）。
     func waitForPendingSync() async {
-        await syncTask?.value
+        while true {
+            if let worker = syncWorker {
+                await worker.value
+            } else if pendingSync != nil {
+                startSyncWorkerIfNeeded()
+                continue
+            }
+            if let tail = syncTask {
+                await tail.value
+            }
+            if syncWorker == nil, pendingSync == nil {
+                return
+            }
+        }
     }
 
     /// 本体アラームの対応表（テスト・デバッグ表示用）。
@@ -397,11 +482,9 @@ final class AlarmScheduler {
             playlistID: playlistID
         )
         guard !entryIDs.isEmpty else { return }
-        syncAlarms(
-            entries,
-            forceRescheduleEntryIDs: entryIDs,
-            trigger: .playlist
-        )
+        // 書き出しファイル名は署名に入る。中身が変われば prepareSound が
+        // 新しいファイル名を返し、署名比較だけで作り直される（#342）。
+        syncAlarms(entries, trigger: .playlist)
     }
 
     private func performSync(
@@ -411,6 +494,9 @@ final class AlarmScheduler {
         trigger: AlarmSyncTrigger
     ) async {
         guard !Task.isCancelled else { return }
+        let callCounts = SyncCallCounts()
+        syncCallCounts = callCounts
+        defer { syncCallCounts = nil }
 
         // 現在 AlarmKit に登録中のファイル名を渡し、鳴らす予定のファイルを消さない（#151）
         let registeredSoundFileNames = Set(AppGroup.primarySoundNames.values)
@@ -495,6 +581,7 @@ final class AlarmScheduler {
         for entryID in diff.cancelEntryIDs {
             guard let alarmID = alarmIDMap[entryID] else { continue }
             do {
+                syncCallCounts?.cancelled += 1
                 try manager.cancel(id: alarmID)
                 logger.info("Cancelled alarm for removed entry: \(entryID)")
             } catch {
@@ -515,6 +602,7 @@ final class AlarmScheduler {
                 continue
             }
             do {
+                syncCallCounts?.cancelled += 1
                 try manager.cancel(id: oldAlarmID)
                 logger.info("Cancelled old alarm for reschedule: \(oldAlarmID)")
             } catch {
@@ -543,6 +631,7 @@ final class AlarmScheduler {
                 newMap[entry.id] = alarmID
                 newlyScheduledIDs.insert(entry.id)
                 if let oldAlarmID = deferredOldAlarmIDs.removeValue(forKey: entry.id) {
+                    syncCallCounts?.cancelled += 1
                     try? manager.cancel(id: oldAlarmID)
                 }
             } else if let oldAlarmID = deferredOldAlarmIDs[entry.id] {
@@ -625,6 +714,7 @@ final class AlarmScheduler {
 
         for entryID in backupDiff.cancelEntryIDs {
             guard let backupID = backupAlarmIDMap[entryID] else { continue }
+            syncCallCounts?.cancelled += 1
             try? manager.cancel(id: backupID)
             var soundNames = AppGroup.backupSoundNames
             soundNames.removeValue(forKey: entryID)
@@ -632,6 +722,7 @@ final class AlarmScheduler {
             logger.info("Cancelled backup alarm for removed entry: \(entryID)")
         }
         for (_, oldBackupID) in backupDiff.rescheduleAlarmIDs {
+            syncCallCounts?.cancelled += 1
             try? manager.cancel(id: oldBackupID)
         }
 
@@ -719,7 +810,9 @@ final class AlarmScheduler {
             deferredCount: deferredCount,
             changedCount: changedCount,
             missingCount: missingCount,
-            forcedCount: forcedCount
+            forcedCount: forcedCount,
+            scheduledCount: callCounts.scheduled,
+            cancelledCount: callCounts.cancelled
         )
         AppGroup.alarmSyncLog = AlarmSyncLog.appending(
             logEntry,
@@ -764,6 +857,7 @@ final class AlarmScheduler {
         )
 
         do {
+            syncCallCounts?.scheduled += 1
             try await manager.schedule(id: alarmID, configuration: config)
             var names = AppGroup.primarySoundNames
             names[entry.id] = resolution.fileName
@@ -1055,6 +1149,7 @@ final class AlarmScheduler {
 
         func cancelAll(_ ids: [UUID: String]) {
             for id in ids.keys {
+                syncCallCounts?.cancelled += 1
                 try? manager.cancel(id: id)
             }
         }
@@ -1076,6 +1171,7 @@ final class AlarmScheduler {
                     fireDate: coverage.date
                 )
                 do {
+                    syncCallCounts?.scheduled += 1
                     try await manager.schedule(id: alarmID, configuration: config)
                     kept[alarmID] = coverage.dateKey
                     covered.insert(coverage.dateKey)
@@ -1128,6 +1224,7 @@ final class AlarmScheduler {
                 if !forceRecreateEntryIDs.contains(entryID), desiredKeys.contains(key) {
                     kept[id] = key
                 } else {
+                    syncCallCounts?.cancelled += 1
                     try? manager.cancel(id: id)
                 }
             }
@@ -1183,6 +1280,7 @@ final class AlarmScheduler {
         )
         guard !orphanIDs.isEmpty else { return }
         for id in orphanIDs {
+            syncCallCounts?.cancelled += 1
             try? manager.cancel(id: id)
         }
         AnalyticsService.shared.capture(.alarmOrphanCancelled(
@@ -1244,6 +1342,7 @@ final class AlarmScheduler {
         )
 
         do {
+            syncCallCounts?.scheduled += 1
             try await manager.schedule(id: alarmID, configuration: config)
             // 発火前の同期で作り直さないよう、登録した内容の署名を保存する（#163）
             var signatures = AppGroup.backupAlarmSignatures

@@ -30,6 +30,8 @@ struct SyncLogView: View {
                     Section {
                         row("きっかけ", entry.trigger.rawValue)
                         row("時刻", Self.timestampFormatter.string(from: entry.timestamp))
+                        row("予約", "\(entry.scheduledCount)件")
+                        row("取消", "\(entry.cancelledCount)件")
                         row("作り直し", "\(entry.rescheduledCount)件")
                         row("延期", "\(entry.deferredCount)件")
                         if entry.rescheduledCount > 0 {

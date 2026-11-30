@@ -38,6 +38,42 @@ struct SyncDiffTests {
         #expect(diff.scheduleEntries.count == 2)
     }
 
+    @Test
+    func sameSkipDatesKeepsTheAlarmAndChangedSkipDatesReschedules() {
+        let entry = AlarmEntry(
+            hour: 7,
+            minute: 0,
+            repeatWeekdays: [1, 2, 3, 4, 5, 6, 7]
+        )
+        let alarmID = Alarm.ID()
+        let base = signature(entry)
+
+        let kept = computeSyncDiff(
+            oldMap: [entry.id: alarmID],
+            entries: [entry],
+            activeStates: [alarmID: .scheduled],
+            signatures: [entry.id: base],
+            desiredSignatures: [entry.id: base]
+        )
+        #expect(kept.keptMap == [entry.id: alarmID])
+        #expect(kept.scheduleEntries.isEmpty)
+        #expect(kept.cancelEntryIDs.isEmpty)
+
+        var changed = entry
+        changed.skipDates = ["2099-01-01"]
+        let changedSignature = signature(changed)
+        let diff = computeSyncDiff(
+            oldMap: [entry.id: alarmID],
+            entries: [changed],
+            activeStates: [alarmID: .scheduled],
+            signatures: [entry.id: base],
+            desiredSignatures: [entry.id: changedSignature]
+        )
+        #expect(diff.scheduleEntries.map(\.id) == [entry.id])
+        #expect(diff.rescheduleAlarmIDs[entry.id] == alarmID)
+        #expect(diff.rescheduleReasons[entry.id] == .changed)
+    }
+
     // MARK: - All disabled
 
     @Test
