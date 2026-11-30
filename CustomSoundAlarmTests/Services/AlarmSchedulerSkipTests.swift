@@ -538,3 +538,149 @@ extension AlarmSchedulerSkipTests {
         }
     }
 }
+
+// MARK: - 同期のまとめ・予約回数・強制の範囲（#342）
+
+@MainActor
+extension AlarmSchedulerSkipTests {
+
+    @Test
+    func consecutiveSyncsAreCoalescedAndUseTheLastEntries() async throws {
+        try await withCleanState {
+            let fake = RecordingAlarmManager()
+            let scheduler = AlarmScheduler(manager: fake)
+            scheduler.syncDebounceMilliseconds = 50
+            let first = AlarmEntry(hour: 7, minute: 0, label: "first")
+            let second = AlarmEntry(hour: 8, minute: 0, label: "second")
+            AppGroup.alarmSyncLog = []
+
+            scheduler.syncAlarms([first], trigger: .launch)
+            scheduler.syncAlarms([first, second], trigger: .edit)
+            scheduler.syncAlarms([second], trigger: .edit)
+            await scheduler.waitForPendingSync()
+
+            #expect(AppGroup.alarmSyncLog.count == 1)
+            #expect(Set(scheduler.primaryAlarmIDMap.keys) == [second.id])
+            #expect(fake.registeredIDs.count == 1)
+        }
+    }
+
+    @Test
+    func syncLogRecordsScheduledAndCancelledCounts() async throws {
+        try await withCleanState {
+            let fake = RecordingAlarmManager()
+            let scheduler = AlarmScheduler(manager: fake)
+            scheduler.syncDebounceMilliseconds = 0
+            var entry = AlarmEntry(hour: 7, minute: 0, label: "counts")
+
+            scheduler.syncAlarms([entry], trigger: .launch)
+            await scheduler.waitForPendingSync()
+            var log = try #require(AppGroup.alarmSyncLog.last)
+            #expect(log.scheduledCount == 1)
+            #expect(log.cancelledCount == 0)
+
+            entry.hour = 8
+            scheduler.syncAlarms([entry], trigger: .edit)
+            await scheduler.waitForPendingSync()
+            log = try #require(AppGroup.alarmSyncLog.last)
+            #expect(log.scheduledCount >= 1)
+            #expect(log.cancelledCount >= 1)
+        }
+    }
+
+    @Test
+    func playlistEditReschedulesBySignatureAndUnchangedDoesNot() async throws {
+        try await withCleanState {
+            let store = PlaylistStore.shared
+            let originalHandler = store.onPlaylistChanged
+            store.onPlaylistChanged = nil
+            let originalAlarms = AlarmStore.shared.alarms
+            defer {
+                store.onPlaylistChanged = originalHandler
+                AlarmStore.shared.replaceAll(originalAlarms)
+            }
+
+            let playlist = store.add(
+                name: "resync-\(UUID().uuidString)",
+                tracks: [
+                    PlaylistTrack(soundFileName: "PresetMarimba.caf"),
+                    PlaylistTrack(soundFileName: "PresetBell.caf")
+                ],
+                playOrder: .inOrder
+            )
+            defer { store.remove(id: playlist.id) }
+
+            let entry = AlarmEntry(
+                hour: 9,
+                minute: 0,
+                label: "playlist-resync",
+                playlistID: playlist.id
+            )
+            AlarmStore.shared.replaceAll([entry])
+
+            let fake = RecordingAlarmManager()
+            let scheduler = AlarmScheduler(manager: fake)
+            scheduler.syncDebounceMilliseconds = 0
+            scheduler.syncAlarms([entry], trigger: .launch)
+            await scheduler.waitForPendingSync()
+            let firstAlarmID = try #require(fake.registeredIDs.first)
+
+            // 中身が変わっていなければ、予約も取消もしない。
+            scheduler.resync(entriesUsingPlaylist: playlist.id)
+            await scheduler.waitForPendingSync()
+            #expect(fake.registeredIDs == Set([firstAlarmID]))
+            #expect(fake.canceled.isEmpty)
+
+            // 中身が変われば、書き出しファイル名が変わり署名で作り直す。
+            var edited = playlist
+            edited.tracks = [
+                PlaylistTrack(soundFileName: "PresetCrescendo.caf"),
+                PlaylistTrack(soundFileName: "PresetMarimba.caf")
+            ]
+            store.update(edited)
+            scheduler.resync(entriesUsingPlaylist: playlist.id)
+            await scheduler.waitForPendingSync()
+
+            let secondAlarmID = try #require(fake.registeredIDs.first)
+            #expect(secondAlarmID != firstAlarmID)
+            #expect(fake.canceled.contains(firstAlarmID))
+            #expect(Set(scheduler.primaryAlarmIDMap.keys) == [entry.id])
+        }
+    }
+
+    @Test
+    func pendingShuffleRefreshMarksOnlyTheOneTimeShuffleAlarm() async throws {
+        try await withCleanState {
+            let playlist = PlaylistStore.shared.add(
+                name: "shuffle-scope-\(UUID().uuidString)",
+                tracks: [
+                    PlaylistTrack(soundFileName: "PresetMarimba.caf"),
+                    PlaylistTrack(soundFileName: "PresetBell.caf")
+                ],
+                playOrder: .oneRandom
+            )
+            defer { PlaylistStore.shared.remove(id: playlist.id) }
+
+            let oneTime = AlarmEntry(
+                hour: 7,
+                minute: 0,
+                label: "one-time",
+                repeatWeekdays: [],
+                playlistID: playlist.id
+            )
+            let repeating = AlarmEntry(
+                hour: 8,
+                minute: 0,
+                label: "repeating",
+                repeatWeekdays: [1, 2, 3, 4, 5, 6, 7],
+                playlistID: playlist.id
+            )
+            let scheduler = AlarmScheduler(manager: RecordingAlarmManager())
+
+            scheduler.markPendingShuffleRefresh(for: oneTime)
+            scheduler.markPendingShuffleRefresh(for: repeating)
+
+            #expect(AppGroup.pendingShuffleRefreshEntryIDs == [oneTime.id])
+        }
+    }
+}

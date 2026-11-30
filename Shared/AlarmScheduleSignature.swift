@@ -93,6 +93,9 @@ struct AlarmSyncLogEntry: Codable, Equatable, Sendable, Identifiable {
     let changedCount: Int
     let missingCount: Int
     let forcedCount: Int
+    /// その同期で AlarmKit に送った予約・取消の回数（#342）。
+    let scheduledCount: Int
+    let cancelledCount: Int
 
     init(
         id: UUID = UUID(),
@@ -102,7 +105,9 @@ struct AlarmSyncLogEntry: Codable, Equatable, Sendable, Identifiable {
         deferredCount: Int,
         changedCount: Int,
         missingCount: Int,
-        forcedCount: Int
+        forcedCount: Int,
+        scheduledCount: Int = 0,
+        cancelledCount: Int = 0
     ) {
         self.id = id
         self.trigger = trigger
@@ -112,6 +117,29 @@ struct AlarmSyncLogEntry: Codable, Equatable, Sendable, Identifiable {
         self.changedCount = changedCount
         self.missingCount = missingCount
         self.forcedCount = forcedCount
+        self.scheduledCount = scheduledCount
+        self.cancelledCount = cancelledCount
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, trigger, timestamp, rescheduledCount, deferredCount
+        case changedCount, missingCount, forcedCount
+        case scheduledCount, cancelledCount
+    }
+
+    /// 1.8.6 より前の記録には予約・取消の回数が無い。0 として読む（#342）。
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        trigger = try container.decode(AlarmSyncTrigger.self, forKey: .trigger)
+        timestamp = try container.decode(Date.self, forKey: .timestamp)
+        rescheduledCount = try container.decode(Int.self, forKey: .rescheduledCount)
+        deferredCount = try container.decode(Int.self, forKey: .deferredCount)
+        changedCount = try container.decode(Int.self, forKey: .changedCount)
+        missingCount = try container.decode(Int.self, forKey: .missingCount)
+        forcedCount = try container.decode(Int.self, forKey: .forcedCount)
+        scheduledCount = try container.decodeIfPresent(Int.self, forKey: .scheduledCount) ?? 0
+        cancelledCount = try container.decodeIfPresent(Int.self, forKey: .cancelledCount) ?? 0
     }
 }
 
