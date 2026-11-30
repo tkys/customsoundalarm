@@ -70,6 +70,10 @@
 "discard_edits_title" = "編集内容を破棄しますか？";
 "discard_edits_message" = "選択した範囲は保存されません。";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "変更を破棄";
+"keep_editing" = "編集を続ける";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "取り込んだ音源";
 "my_sounds_empty_title" = "好きな音をアラームにしよう";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld日%2$ld時間";
 "countdown_until" = "あと%@";
 "alarm_will_ring_in" = "%@後に鳴ります";
+"alarm_will_ring_on_weekday_fmt" = "%1$@ %2$@ に鳴ります";
 
 /* Alarm Edit */
 "alarm_is_off" = "このアラームはオフです";
@@ -187,15 +192,17 @@
 "onb.later" = "あとで";
 
 /* Trial ring (#109) */
-"test_ring_title" = "今すぐ鳴らす";
+"test_ring_title" = "試しに鳴らす";
+"test_ring_waiting" = "まもなく鳴ります";
+"test_ring_ringing" = "鳴っています";
 "test_ring_failed" = "試しに鳴らせませんでした。もう一度お試しください。";
 "test_ring_simulator_unavailable" = "試しに鳴らすは実機でのみ使えます。";
 "test_ring_alarm_title" = "試しのアラーム";
-"test_ring_backup_title" = "寝過ごし防止の音を試す";
 
 /* 今すぐ鳴らせれない理由（#150） */
 "test_ring_reason_not_authorized" = "アラームがまだ許可されていません。許可するまで、アラームは鳴りません。";
 "test_ring_reason_denied" = "アラームの許可がオフのため、アラームは鳴りません。設定を開いて「アラーム」をオンにしてください。";
+"test_ring_status_alarms_off" = "アラームが鳴りません";
 "allow_alarms" = "許可する";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "寝過ごし防止";
 "backup_alarm_title_fmt" = "寝過ごし防止：%@";
-"backup_alarm_description_fmt" = "%@ のアラームを %@ までに止めなかったら、同じ音を大きくしてもう一度鳴らします。";
+"backup_alarm_summary_fmt" = "%@ に、同じ音を大きくしてもう一度";
+"backup_try" = "試す";
 "backup_alarm_minutes" = "何分後に鳴らす";
 "backup_alarm_minutes_fmt" = "%d分後";
 "backup_alarm_before_snooze" = "スヌーズより先に鳴ります。";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "アラームの許可が必要です";
 "open_settings" = "設定を開く";
 "volume_guide_link" = "音が小さいときは";
-"test_ring_ringing_now" = "鳴らしています";
 "backup_alarm_info_title" = "寝過ごし防止";
-"backup_alarm_info_mechanism" = "アラームを止めないまま設定した時間がたつと、もう一度鳴らします。";
-"backup_alarm_info_louder" = "そのときは同じ音を、音割れしない範囲で大きくして鳴らします。もとの音が小さいほど、大きく上げます。";
 "backup_alarm_info_volume" = "実際に鳴る大きさは、設定の「着信音と通知音」の音量で決まります。";
 "backup_alarm_info_accessibility" = "寝過ごし防止の説明";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "1回きりのアラーム %d本は鳴らずに終わります";
-"skip_undo" = "取り消す";
+"skip_resume" = "再開";
 "skip_apply" = "鳴らさない";
 "holiday_skip_toggle" = "祝日は鳴らさない";
 "holiday_next_skipped" = "%@ は鳴らさない";
@@ -342,8 +347,8 @@
 "skip_all_7d" = "7日間";
 "skip_all_row_fmt" = "%@ まで・%d回";
 "skip_all_custom" = "日付を選ぶ";
-"skip_all_active_fmt" = "%1$@ まで鳴らさない・%2$d本";
-"skip_row_global_fmt" = "%@ まで鳴らさない";
+"skip_all_active_fmt" = "%1$@ まで鳴りません・%2$d本";
+"skip_row_paused_a11y_fmt" = "鳴りません、%@ まで。";
 "skip_row_skip_fmt" = "%@ は鳴らさない";
 "skip_row_undo" = "元に戻す";
 "skip_row_summary_fmt" = "%@ は鳴らさない・次は %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "鳴る曜日に当たる祝日だけを出しています";
 "skip_row_toast_skipped_fmt" = "%@ は鳴らしません";
 "skip_row_toast_undone_fmt" = "%@ は鳴らします";
-"playlist_unlock_title" = "プレイリストが使えるようになりました";
-"playlist_unlock_create" = "この2つでプレイリストを作る";
+"playlist_unlock_title" = "好きなサビがつぎつぎに";
+"playlist_unlock_create" = "プレイリストを作る";
 "playlist_unlock_later" = "あとで";
 "volume_notice" = "音量を上げて、聞こえやすくしました";
 "permission_banner_title" = "アラームの許可がオフです";

@@ -70,6 +70,10 @@
 "discard_edits_title" = "Abandonner vos modifications ?";
 "discard_edits_message" = "Votre sélection ne sera pas enregistrée.";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "Supprimer les modifications";
+"keep_editing" = "Continuer l’édition";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "Son importé";
 "my_sounds_empty_title" = "Faites de n’importe quel son votre alarme";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld j %2$ld h";
 "countdown_until" = "dans %@";
 "alarm_will_ring_in" = "Sonne dans %@";
+"alarm_will_ring_on_weekday_fmt" = "Sonne le %1$@ à %2$@";
 
 /* Alarm Edit */
 "alarm_is_off" = "Cette alarme est désactivée";
@@ -187,15 +192,17 @@
 "onb.later" = "Plus tard";
 
 /* Trial ring (#109) */
-"test_ring_title" = "Faire sonner";
+"test_ring_title" = "Tester la sonnerie";
+"test_ring_waiting" = "Va bientôt sonner";
+"test_ring_ringing" = "Sonnerie en cours";
 "test_ring_failed" = "Impossible de programmer l’alarme de test. Réessayez.";
 "test_ring_simulator_unavailable" = "Le test de sonnerie n’est disponible que sur un appareil réel.";
 "test_ring_alarm_title" = "Alarme de test";
-"test_ring_backup_title" = "Tester le son de l’anti-grasse matinée";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "Les alarmes ne sont pas encore autorisées : elles ne sonneront pas tant que vous ne les autorisez pas.";
 "test_ring_reason_denied" = "Les alarmes sont désactivées pour My Sound Alarm : elles ne sonneront pas. Ouvrez Réglages et activez les alarmes.";
+"test_ring_status_alarms_off" = "Les alarmes ne sonnent pas";
 "allow_alarms" = "Autoriser les alarmes";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "Anti-grasse matinée";
 "backup_alarm_title_fmt" = "Anti-grasse matinée : %@";
-"backup_alarm_description_fmt" = "Si vous n’avez pas arrêté l’alarme de %@ avant %@, elle rejoue le même son, plus fort.";
+"backup_alarm_summary_fmt" = "Sonne de nouveau à %@, plus fort";
+"backup_try" = "Essayer";
 "backup_alarm_minutes" = "Sonner à nouveau après";
 "backup_alarm_minutes_fmt" = "Après %d min";
 "backup_alarm_before_snooze" = "Elle sonne avant la fin de votre rappel.";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "L’autorisation des alarmes est requise";
 "open_settings" = "Ouvrir Réglages";
 "volume_guide_link" = "Trop faible ?";
-"test_ring_ringing_now" = "Sonnerie en cours";
 "backup_alarm_info_title" = "Anti-grasse matinée";
-"backup_alarm_info_mechanism" = "Si l’alarme n’est pas arrêtée dans le délai que vous avez défini, elle sonne de nouveau.";
-"backup_alarm_info_louder" = "Elle joue le même son, rendu plus fort sans distorsion. Plus le son d’origine est faible, plus il est augmenté.";
 "backup_alarm_info_volume" = "Le volume réel de la sonnerie dépend du volume Sonnerie et alertes dans Réglages.";
 "backup_alarm_info_accessibility" = "À propos de l’anti-grasse matinée";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "Une alarme unique (%d) ne sonnera pas.";
-"skip_undo" = "Annuler";
+"skip_resume" = "Reprendre";
 "skip_apply" = "Mettre en pause";
 "holiday_skip_toggle" = "Ne pas sonner les jours fériés";
 "holiday_next_skipped" = "%@ : pas d’alarme";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "jusqu’à %@ · %d fois";
 "skip_all_custom" = "Choisir des dates";
 "skip_all_active_fmt" = "En pause jusqu’à %1$@ · %2$d";
-"skip_row_global_fmt" = "En pause jusqu’à %@";
+"skip_row_paused_a11y_fmt" = "Aucune sonnerie avant %@.";
 "skip_row_skip_fmt" = "Mettre en pause le %@";
 "skip_row_undo" = "Annuler la pause";
 "skip_row_summary_fmt" = "En pause le %@ · prochaine %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "Seuls les jours fériés qui tombent un jour de sonnerie sont affichés.";
 "skip_row_toast_skipped_fmt" = "%@ ne sonnera pas";
 "skip_row_toast_undone_fmt" = "%@ sonnera";
-"playlist_unlock_title" = "Playlists débloquées";
-"playlist_unlock_create" = "Créer une playlist avec ces deux";
+"playlist_unlock_title" = "Refrain après refrain";
+"playlist_unlock_create" = "Créer une playlist";
 "playlist_unlock_later" = "Plus tard";
 "volume_notice" = "Volume augmenté pour mieux l’entendre.";
 "permission_banner_title" = "L’autorisation des alarmes est désactivée";

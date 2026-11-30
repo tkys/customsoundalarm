@@ -70,6 +70,10 @@
 "discard_edits_title" = "要丢弃所做的更改吗？";
 "discard_edits_message" = "你的选择不会被存储。";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "放弃更改";
+"keep_editing" = "继续编辑";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "导入的声音";
 "my_sounds_empty_title" = "让任何声音成为你的闹钟";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld 天 %2$ld 小时";
 "countdown_until" = "%@ 后";
 "alarm_will_ring_in" = "%@ 后响铃";
+"alarm_will_ring_on_weekday_fmt" = "%1$@ %2$@ 响铃";
 
 /* Alarm Edit */
 "alarm_is_off" = "此闹钟已关闭";
@@ -187,15 +192,17 @@
 "onb.later" = "稍后";
 
 /* Trial ring (#109) */
-"test_ring_title" = "立即响铃";
+"test_ring_title" = "测试响铃";
+"test_ring_waiting" = "即将响铃";
+"test_ring_ringing" = "正在响铃";
 "test_ring_failed" = "无法安排测试闹钟。请重试。";
 "test_ring_simulator_unavailable" = "试听响铃仅在真实设备上可用。";
 "test_ring_alarm_title" = "测试闹钟";
-"test_ring_backup_title" = "试听防睡过头声音";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "尚未允许闹钟，因此在允许之前闹钟不会响。";
 "test_ring_reason_denied" = "My Sound Alarm 的闹钟已关闭，因此闹钟不会响。请打开“设置”并开启闹钟。";
+"test_ring_status_alarms_off" = "闹钟不会响";
 "allow_alarms" = "允许闹钟";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "防睡过头";
 "backup_alarm_title_fmt" = "防睡过头：%@";
-"backup_alarm_description_fmt" = "如果到 %@ 还没有停止 %@ 的闹钟，它会用同一个声音再响一次，声音更大。";
+"backup_alarm_summary_fmt" = "在 %@ 再次响起，声音更大";
+"backup_try" = "试听";
 "backup_alarm_minutes" = "再次响铃时间";
 "backup_alarm_minutes_fmt" = "%d 分钟后";
 "backup_alarm_before_snooze" = "它会在稍后提醒结束前响铃。";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "需要闹钟权限";
 "open_settings" = "打开设置";
 "volume_guide_link" = "声音太小？";
-"test_ring_ringing_now" = "正在响铃";
 "backup_alarm_info_title" = "防睡过头";
-"backup_alarm_info_mechanism" = "如果在设定时间内没有停止闹钟，它会再次响铃。";
-"backup_alarm_info_louder" = "它会用同一个声音，在不失真的情况下调大音量。原始声音越小，提升得越多。";
 "backup_alarm_info_volume" = "实际响铃音量取决于“设置”中的“铃声和提醒”音量。";
 "backup_alarm_info_accessibility" = "关于防睡过头";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "一次性闹钟 %d 个将不会响。";
-"skip_undo" = "撤销";
+"skip_resume" = "恢复";
 "skip_apply" = "休息";
 "holiday_skip_toggle" = "节假日不响";
 "holiday_next_skipped" = "%@ 休息";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "至 %@ · %d次";
 "skip_all_custom" = "选择日期";
 "skip_all_active_fmt" = "休息至 %1$@ · %2$d个";
-"skip_row_global_fmt" = "休息至 %@";
+"skip_row_paused_a11y_fmt" = "至 %@ 不会响。";
 "skip_row_skip_fmt" = "让 %@ 休息";
 "skip_row_undo" = "取消休息";
 "skip_row_summary_fmt" = "%@ 休息 · 下次 %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "仅显示落在会响的星期几的节假日。";
 "skip_row_toast_skipped_fmt" = "%@ 不会响";
 "skip_row_toast_undone_fmt" = "%@ 会响";
-"playlist_unlock_title" = "已解锁播放列表";
-"playlist_unlock_create" = "用这两首创建播放列表";
+"playlist_unlock_title" = "喜欢的副歌，一首接一首";
+"playlist_unlock_create" = "创建播放列表";
 "playlist_unlock_later" = "稍后";
 "volume_notice" = "已调高音量，让声音更容易听清。";
 "permission_banner_title" = "闹钟权限已关闭";

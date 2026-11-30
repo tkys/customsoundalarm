@@ -70,6 +70,10 @@
 "discard_edits_title" = "Änderungen verwerfen?";
 "discard_edits_message" = "Deine Auswahl wird nicht gesichert.";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "Änderungen verwerfen";
+"keep_editing" = "Weiter bearbeiten";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "Importierter Ton";
 "my_sounds_empty_title" = "Mach jeden Ton zu deinem Wecker";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld T %2$ld Std.";
 "countdown_until" = "in %@";
 "alarm_will_ring_in" = "Klingelt in %@";
+"alarm_will_ring_on_weekday_fmt" = "Klingelt %1$@ um %2$@";
 
 /* Alarm Edit */
 "alarm_is_off" = "Dieser Wecker ist aus";
@@ -187,15 +192,17 @@
 "onb.later" = "Später";
 
 /* Trial ring (#109) */
-"test_ring_title" = "Jetzt klingeln";
+"test_ring_title" = "Klingelton testen";
+"test_ring_waiting" = "Klingelt gleich";
+"test_ring_ringing" = "Klingelt jetzt";
 "test_ring_failed" = "Der Testwecker konnte nicht geplant werden. Bitte versuche es erneut.";
 "test_ring_simulator_unavailable" = "Der Testton ist nur auf einem echten Gerät verfügbar.";
 "test_ring_alarm_title" = "Testwecker";
-"test_ring_backup_title" = "Ton des Verschlafschutzes testen";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "Alarme sind noch nicht erlaubt. Sie klingeln erst, wenn du sie erlaubst.";
 "test_ring_reason_denied" = "Alarme sind für My Sound Alarm ausgeschaltet. Sie klingeln nicht. Öffne Einstellungen und schalte Alarme ein.";
+"test_ring_status_alarms_off" = "Wecker klingeln nicht";
 "allow_alarms" = "Alarme erlauben";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "Verschlafschutz";
 "backup_alarm_title_fmt" = "Verschlafschutz: %@";
-"backup_alarm_description_fmt" = "Wenn du den Wecker um %@ nicht bis %@ gestoppt hast, spielt er denselben Ton erneut, lauter.";
+"backup_alarm_summary_fmt" = "Klingelt um %@ erneut, lauter";
+"backup_try" = "Testen";
 "backup_alarm_minutes" = "Erneut klingeln nach";
 "backup_alarm_minutes_fmt" = "%d Min. später";
 "backup_alarm_before_snooze" = "Er klingelt, bevor dein Schlummern endet.";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "Alarmberechtigung erforderlich";
 "open_settings" = "Einstellungen öffnen";
 "volume_guide_link" = "Zu leise?";
-"test_ring_ringing_now" = "Klingelt jetzt";
 "backup_alarm_info_title" = "Verschlafschutz";
-"backup_alarm_info_mechanism" = "Wird der Wecker nicht innerhalb der eingestellten Zeit gestoppt, klingelt er erneut.";
-"backup_alarm_info_louder" = "Er spielt denselben Ton, lauter und ohne Verzerrung. Je leiser der Originalton, desto stärker wird er angehoben.";
 "backup_alarm_info_volume" = "Wie laut er tatsächlich klingelt, hängt von der Lautstärke für Klingel- und Hinweistöne in den Einstellungen ab.";
 "backup_alarm_info_accessibility" = "Über den Verschlafschutz";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "Ein einmaliger Wecker (%d) klingelt nicht.";
-"skip_undo" = "Rückgängig";
+"skip_resume" = "Fortsetzen";
 "skip_apply" = "Pausieren";
 "holiday_skip_toggle" = "An Feiertagen nicht klingeln";
 "holiday_next_skipped" = "%@ pausiert";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "bis %@ · %d Mal";
 "skip_all_custom" = "Daten wählen";
 "skip_all_active_fmt" = "Pause bis %1$@ · %2$d";
-"skip_row_global_fmt" = "Pause bis %@";
+"skip_row_paused_a11y_fmt" = "Kein Klingeln bis %@.";
 "skip_row_skip_fmt" = "Am %@ pausieren";
 "skip_row_undo" = "Pause beenden";
 "skip_row_summary_fmt" = "Pause am %@ · nächster %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "Es werden nur Feiertage an einem klingelnden Wochentag angezeigt.";
 "skip_row_toast_skipped_fmt" = "%@ klingelt nicht";
 "skip_row_toast_undone_fmt" = "%@ klingelt";
-"playlist_unlock_title" = "Playlists freigeschaltet";
-"playlist_unlock_create" = "Playlist aus diesen beiden erstellen";
+"playlist_unlock_title" = "Refrain um Refrain";
+"playlist_unlock_create" = "Playlist erstellen";
 "playlist_unlock_later" = "Später";
 "volume_notice" = "Lauter gemacht, damit du es gut hörst.";
 "permission_banner_title" = "Alarm-Berechtigung ist aus";

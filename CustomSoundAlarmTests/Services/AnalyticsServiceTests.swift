@@ -10,6 +10,7 @@ private final class MockBackend: AnalyticsBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var _captures: [(event: String, properties: [String: Any]?, timestamp: Date?)] = []
     private var _userProperties: [String: Any] = [:]
+    private var _superProperties: [String: Any] = [:]
 
     var captures: [(event: String, properties: [String: Any]?, timestamp: Date?)] {
         lock.withLock { _captures }
@@ -23,6 +24,10 @@ private final class MockBackend: AnalyticsBackend, @unchecked Sendable {
         lock.withLock { _userProperties }
     }
 
+    var superProperties: [String: Any] {
+        lock.withLock { _superProperties }
+    }
+
     func capture(_ event: String, properties: [String: Any]?, timestamp: Date?) {
         lock.withLock {
             _captures.append((event, properties, timestamp))
@@ -32,6 +37,12 @@ private final class MockBackend: AnalyticsBackend, @unchecked Sendable {
     func setUserProperties(_ properties: [String: Any]) {
         lock.withLock {
             _userProperties = properties
+        }
+    }
+
+    func register(_ properties: [String: Any]) {
+        lock.withLock {
+            _superProperties.merge(properties) { _, new in new }
         }
     }
 }
@@ -87,6 +98,11 @@ struct AnalyticsEventTests {
         #expect(AnalyticsEvent.testRingScheduled(kind: .own).name == "test_ring_scheduled")
         #expect(AnalyticsEvent.testRingScheduled(kind: .backup).name == "test_ring_scheduled")
         #expect(AnalyticsEvent.testRingStopped(hour: 8).name == "test_ring_stopped")
+        #expect(AnalyticsEvent.testRingAlerted(
+            kind: .own,
+            waitBucket: .twoToFour,
+            rendered: true
+        ).name == "test_ring_alerted")
         // #150: 今すぐ鳴らすの失敗
         #expect(AnalyticsEvent.testRingFailed(reason: .notAuthorized, kind: .own).name == "test_ring_failed")
         #expect(AnalyticsEvent.testRingFailed(reason: .denied, kind: .backup).name == "test_ring_failed")
@@ -99,7 +115,10 @@ struct AnalyticsEventTests {
         #expect(AnalyticsEvent.backupAlarmCancelledByStop.name == "backup_alarm_cancelled_by_stop")
         // #119: 大きくした版
         #expect(AnalyticsEvent.backupLoudVariantGenerated(
-            gainDbBucket: "12~20", durationBucket: "60s", source: .imported
+            gainDbBucket: "12~20",
+            durationBucket: "60s",
+            source: .imported,
+            durationMsBucket: "3_10s"
         ).name == "backup_loud_variant_generated")
         #expect(AnalyticsEvent.backupLoudVariantFailed(reason: .silentSource).name == "backup_loud_variant_failed")
         // #121: 音量案内
@@ -119,16 +138,18 @@ struct AnalyticsEventTests {
             trackCount: 3, totalSecondsBucket: "5_10min"
         ).name == "playlist_created")
         #expect(AnalyticsEvent.playlistSuggestionShown.name == "playlist_suggestion_shown")
-        #expect(AnalyticsEvent.featureUnlockShown(feature: .playlist).name == "feature_unlock_shown")
+        #expect(AnalyticsEvent.featureUnlockShown(
+            feature: .playlist, trigger: .secondImport
+        ).name == "feature_unlock_shown")
         #expect(AnalyticsEvent.featureUnlockAction(
-            feature: .playlist, action: .later
+            feature: .playlist, action: .later, trigger: .existingUser
         ).name == "feature_unlock_action")
         #expect(AnalyticsEvent.playlistEmptyViewed(
             source: .library,
             hasOwnSounds: false
         ).name == "playlist_empty_viewed")
         #expect(AnalyticsEvent.playlistEdited().name == "playlist_edited")
-        #expect(AnalyticsEvent.playlistRenderFailed(reason: .tooLong).name == "playlist_render_failed")
+        #expect(AnalyticsEvent.playlistRenderFailed(reason: .tooLong, isPlaylist: false, soundKind: .default).name == "playlist_render_failed")
         #expect(AnalyticsEvent.playlistRenderFallback.name == "playlist_render_fallback")
         #expect(AnalyticsEvent.playlistRescheduleFailed(
             reason: "schedule_failed"
@@ -238,21 +259,26 @@ struct AnalyticsEventTests {
 
     @Test
     func featureUnlockProperties_areTyped() {
-        let shown = AnalyticsEvent.featureUnlockShown(feature: .playlist).properties
-        #expect(shown.count == 1)
+        let shown = AnalyticsEvent.featureUnlockShown(
+            feature: .playlist, trigger: .existingUser
+        ).properties
+        #expect(shown.count == 2)
         #expect(shown["feature"] as? String == "playlist")
+        #expect(shown["trigger"] as? String == "existing_user")
 
         let created = AnalyticsEvent.featureUnlockAction(
-            feature: .playlist, action: .create
+            feature: .playlist, action: .create, trigger: .secondImport
         ).properties
-        #expect(created.count == 2)
+        #expect(created.count == 3)
         #expect(created["feature"] as? String == "playlist")
         #expect(created["action"] as? String == "create")
+        #expect(created["trigger"] as? String == "second_import")
 
         let later = AnalyticsEvent.featureUnlockAction(
-            feature: .playlist, action: .later
+            feature: .playlist, action: .later, trigger: .existingUser
         ).properties
         #expect(later["action"] as? String == "later")
+        #expect(later["trigger"] as? String == "existing_user")
     }
 
     @Test
@@ -397,6 +423,22 @@ struct AnalyticsEventTests {
         #expect(props["hour"] as? Int == 6)
     }
 
+    // MARK: test_ring_alerted (#310)
+
+    @Test
+    func testRingAlertedProperties_kindWaitAndRendered() {
+        let props = AnalyticsEvent.testRingAlerted(
+            kind: .backup,
+            waitBucket: .sevenToFifteen,
+            rendered: true
+        ).properties
+
+        #expect(props.count == 3)
+        #expect(props["kind"] as? String == "backup")
+        #expect(props["wait_bucket"] as? String == "7-15")
+        #expect(props["rendered"] as? Bool == true)
+    }
+
     // MARK: test_ring_failed (#150)
 
     @Test
@@ -485,13 +527,15 @@ struct AnalyticsEventTests {
         let props = AnalyticsEvent.backupLoudVariantGenerated(
             gainDbBucket: "12~20",
             durationBucket: "60s",
-            source: .imported
+            source: .imported,
+            durationMsBucket: "1_3s"
         ).properties
 
-        #expect(props.count == 3)
+        #expect(props.count == 4)
         #expect(props["gain_db_bucket"] as? String == "12~20")
         #expect(props["duration_bucket"] as? String == "60s")
         #expect(props["source"] as? String == "imported")
+        #expect(props["duration_ms_bucket"] as? String == "1_3s")
     }
 
     @Test
@@ -500,11 +544,13 @@ struct AnalyticsEventTests {
             gainDbBucket: "12~20",
             durationBucket: "60s",
             source: .imported,
-            outputLufsBucket: ">=-9"
+            outputLufsBucket: ">=-9",
+            durationMsBucket: "under_500ms"
         ).properties
 
-        #expect(props.count == 4)
+        #expect(props.count == 5)
         #expect(props["output_lufs_bucket"] as? String == ">=-9")
+        #expect(props["duration_ms_bucket"] as? String == "under_500ms")
     }
 
     @Test
@@ -676,7 +722,7 @@ struct AnalyticsEventTests {
             .playlistSuggestionShown,
             .playlistEmptyViewed(source: .library, hasOwnSounds: false),
             .playlistEdited(),
-            .playlistRenderFailed(reason: .renderFailed),
+            .playlistRenderFailed(reason: .renderFailed, isPlaylist: true, soundKind: .custom),
             .playlistRenderFallback,
             .playlistRescheduleFailed(reason: "schedule_failed"),
             .alarmSyncRescheduled(trigger: .foreground, changed: 1, missing: 0, forced: 0),
@@ -1009,9 +1055,15 @@ struct AnalyticsEventTests {
 
     @Test
     func playlistRenderFailedProperties() {
-        let props = AnalyticsEvent.playlistRenderFailed(reason: .tooLong).properties
-        #expect(props.count == 1)
+        let props = AnalyticsEvent.playlistRenderFailed(
+            reason: .tooLong,
+            isPlaylist: false,
+            soundKind: .custom
+        ).properties
+        #expect(props.count == 3)
         #expect(props["reason"] as? String == "too_long")
+        #expect(props["is_playlist"] as? Bool == false)
+        #expect(props["sound_kind"] as? String == "custom")
     }
 
     @Test
@@ -1393,6 +1445,40 @@ struct AnalyticsServiceCaptureTests {
         #expect(mock.userProperties["alarm_count"] as? Int == 5)
         #expect(mock.userProperties["custom_sound_count"] as? Int == 2)
         #expect(mock.userProperties.count == 2)
+    }
+
+    // MARK: setSuperProperties
+
+    @Test
+    func setSuperPropertiesForwardsToBackend() {
+        let mock = MockBackend()
+        let service = AnalyticsService(backend: mock)
+
+        service.setSuperProperties(AnalyticsAppearance.dark.superProperties)
+
+        #expect(mock.superProperties["ui_appearance"] as? String == "dark")
+        #expect(mock.superProperties.count == 1)
+    }
+
+    @Test
+    func setSuperPropertiesUpdatesExistingValue() {
+        let mock = MockBackend()
+        let service = AnalyticsService(backend: mock)
+
+        service.setSuperProperties(AnalyticsAppearance.light.superProperties)
+        service.setSuperProperties(AnalyticsAppearance.dark.superProperties)
+
+        #expect(mock.superProperties["ui_appearance"] as? String == "dark")
+    }
+
+    @Test
+    func setSuperPropertiesBeforeConfigureKeepsValue() {
+        // 計測が無効な間（configure 前）でもクラッシュせず、値は保持される。
+        let service = AnalyticsService(backend: nil)
+
+        service.setSuperProperties(AnalyticsAppearance.dark.superProperties)
+
+        #expect(service.isEnabled == false)
     }
 
 }

@@ -70,6 +70,10 @@
 "discard_edits_title" = "Zahodit úpravy?";
 "discard_edits_message" = "Výběr se neuloží.";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "Zahodit změny";
+"keep_editing" = "Pokračovat v úpravách";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "Importovaný zvuk";
 "my_sounds_empty_title" = "Udělej budík z jakéhokoli zvuku";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld d %2$ld h";
 "countdown_until" = "za %@";
 "alarm_will_ring_in" = "Zazvoní za %@";
+"alarm_will_ring_on_weekday_fmt" = "Zazvoní %1$@ v %2$@";
 
 /* Alarm Edit */
 "alarm_is_off" = "Tento budík je vypnutý";
@@ -187,15 +192,17 @@
 "onb.later" = "Později";
 
 /* Trial ring (#109) */
-"test_ring_title" = "Zazvonit teď";
+"test_ring_title" = "Vyzkoušet zvonění";
+"test_ring_waiting" = "Brzy zazvoní";
+"test_ring_ringing" = "Zvoní teď";
 "test_ring_failed" = "Testovací budík se nepodařilo naplánovat. Zkus to znovu.";
 "test_ring_simulator_unavailable" = "Test zvonění je dostupný jen na skutečném zařízení.";
 "test_ring_alarm_title" = "Testovací budík";
-"test_ring_backup_title" = "Vyzkoušet zvuk ochrany proti zaspání";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "Budíky zatím nejsou povolené, takže nezazvoní, dokud je nepovolíš.";
 "test_ring_reason_denied" = "Budíky jsou pro My Sound Alarm vypnuté, takže nezazvoní. Otevři Nastavení a zapni budíky.";
+"test_ring_status_alarms_off" = "Budíky nezazvoní";
 "allow_alarms" = "Povolit budíky";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "Ochrana proti zaspání";
 "backup_alarm_title_fmt" = "Ochrana proti zaspání: %@";
-"backup_alarm_description_fmt" = "Pokud budík na %@ nevypneš do %@, přehraje stejný zvuk znovu a hlasitěji.";
+"backup_alarm_summary_fmt" = "Zazvoní znovu v %@, hlasitěji";
+"backup_try" = "Vyzkoušet";
 "backup_alarm_minutes" = "Zazvonit znovu po";
 "backup_alarm_minutes_fmt" = "po %d min";
 "backup_alarm_before_snooze" = "Zazvoní před koncem odložení.";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "Je vyžadováno povolení k budíkům";
 "open_settings" = "Otevřít Nastavení";
 "volume_guide_link" = "Moc potichu?";
-"test_ring_ringing_now" = "Zvoní teď";
 "backup_alarm_info_title" = "Ochrana proti zaspání";
-"backup_alarm_info_mechanism" = "Pokud budík nezastavíš v nastaveném čase, zazvoní znovu.";
-"backup_alarm_info_louder" = "Přehraje stejný zvuk, hlasitěji a bez zkreslení. Čím tišší je původní zvuk, tím více se zesílí.";
 "backup_alarm_info_volume" = "Skutečná hlasitost závisí na hlasitosti Vyzvánění a upozornění v Nastavení.";
 "backup_alarm_info_accessibility" = "O ochraně proti zaspání";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "Jednorázový budík (%d) nezazvoní.";
-"skip_undo" = "Zpět";
+"skip_resume" = "Obnovit";
 "skip_apply" = "Pozastavit";
 "holiday_skip_toggle" = "Nezvonit o svátcích";
 "holiday_next_skipped" = "%@ bez budíku";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "do %@ · %d krát";
 "skip_all_custom" = "Vybrat data";
 "skip_all_active_fmt" = "Pozastaveno do %1$@ · %2$d";
-"skip_row_global_fmt" = "Pozastaveno do %@";
+"skip_row_paused_a11y_fmt" = "Nezazvoní do %@.";
 "skip_row_skip_fmt" = "Pozastavit %@";
 "skip_row_undo" = "Zrušit pozastavení";
 "skip_row_summary_fmt" = "Pozastaveno %@ · další %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "Zobrazujeme jen svátky připadající na den zvonění.";
 "skip_row_toast_skipped_fmt" = "%@ nezazvoní";
 "skip_row_toast_undone_fmt" = "%@ zazvoní";
-"playlist_unlock_title" = "Playlisty odemčené";
-"playlist_unlock_create" = "Vytvořit playlist z těchto dvou";
+"playlist_unlock_title" = "Refrén za refrénem";
+"playlist_unlock_create" = "Vytvořit playlist";
 "playlist_unlock_later" = "Teď ne";
 "volume_notice" = "Zvýšili jsme hlasitost, aby to bylo lépe slyšet.";
 "permission_banner_title" = "Oprávnění k budíkům je vypnuté";

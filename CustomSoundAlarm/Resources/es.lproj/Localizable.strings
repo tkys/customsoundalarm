@@ -70,6 +70,10 @@
 "discard_edits_title" = "¿Descartar los cambios?";
 "discard_edits_message" = "Tu selección no se guardará.";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "Descartar cambios";
+"keep_editing" = "Seguir editando";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "Sonido importado";
 "my_sounds_empty_title" = "Convierte cualquier sonido en tu alarma";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld d %2$ld h";
 "countdown_until" = "en %@";
 "alarm_will_ring_in" = "Suena en %@";
+"alarm_will_ring_on_weekday_fmt" = "Suena el %1$@ a las %2$@";
 
 /* Alarm Edit */
 "alarm_is_off" = "Esta alarma está desactivada";
@@ -187,15 +192,17 @@
 "onb.later" = "Más tarde";
 
 /* Trial ring (#109) */
-"test_ring_title" = "Hacer sonar ahora";
+"test_ring_title" = "Probar la alarma";
+"test_ring_waiting" = "Sonará en breve";
+"test_ring_ringing" = "Sonando ahora";
 "test_ring_failed" = "No se ha podido programar la alarma de prueba. Inténtalo de nuevo.";
 "test_ring_simulator_unavailable" = "La prueba de sonido solo está disponible en un dispositivo real.";
 "test_ring_alarm_title" = "Alarma de prueba";
-"test_ring_backup_title" = "Probar el sonido de la protección contra quedarse dormido";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "Aún no se han permitido las alarmas, así que no sonarán hasta que las permitas.";
 "test_ring_reason_denied" = "Las alarmas están desactivadas para My Sound Alarm, así que no sonarán. Abre Ajustes y activa las alarmas.";
+"test_ring_status_alarms_off" = "Las alarmas no suenan";
 "allow_alarms" = "Permitir alarmas";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "Protección contra quedarse dormido";
 "backup_alarm_title_fmt" = "Protección contra quedarse dormido: %@";
-"backup_alarm_description_fmt" = "Si no has detenido la alarma de las %@ antes de las %@, volverá a sonar el mismo sonido, más alto.";
+"backup_alarm_summary_fmt" = "Vuelve a sonar a las %@, más alto";
+"backup_try" = "Probar";
 "backup_alarm_minutes" = "Volver a sonar después de";
 "backup_alarm_minutes_fmt" = "%d min después";
 "backup_alarm_before_snooze" = "Suena antes de que termine la posposición.";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "Se requiere permiso para alarmas";
 "open_settings" = "Abrir Ajustes";
 "volume_guide_link" = "¿Suena bajo?";
-"test_ring_ringing_now" = "Sonando ahora";
 "backup_alarm_info_title" = "Protección contra quedarse dormido";
-"backup_alarm_info_mechanism" = "Si la alarma no se detiene dentro del tiempo que has fijado, vuelve a sonar.";
-"backup_alarm_info_louder" = "Reproduce el mismo sonido, más alto y sin distorsión. Cuanto más bajo sea el sonido original, más se sube.";
 "backup_alarm_info_volume" = "El volumen real depende del volumen de Tonos y avisos en Ajustes.";
 "backup_alarm_info_accessibility" = "Acerca de la protección contra quedarse dormido";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "Una alarma única (%d) no sonará.";
-"skip_undo" = "Deshacer";
+"skip_resume" = "Reanudar";
 "skip_apply" = "No sonar";
 "holiday_skip_toggle" = "No sonar en días festivos";
 "holiday_next_skipped" = "%@ sin alarma";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "hasta el %@ · %d veces";
 "skip_all_custom" = "Elegir fechas";
 "skip_all_active_fmt" = "En pausa hasta el %1$@ · %2$d";
-"skip_row_global_fmt" = "En pausa hasta el %@";
+"skip_row_paused_a11y_fmt" = "No suena hasta el %@.";
 "skip_row_skip_fmt" = "Pausar el %@";
 "skip_row_undo" = "Cancelar la pausa";
 "skip_row_summary_fmt" = "En pausa el %@ · siguiente %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "Solo se muestran los festivos que caen en un día que suena.";
 "skip_row_toast_skipped_fmt" = "%@ no sonará";
 "skip_row_toast_undone_fmt" = "%@ sonará";
-"playlist_unlock_title" = "Playlists desbloqueadas";
-"playlist_unlock_create" = "Crear una playlist con estos dos";
+"playlist_unlock_title" = "Estribillo tras estribillo";
+"playlist_unlock_create" = "Crear una playlist";
 "playlist_unlock_later" = "Ahora no";
 "volume_notice" = "Subimos el volumen para que se oiga mejor.";
 "permission_banner_title" = "El permiso de alarmas está desactivado";

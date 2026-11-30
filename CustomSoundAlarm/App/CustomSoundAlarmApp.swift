@@ -362,6 +362,52 @@ struct CustomSoundAlarmApp: App {
                         }
                     }
 
+                    // UIテスト用: 1.8.5 より前から2つ以上の音を取り込んでいた状態（#280）
+                    if AppGroup.isUITestSeedExistingUnlock
+                        || AppGroup.isUITestSeedExistingUnlockOneSound
+                        || AppGroup.isUITestSeedExistingUnlockPlaylist
+                        || AppGroup.isUITestSeedExistingUnlockShown {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        PlaylistStore.shared.resetForUITest()
+                        AppGroup.dismissedPresetFileNames = []
+                        SoundStore.shared.resetForUITest()
+                        SoundStore.shared.resetPresetNamesForUITest()
+                        AppGroup.playlistUnlockShown = AppGroup.isUITestSeedExistingUnlockShown
+
+                        let soundCount = AppGroup.isUITestSeedExistingUnlockOneSound ? 1 : 2
+                        let presets = [
+                            ("PresetBell", "ExistingFirst.caf"),
+                            ("PresetMarimba", "ExistingSecond.caf")
+                        ]
+                        for (preset, fileName) in presets.prefix(soundCount) {
+                            let url = AudioConverter.shared.soundsDirectory
+                                .appendingPathComponent(fileName)
+                            try? FileManager.default.removeItem(at: url)
+                            if let source = Bundle.main.url(
+                                forResource: preset,
+                                withExtension: "caf"
+                            ) {
+                                try? FileManager.default.copyItem(at: source, to: url)
+                                SoundStore.shared.add(AlarmSound(
+                                    name: fileName,
+                                    fileName: fileName,
+                                    isPreset: false
+                                ))
+                            }
+                        }
+                        if AppGroup.isUITestSeedExistingUnlockPlaylist {
+                            PlaylistStore.shared.add(
+                                name: "Existing",
+                                tracks: [PlaylistTrack(soundFileName: "ExistingFirst.caf")],
+                                playOrder: .inOrder,
+                                transition: .short
+                            )
+                        }
+                        // 2曲目の取り込みトリガーと二重にならないよう、待ち状態は消す。
+                        SoundStore.shared.clearPendingPlaylistUnlock()
+                    }
+
                     // UIテスト用: 初めての1回きりアラームが鳴って止まった状態（#247）
                     if AppGroup.isUITestSeedFirstAlarmFollowup {
                         AppGroup.hasCompletedOnboarding = true
@@ -463,6 +509,41 @@ struct CustomSoundAlarmApp: App {
                             AlarmStore.shared.add(alarm)
                         }
                     }
+
+                    // UIテスト用: アラームを2本だけ並べる（#282 レビュー）
+                    if AppGroup.isUITestSeedTwoAlarms {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        let seeds: [(Int, Int)] = [(6, 24), (23, 44)]
+                        for (h, m) in seeds {
+                            // OFF で入れる（上の isUITestSeedAlarms と同じ理由）
+                            AlarmStore.shared.add(AlarmEntry(
+                                hour: h,
+                                minute: m,
+                                isEnabled: false,
+                                label: String(localized: "alarm_placeholder")
+                            ))
+                        }
+                    }
+
+                    // UIテスト・録画用: 朝のアラームを10本並べる（#282）
+                    if AppGroup.isUITestSeedMorningAlarms {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        let seeds: [(Int, Int)] = [
+                            (5, 0), (5, 30), (6, 0), (6, 30), (7, 0),
+                            (7, 30), (8, 0), (8, 30), (9, 0), (9, 30)
+                        ]
+                        for (h, m) in seeds {
+                            // OFF で入れる（上の isUITestSeedAlarms と同じ理由）
+                            AlarmStore.shared.add(AlarmEntry(
+                                hour: h,
+                                minute: m,
+                                isEnabled: false,
+                                label: String(localized: "alarm_placeholder")
+                            ))
+                        }
+                    }
 #endif
 
                     // 広告の7日間猶予用に初回起動日を記録（#111）
@@ -528,8 +609,12 @@ struct CustomSoundAlarmApp: App {
 
                     // プレイリスト書き出しの計測フックと、起動時のシャッフル順更新（#151）
                     PlaylistRenderService.shared.beginNewSession()
-                    PlaylistRenderService.shared.onRenderFailed = { reason in
-                        AnalyticsService.shared.capture(.playlistRenderFailed(reason: reason))
+                    PlaylistRenderService.shared.onRenderFailed = { failure in
+                        AnalyticsService.shared.capture(.playlistRenderFailed(
+                            reason: failure.reason,
+                            isPlaylist: failure.isPlaylist,
+                            soundKind: failure.soundKind
+                        ))
                     }
                     PlaylistRenderService.shared.onFallback = {
                         AnalyticsService.shared.capture(.playlistRenderFallback)
@@ -605,6 +690,9 @@ struct CustomSoundAlarmApp: App {
                         // 前面に戻るたびに再同期する（#110）。
                         // 差分同期は軽く、停止 Intent で取りこぼした最終アラームの保険にもなる。
                         AlarmStore.shared.reload()
+                        // 休みの間に鳴るはずだった1回きりが時刻を過ぎていたら、
+                        // 鳴った扱いにせずオフにして休みの対象から外す（#305）。
+                        AlarmSkipService.expireGloballySkippedOneTimeAlarms()
                         AlarmScheduler.shared.syncAlarms(
                             AlarmStore.shared.alarms,
                             trigger: .foreground

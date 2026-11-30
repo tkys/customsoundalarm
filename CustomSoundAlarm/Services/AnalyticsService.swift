@@ -192,6 +192,16 @@ enum AnalyticsEvent: Sendable {
     /// 本番の alarm_stopped と区別するため、Intent 側で testAlarmIDs を照合して送る
     case testRingStopped(hour: Int)
 
+    /// 試しのアラームが実際に鳴り始めた（#310）。
+    /// - kind: own（選択中の音）/ backup（寝過ごし防止の音）
+    /// - waitBucket: 押してから鳴るまでの秒数（音を作る時間も含む）
+    /// - rendered: この試し鳴らしで音を作ったか
+    case testRingAlerted(
+        kind: TestRingKind,
+        waitBucket: TestRingLogic.WaitBucket,
+        rendered: Bool
+    )
+
     /// 試しに鳴らすの登録に失敗した（#150）
     /// - reason: not_authorized / denied / schedule_error / simulator
     /// - kind: own（選択中の音）/ backup（寝過ごし防止の音）
@@ -247,11 +257,15 @@ enum AnalyticsEvent: Sendable {
     /// プレイリストの「作る1行」を出した（#207）
     case playlistSuggestionShown
 
-    /// 機能の解放シートを出した（#216）
-    case featureUnlockShown(feature: UnlockFeature)
+    /// 機能の解放シートを出した（#216 / #280）
+    case featureUnlockShown(feature: UnlockFeature, trigger: PlaylistUnlockTrigger)
 
-    /// 機能の解放シートで選んだ行動（#216）
-    case featureUnlockAction(feature: UnlockFeature, action: UnlockAction)
+    /// 機能の解放シートで選んだ行動（#216 / #280）
+    case featureUnlockAction(
+        feature: UnlockFeature,
+        action: UnlockAction,
+        trigger: PlaylistUnlockTrigger
+    )
 
     /// プレイリストが空の状態を見た（#183）
     /// 起動ごと・source ごとに1回だけ送る（PlaylistEmptyViewTracker が制御）。
@@ -264,7 +278,11 @@ enum AnalyticsEvent: Sendable {
     )
 
     /// プレイリストの書き出しに失敗した（フォールバックした）
-    case playlistRenderFailed(reason: PlaylistRenderFailureReason)
+    case playlistRenderFailed(
+        reason: PlaylistRenderFailureReason,
+        isPlaylist: Bool,
+        soundKind: PlaylistSoundKind
+    )
 
     /// 書き出し失敗時に1曲目／既定音で鳴らした
     case playlistRenderFallback
@@ -288,12 +306,13 @@ enum AnalyticsEvent: Sendable {
     /// 対応表に無いのに AlarmKit に残っていたアラーム（取り残し）を取り消した
     case alarmOrphanCancelled(trigger: AlarmSyncTrigger, count: Int)
 
-    /// 大きくした版を生成した（#119）
+    /// 大きくした版を生成した（#119 / 生成時間は#297）
     case backupLoudVariantGenerated(
         gainDbBucket: String,
         durationBucket: String,
         source: LoudVariantGenerator.Source,
-        outputLufsBucket: String? = nil
+        outputLufsBucket: String? = nil,
+        durationMsBucket: String
     )
 
     /// 大きくした版の生成に失敗した（予備音を使う・#119）
@@ -416,6 +435,7 @@ enum AnalyticsEvent: Sendable {
         case .timeSuggestionShown: return "time_suggestion_shown"
         case .testRingScheduled: return "test_ring_scheduled"
         case .testRingStopped: return "test_ring_stopped"
+        case .testRingAlerted: return "test_ring_alerted"
         case .testRingFailed: return "test_ring_failed"
         case .backupAlarmEnabled: return "backup_alarm_enabled"
         case .backupAlarmDisabled: return "backup_alarm_disabled"
@@ -621,6 +641,12 @@ enum AnalyticsEvent: Sendable {
             ]
         case let .testRingStopped(hour):
             return ["hour": hour]
+        case let .testRingAlerted(kind, waitBucket, rendered):
+            return [
+                "kind": kind.rawValue,
+                "wait_bucket": waitBucket.rawValue,
+                "rendered": rendered
+            ]
         case let .testRingFailed(reason, kind):
             return [
                 "reason": reason.rawValue,
@@ -653,10 +679,14 @@ enum AnalyticsEvent: Sendable {
             ]
         case .playlistSuggestionShown:
             return [:]
-        case let .featureUnlockShown(feature):
-            return ["feature": feature.rawValue]
-        case let .featureUnlockAction(feature, action):
-            return ["feature": feature.rawValue, "action": action.rawValue]
+        case let .featureUnlockShown(feature, trigger):
+            return ["feature": feature.rawValue, "trigger": trigger.rawValue]
+        case let .featureUnlockAction(feature, action, trigger):
+            return [
+                "feature": feature.rawValue,
+                "action": action.rawValue,
+                "trigger": trigger.rawValue
+            ]
         case let .alarmSkipSet(scope, days, alarmCount):
             return [
                 "scope": scope.rawValue,
@@ -696,8 +726,12 @@ enum AnalyticsEvent: Sendable {
                 "play_order": playOrder.analyticsValue,
                 "transition": transition.analyticsValue
             ]
-        case let .playlistRenderFailed(reason):
-            return ["reason": reason.rawValue]
+        case let .playlistRenderFailed(reason, isPlaylist, soundKind):
+            return [
+                "reason": reason.rawValue,
+                "is_playlist": isPlaylist,
+                "sound_kind": soundKind.rawValue
+            ]
         case .playlistRenderFallback:
             return [:]
         case let .playlistRescheduleFailed(reason):
@@ -715,11 +749,18 @@ enum AnalyticsEvent: Sendable {
                 "trigger": trigger.analyticsValue,
                 "count": count
             ]
-        case let .backupLoudVariantGenerated(gainDbBucket, durationBucket, source, outputLufsBucket):
+        case let .backupLoudVariantGenerated(
+            gainDbBucket,
+            durationBucket,
+            source,
+            outputLufsBucket,
+            durationMsBucket
+        ):
             var props: [String: Any] = [
                 "gain_db_bucket": gainDbBucket,
                 "duration_bucket": durationBucket,
-                "source": source.rawValue
+                "source": source.rawValue,
+                "duration_ms_bucket": durationMsBucket
             ]
             if let outputLufsBucket {
                 props["output_lufs_bucket"] = outputLufsBucket
@@ -993,6 +1034,8 @@ protocol AnalyticsBackend: AnyObject, Sendable {
     func capture(_ event: String, properties: [String: Any]?, timestamp: Date?)
     /// ユーザープロパティを設定する（identify）。PII は絶対に含めないこと。
     func setUserProperties(_ properties: [String: Any])
+    /// 以降のすべてのイベントに付く super property を登録する。PII は絶対に含めないこと。
+    func register(_ properties: [String: Any])
 }
 
 // MARK: - AnalyticsConfig
@@ -1077,6 +1120,10 @@ final class PostHogAnalyticsBackend: AnalyticsBackend {
     func setUserProperties(_ properties: [String: Any]) {
         PostHogSDK.shared.identify(PostHogSDK.shared.getDistinctId(), userProperties: properties)
     }
+
+    func register(_ properties: [String: Any]) {
+        PostHogSDK.shared.register(properties)
+    }
 }
 
 // MARK: - PlaylistEmptyViewTracker
@@ -1119,6 +1166,8 @@ final class AnalyticsService: @unchecked Sendable {
     private let logger = Logger(subsystem: "com.tkysdev.customsoundalarm", category: "Analytics")
     private let lock = NSLock()
     private var backend: AnalyticsBackend?
+    /// SDK 初期化前に登録された super property。`configure()` でまとめて登録する。
+    private var pendingSuperProperties: [String: Any] = [:]
     private(set) var isEnabled = false
 
     private init() {
@@ -1183,6 +1232,12 @@ final class AnalyticsService: @unchecked Sendable {
         isEnabled = true
         logger.info("PostHog configured (host=\(config.host, privacy: .public), debug=\(config.isDebug))")
 
+        // SDK 初期化前に登録された super property（端末の外観など・#291）を反映する。
+        if !pendingSuperProperties.isEmpty {
+            backend?.register(pendingSuperProperties)
+            pendingSuperProperties.removeAll()
+        }
+
         // DEBUG opt-in の場合は is_internal: true を付与（PostHog 側でフィルタ可能）
         if gate.isInternal {
             backend?.setUserProperties(["is_internal": true])
@@ -1238,6 +1293,20 @@ final class AnalyticsService: @unchecked Sendable {
 
         guard let backend else { return }
         backend.setUserProperties(properties)
+    }
+
+    /// 以降のすべてのイベントに付く super property を登録する（#291）。
+    /// SDK 初期化前に呼ばれた場合は、`configure()` でまとめて登録する。
+    /// PII は絶対に含めないこと。
+    func setSuperProperties(_ properties: [String: Any]) {
+        lock.lock()
+        let backend = self.backend
+        if backend == nil {
+            pendingSuperProperties.merge(properties) { _, new in new }
+        }
+        lock.unlock()
+
+        backend?.register(properties)
     }
 
     /// PendingAlarmEvent キューをフラッシュする。configure() 完了後に自動で呼ばれる。

@@ -21,8 +21,10 @@ struct SoundLibrarySections: View {
     var showVolumeNoticeRow: Bool = false
     /// 取り込み画面（切り取り・動画）が閉じたとき（#216）
     var onImportFlowDismissed: (() -> Void)?
-    /// 共有から保存したあとに一瞬ハイライトする音（#246）
-    var highlightedFileName: String?
+    /// 共有から保存したあとに一度だけ光らせる（#282 / #246）
+    var spotlight: RowSpotlightController?
+    var spotlightFileName: String?
+    var spotlightFrameStore: RowFrameStore<String>?
     /// ライブラリから取り込みを保存したとき（#246）
     var onImportedSound: ((AlarmSound) -> Void)?
 
@@ -220,22 +222,38 @@ struct SoundLibrarySections: View {
                 .padding(.vertical, 12)
             } else {
                 ForEach(Array(imported.enumerated()), id: \.element.id) { index, sound in
-                    SoundSelectionRow(
-                        name: sound.name,
-                        sound: sound,
-                        isPreset: false,
-                        position: index + 1,
-                        isSelecting: isSelecting,
-                        selectionActive: selectionActive,
-                        selectedSound: $selectedSound,
-                        onSelect: onSelect
-                    )
+                    // 1要素 = 1行を保つ。要素ごとに行数が変わると、取り込み直後の List の差分更新で
+                    // UICollectionView の「行数が合わない」例外になりうる（1.8.1 のクラッシュ調査、11/18）
+                    VStack(alignment: .leading, spacing: 4) {
+                        SoundSelectionRow(
+                            name: sound.name,
+                            sound: sound,
+                            isPreset: false,
+                            position: index + 1,
+                            isSelecting: isSelecting,
+                            selectionActive: selectionActive,
+                            selectedSound: $selectedSound,
+                            onSelect: onSelect
+                        )
+                        if showVolumeNoticeRow,
+                           sound.fileName == volumeBoostedFileName {
+                            Label("volume_notice", systemImage: "speaker.wave.3")
+                                .font(.footnote)
+                                .foregroundStyle(Color.textSecondary)
+                                .accessibilityIdentifier("library.volumeNotice")
+                        }
+                    }
                     .id("library.sound.\(sound.fileName)")
-                    // 普段はリスト標準の背景のまま（nil）。取り込んだ直後だけ、標準の背景の上に色を重ねる（#246）
+                    .rowSpotlightFrame(sound.fileName, into: spotlightFrameStore)
+                    // 普段はリスト標準の背景のまま（nil）。共有から着地したときだけ、
+                    // 標準の背景の上にアクセント色を重ねる（#282 / #246）。
                     .listRowBackground(
-                        highlightedFileName == sound.fileName
+                        spotlightFileName == sound.fileName
                             ? Color(.secondarySystemGroupedBackground)
-                                .overlay(Color.actionFillEnd.opacity(0.15))
+                                .overlay(
+                                    RowSpotlightStyle.accent
+                                        .opacity(spotlight?.isLit == true ? 1 : 0)
+                                )
                             : nil
                     )
                     .contextMenu {
@@ -252,13 +270,6 @@ struct SoundLibrarySections: View {
                                 Label("delete", systemImage: "trash")
                             }
                         }
-                    }
-                    if showVolumeNoticeRow,
-                       sound.fileName == volumeBoostedFileName {
-                        Label("volume_notice", systemImage: "speaker.wave.3")
-                            .font(.footnote)
-                            .foregroundStyle(Color.textSecondary)
-                            .accessibilityIdentifier("library.volumeNotice")
                     }
                 }
                 .onDelete { indexSet in

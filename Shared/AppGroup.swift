@@ -9,7 +9,8 @@ struct GlobalSkip: Codable, Equatable, Sendable {
     var start: Date
     var end: Date
     var entryIDs: [UUID]
-    /// 全体の休みで止めた1回きりのアラーム（取り消すときに戻す）。
+    /// 1.8.4 までに全体の休みで止めた1回きりのアラーム（取り消すときに戻す）。
+    /// 1.8.5 からはトグルを変えずに休むため、新しくは増えない（#305）。
     var disabledOneTimeIDs: [UUID]
 
     init(
@@ -398,6 +399,53 @@ enum AppGroup {
 #endif
     }
 
+    /// UIテスト用: 朝のアラームを10本並べる（DEBUGのみ・#282）
+    static var isUITestSeedMorningAlarms: Bool {
+#if DEBUG
+        return CommandLine.arguments.contains("-uitest-seed-morning-alarms")
+#else
+        return false
+#endif
+    }
+
+    /// UIテスト用: アラームを2本だけ並べる（DEBUGのみ・#282 レビュー）。
+    static var isUITestSeedTwoAlarms: Bool {
+#if DEBUG
+        return CommandLine.arguments.contains("-uitest-seed-two-alarms")
+#else
+        return false
+#endif
+    }
+
+    /// UIテスト用: 広告枠を強制表示する（DEBUGのみ・#282 レビュー）。
+    static var isUITestForceAdSlot: Bool {
+#if DEBUG
+        return CommandLine.arguments.contains("-uitest-force-ad-slot")
+#else
+        return false
+#endif
+    }
+
+    /// UIテスト・録画用: 追加画面の初期時刻（DEBUGのみ・#282）。
+    /// 例: `-uitest-add-time=11:00`
+    static var uitestAddAlarmTime: DateComponents? {
+#if DEBUG
+        guard let argument = CommandLine.arguments.first(where: {
+            $0.hasPrefix("-uitest-add-time=")
+        }) else { return nil }
+        let value = argument.dropFirst("-uitest-add-time=".count)
+        let parts = value.split(separator: ":")
+        guard parts.count == 2,
+              let hour = Int(parts[0]),
+              let minute = Int(parts[1]),
+              (0...23).contains(hour),
+              (0...59).contains(minute) else { return nil }
+        return DateComponents(hour: hour, minute: minute)
+#else
+        return nil
+#endif
+    }
+
     /// UIテスト用: 共有シートの受け取りを1件 staging に置く（DEBUGのみ・#222）
     static var isUITestSeedShareImportAudio: Bool {
     #if DEBUG
@@ -436,6 +484,35 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト用: 行の2行目に出す1文をアクセシビリティツリーにも出す（DEBUGのみ・#289）。
+    /// 本番では行の accessibilityLabel を変えないため隠している。
+    static var isUITestExposeUntilRing: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-expose-until-ring")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 止まっている行の層をアクセシビリティツリーにも出す（DEBUGのみ・#296）。
+    /// 本番の読み上げは行の先頭に状態を足すだけにして、層は隠しておく。
+    static var isUITestExposePausedRow: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-expose-paused-row")
+    #else
+        false
+    #endif
+    }
+
+    /// スクリーンショット用: 行の1文を長めに保つ（DEBUGのみ・#289）。
+    static var isUITestHoldUntilRing: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-hold-until-ring")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト用: ライブラリ取り込みの着地を再現する（DEBUGのみ・#246）
     static var isUITestLibraryImportLanding: Bool {
     #if DEBUG
@@ -467,6 +544,16 @@ enum AppGroup {
     static var isUITestOpenWaveformCrop: Bool {
     #if DEBUG
         CommandLine.arguments.contains("-uitest-open-waveform-crop")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 長い音声（120秒）で波形クロップ画面を開く（DEBUGのみ・#303）。
+    /// 選択範囲がズーム窓（最大60秒）より広い状態を再現するために使う。
+    static var isUITestLongCrop: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-long-crop")
     #else
         false
     #endif
@@ -512,6 +599,42 @@ enum AppGroup {
     static var isUITestSeedOneSound: Bool {
     #if DEBUG
         CommandLine.arguments.contains("-uitest-seed-one-sound")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 1.8.5 より前から音を2つ取り込んでいた状態（#280）
+    static var isUITestSeedExistingUnlock: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-existing-unlock")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 既存の人のうち、取り込んだ音が1つだけの状態（#280）
+    static var isUITestSeedExistingUnlockOneSound: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-existing-unlock-one-sound")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 既存の人のうち、プレイリストが1つある状態（#280）
+    static var isUITestSeedExistingUnlockPlaylist: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-existing-unlock-playlist")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 既存の人のうち、解放カードをすでに見た状態（#280）
+    static var isUITestSeedExistingUnlockShown: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-existing-unlock-shown")
     #else
         false
     #endif

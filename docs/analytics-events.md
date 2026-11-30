@@ -28,13 +28,14 @@
 | `time_suggestion_shown` | `suggestions` string（HH:mm カンマ区切り） | 追加画面で時刻の候補を出した（1画面1回） | 候補の効果 | アプリ動作中のみ | 1.8.3 |
 | `test_ring_scheduled` | `kind` string（own/backup）, `has_backup` bool | 「今すぐ鳴らす」「寝過ごし防止の音を試す」の登録成功時 | 試し鳴らしの利用率 | アプリ動作中のみ | 1.8.0（`has_backup` も1.8.0） |
 | `test_ring_stopped` | `hour` int | 試し鳴らしの停止（Intent） | 試し鳴らしの完了率 | **届く** | 1.8.0 |
+| `test_ring_alerted` | `kind` string（own/backup）, `wait_bucket` string（<2/2-4/4-7/7-15/15+）, `rendered` bool | 試しのアラームが実際に鳴り始めた（`alarmUpdates` の `.alerting`） | 押してから鳴るまでの時間・音作りの有無 | アプリ動作中のみ | 1.8.5 |
 | `test_ring_failed` | `reason` string（not_authorized/denied/schedule_error/simulator）, `kind` string（own/backup） | 「今すぐ鳴らす」「寝過ごし防止の音を試す」の失敗時 | 鳴らせない理由（許可・拒否・登録失敗・シミュレータ） | アプリ動作中のみ | 1.8.1 |
 | `backup_alarm_enabled` | `minutes` int | 寝過ごし防止をオンにして保存 | 寝過ごし防止の採用率 | アプリ動作中のみ | 1.8.0 |
 | `backup_alarm_disabled` | `minutes` int（オフにする前の値） | 寝過ごし防止をオフにして保存 | 解除率 | アプリ動作中のみ | 1.8.0 |
 | `backup_alarm_fired` | `snoozes_before` int（不明なら省略） | 寝過ごし防止の鳴動を監視で検知 | **補助指標**（アプリが開いていた場合のみ） | アプリ動作中のみ | 1.8.0 |
 | `backup_alarm_stopped` | `minutes` int, `snoozes_before` int（不明なら省略）, `hour` int | 寝過ごし防止が鳴って停止された（Intent） | **主指標**: 実際に人を起こした回数・人数、スヌーズ回数 | **届く** | 1.8.0 |
 | `backup_alarm_cancelled_by_stop` | — | 本体停止で寝過ごし防止が取り消された（Intent） | 締め切り前に止められた割合 | **届く** | 1.8.0 |
-| `backup_loud_variant_generated` | `gain_db_bucket` string, `duration_bucket` string, `source` string（imported/preset）, `output_lufs_bucket` string | 大きくした版の生成成功 | 生成品質・音源種別・出力音量 | アプリ動作中のみ | 1.8.0（`output_lufs_bucket` は1.8.0） |
+| `backup_loud_variant_generated` | `gain_db_bucket` string, `duration_bucket` string, `source` string（imported/preset）, `output_lufs_bucket` string, `duration_ms_bucket` string（under_500ms/500ms_1s/1_3s/3_10s/10_30s/over_30s） | 大きくした版の生成成功 | 生成品質・音源種別・出力音量・生成にかかる時間 | アプリ動作中のみ | 1.8.0（`output_lufs_bucket` は1.8.0、`duration_ms_bucket` は1.8.5） |
 | `backup_loud_variant_failed` | `reason` string（unreadable_source/silent_source/render_failed/write_failed/source_missing） | 生成失敗（予備音を使用） | 生成失敗率 | アプリ動作中のみ | 1.8.0 |
 | `volume_guide_opened` | `from` string（test_ring） | 音量案内を開いた | 案内の利用率 | アプリ動作中のみ | 1.8.0 |
 | `update_prompt_shown` | `kind` string（required/recommended）, `current_build` int, `target_build` int | アップデート案内の表示 | 案内の到達 | アプリ動作中のみ | 1.8.0 |
@@ -43,8 +44,8 @@
 | `sound_selected` | `kind` string（imported/preset/default）, `rank_bucket` string（1/2-3/4-10/11+） | サウンド選択で音を選んだ | 音の種類・並び順の影響 | アプリ動作中のみ | 1.8.0 |
 | `playlist_created` | `track_count` int, `total_seconds_bucket` string（under_1min/1_5min/5_10min/10min）, `play_order` string（in_order/shuffle/one_random）, `transition` string（off/short/long/crossfade）, `source` string（library/sound_choice/suggestion/unlock） | プレイリストを新規作成 | プレイリスト作成者の割合・規模・再生設定・作成導線 | アプリ動作中のみ | 1.8.2（`play_order`/`transition` は1.8.1、`source` は1.8.1） |
 | `playlist_suggestion_shown` | — | プレイリストの「作る1行」を出した | 提案の表示回数 | アプリ動作中のみ | 1.8.2 |
-| `feature_unlock_shown` | `feature` string（playlist） | 機能の解放シートを出した | 解放の表示回数 | アプリ動作中のみ | 1.8.3 |
-| `feature_unlock_action` | `feature` string（playlist）, `action` string（create/later） | 解放シートで選んだ行動 | 解放からの作成率 | アプリ動作中のみ | 1.8.3 |
+| `feature_unlock_shown` | `feature` string（playlist）, `trigger` string（second_import/existing_user） | 機能の解放シートを出した | 解放の表示回数・きっかけ別の到達 | アプリ動作中のみ | 1.8.3（`trigger` は1.8.5。`existing_user` は 1.8.5 では出さない・#322） |
+| `feature_unlock_action` | `feature` string（playlist）, `action` string（create/later）, `trigger` string（second_import/existing_user） | 解放シートで選んだ行動 | 解放からの作成率・きっかけ別の成果 | アプリ動作中のみ | 1.8.3（`trigger` は1.8.5） |
 | `playlist_empty_viewed` | `source` string（library/sound_choice/suggestion）, `has_own_sounds` bool | 空のプレイリスト状態が表示されたとき（起動ごと・source ごと1回） | 空状態の到達と作成転換 | アプリ動作中のみ | 1.8.1 |
 | `playlist_edited` | `play_order` string, `transition` string | プレイリストを編集 | 編集の利用・再生設定 | アプリ動作中のみ | 1.8.2（`play_order`/`transition` は1.8.1） |
 | `playlist_render_failed` | `reason` string（no_tracks/too_long/render_failed/write_failed/missing_playlist） | プレイリストの書き出し失敗 | 失敗原因 | アプリ動作中のみ | 1.8.2 |
@@ -124,6 +125,14 @@
 | `first_install_build` | int（取れなければ送らない） | 最初にインストールしたビルド番号（`CFBundleVersion`） | 1.8.0 |
 | `is_internal` | bool | DEBUG opt-in の内部利用（PostHog 側で除外） | 既存 |
 | `build_type` | string（debug） | DEBUG ビルドの super property | 既存 |
+
+## 全イベント共通のプロパティ（super property・#291）
+
+イベントごとではなく、すべてのイベントに自動で付く値です。`register` で登録し、起動時と外観が変わったとき（`colorScheme` の変化）に更新します。
+
+| プロパティ | 型 | 意味 | 追加版 |
+| --- | --- | --- | --- |
+| `ui_appearance` | string（light / dark） | 端末の外観。個人を特定しない | 1.8.5 |
 
 ## OOUI 再設計（#160 / 1.8.1）
 

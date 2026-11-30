@@ -17,6 +17,16 @@ enum AlarmDetailMode: Identifiable {
 
 // MARK: - AlarmDetailView
 
+/// 試し鳴らしの待ち状態（#297）。
+/// 「試す」の準備中に「今すぐ鳴らす」まで止めないよう、種類ごとに持つ。
+private enum TestRingPhase: Equatable {
+    case idle
+    /// 大きくした版を準備中（「試す」だけ）
+    case preparing
+    /// アラームを登録中
+    case scheduling
+}
+
 /// アラーム追加・編集画面
 /// HIG: DatePickerで時刻選択、サウンドはナビゲーション遷移で選択
 struct AlarmDetailView: View {
@@ -24,6 +34,7 @@ struct AlarmDetailView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var alarmStore = AlarmStore.shared
     @State private var soundStore = SoundStore.shared
     @State private var scheduler = AlarmScheduler.shared
@@ -31,6 +42,10 @@ struct AlarmDetailView: View {
     let mode: AlarmDetailMode
     /// 画面を閉じる直前（#216: 戻った先で解放を出すため）
     var onClose: (() -> Void)?
+    /// 保存したアラーム（#282: 一覧でその行に寄せるため）。
+    /// 第2引数は光らせるか（新規作成、または時刻を変えた編集だけ true）。
+    /// 第3引数は次に鳴るまでの1文を出すか（時刻・曜日・休み・オン/オフを変えた保存・#289）。
+    var onSaved: ((AlarmEntry, Bool, Bool) -> Void)?
     /// 新規作成時に引き継いだ値（#206）
     private let carryOver: AlarmCarryOver
     /// オンボ場面4からの指定（#98 Phase 4）。
@@ -53,6 +68,10 @@ struct AlarmDetailView: View {
     @State private var holidayRingOverrides: Set<String>
     /// 日付を選んで休む（#197 画面作り直し）
     @State private var skipDates: Set<String>
+    /// 開いたときの保存項目（#308）。ここから変わったときだけ、閉じる前に確認する。
+    @State private var initialDraft: AlarmDraft
+    /// 変更を破棄するかの確認（#308）
+    @State private var showingDiscardConfirmation = false
 
     /// オンボ指定の初期動作を1回だけ適用したか
     @State private var didApplyInitialImport = false
@@ -66,8 +85,14 @@ struct AlarmDetailView: View {
     /// 取り込みで音量を上げた音のファイル名（#224）
     @State private var volumeBoostedFileName: String?
 
-    /// 試しに鳴らす（#109）
-    @State private var isSchedulingTestRing = false
+    /// 試しに鳴らす（#109）。待ち状態は「試しに鳴らす」と「試す」で分ける（#297）
+    @State private var testRingState: TestRingLogic.ButtonState = .idle
+    /// 登録した試しアラームの ID（#310）。鳴り始め・停止をこの ID で見分ける。
+    @State private var testRingAlarmID: UUID?
+    /// 押した瞬間の時刻（#310）。60 秒の待ちを音作りの時間も含めて数える。
+    @State private var testRingPressedAt: Date?
+    @State private var backupTestRingPhase: TestRingPhase = .idle
+    @State private var backupVariantPreparation: LoudVariantPreparation?
     @State private var testRingMessage: String?
     @State private var backupTestRingMessage: String?
 
@@ -85,11 +110,13 @@ struct AlarmDetailView: View {
         mode: AlarmDetailMode,
         initialImport: OnboardingSource? = nil,
         initialSound: AlarmSound? = nil,
-        onClose: (() -> Void)? = nil
+        onClose: (() -> Void)? = nil,
+        onSaved: ((AlarmEntry, Bool, Bool) -> Void)? = nil
     ) {
         self.mode = mode
         self.initialImport = initialImport
         self.onClose = onClose
+        self.onSaved = onSaved
 
         let carryOver: AlarmCarryOver
         if case .edit = mode {
@@ -102,40 +129,84 @@ struct AlarmDetailView: View {
         }
         self.carryOver = carryOver
 
+        let startTime: Date
+        let startLabel: String
+        let startSound: AlarmSound?
+        let startWeekdays: Set<Int>
+        let startSnoozeMinutes: Int
+        let startBackupMinutes: Int?
+        let startPlaylistID: UUID?
+        let startFadeIn: PlaylistFadeIn
+        let startSkipsHolidays: Bool
+        let startHolidayRingOverrides: Set<String>
+        let startSkipDates: Set<String>
+
         if case .edit(let entry) = mode {
             var components = DateComponents()
             components.hour = entry.hour
             components.minute = entry.minute
-            _selectedTime = State(initialValue: Calendar.current.date(from: components) ?? Date())
-            _label = State(initialValue: entry.label)
-            _repeatWeekdays = State(initialValue: Set(entry.repeatWeekdays))
-            _selectedSound = State(
-                initialValue: SoundStore.shared.sounds.first { $0.fileName == entry.soundFileName }
-            )
-            _snoozeMinutes = State(initialValue: entry.snoozeMinutes)
-            _backupMinutes = State(initialValue: entry.backupMinutes)
-            _playlistID = State(initialValue: entry.playlistID)
-            _fadeIn = State(initialValue: entry.fadeIn)
-            _skipsHolidays = State(initialValue: entry.skipsHolidays)
-            _holidayRingOverrides = State(initialValue: Set(entry.holidayRingOverrides))
-            _skipDates = State(initialValue: Set(entry.skipDates))
+            startTime = Calendar.current.date(from: components) ?? Date()
+            startLabel = entry.label
+            startWeekdays = Set(entry.repeatWeekdays)
+            startSound = SoundStore.shared.sounds.first { $0.fileName == entry.soundFileName }
+            startSnoozeMinutes = entry.snoozeMinutes
+            startBackupMinutes = entry.backupMinutes
+            startPlaylistID = entry.playlistID
+            startFadeIn = entry.fadeIn
+            startSkipsHolidays = entry.skipsHolidays
+            startHolidayRingOverrides = Set(entry.holidayRingOverrides)
+            startSkipDates = Set(entry.skipDates)
         } else {
-            _selectedTime = State(initialValue: Date())
-            _label = State(initialValue: String(localized: "alarm_placeholder"))
+            // UIテスト・録画用: 追加画面の初期時刻を固定する（DEBUGのみ・#282）
+            let presetTime = AppGroup.uitestAddAlarmTime
+                .flatMap { Calendar.current.date(from: $0) }
+            startTime = presetTime ?? Date()
+            startLabel = String(localized: "alarm_placeholder")
             // 前回保存時に使った音をデフォルト選択（存在しない/削除済みなら nil）
             let lastUsedSound = SoundUsageHistory.lastUsedFileName.flatMap { fileName in
                 SoundStore.shared.sounds.first { $0.fileName == fileName }
             }
-            _selectedSound = State(initialValue: initialSound ?? lastUsedSound)
-            _repeatWeekdays = State(initialValue: [])
-            _snoozeMinutes = State(initialValue: carryOver.snoozeMinutes)
-            _backupMinutes = State(initialValue: nil)
-            _playlistID = State(initialValue: carryOver.playlistID)
-            _fadeIn = State(initialValue: carryOver.fadeIn)
-            _skipsHolidays = State(initialValue: false)
-            _holidayRingOverrides = State(initialValue: [])
-            _skipDates = State(initialValue: [])
+            startSound = initialSound ?? lastUsedSound
+            startWeekdays = []
+            startSnoozeMinutes = carryOver.snoozeMinutes
+            startBackupMinutes = nil
+            startPlaylistID = carryOver.playlistID
+            startFadeIn = carryOver.fadeIn
+            startSkipsHolidays = false
+            startHolidayRingOverrides = []
+            startSkipDates = []
         }
+
+        _selectedTime = State(initialValue: startTime)
+        _label = State(initialValue: startLabel)
+        _selectedSound = State(initialValue: startSound)
+        _repeatWeekdays = State(initialValue: startWeekdays)
+        _snoozeMinutes = State(initialValue: startSnoozeMinutes)
+        _backupMinutes = State(initialValue: startBackupMinutes)
+        _playlistID = State(initialValue: startPlaylistID)
+        _fadeIn = State(initialValue: startFadeIn)
+        _skipsHolidays = State(initialValue: startSkipsHolidays)
+        _holidayRingOverrides = State(initialValue: startHolidayRingOverrides)
+        _skipDates = State(initialValue: startSkipDates)
+
+        let calendar = Calendar.current
+        _initialDraft = State(initialValue: AlarmDraft(
+            hour: calendar.component(.hour, from: startTime),
+            minute: calendar.component(.minute, from: startTime),
+            label: startLabel,
+            repeatWeekdays: startWeekdays.sorted(),
+            soundFileName: AlarmDraftLogic.soundFileName(
+                playlistID: startPlaylistID,
+                selectedSoundFileName: startSound?.fileName
+            ),
+            snoozeMinutes: startSnoozeMinutes,
+            backupMinutes: startBackupMinutes,
+            playlistID: startPlaylistID,
+            fadeIn: startFadeIn,
+            skipsHolidays: startSkipsHolidays,
+            holidayRingOverrides: startHolidayRingOverrides.sorted(),
+            skipDates: startSkipDates.sorted()
+        ))
     }
 
     var body: some View {
@@ -171,6 +242,17 @@ struct AlarmDetailView: View {
                     return weekdays.contains(calendar.component(.weekday, from: date))
                 }
             }
+            // 大きくした版を先に作り始める（#297）。
+            // 「試す」を押した時点でできていれば、待たずに鳴る。
+            .onChange(of: backupMinutes) { _, minutes in
+                if minutes != nil { prepareBackupVariantInBackground() }
+            }
+            .onChange(of: selectedSound) { _, _ in
+                prepareBackupVariantInBackground()
+            }
+            .onChange(of: playlistID) { _, _ in
+                prepareBackupVariantInBackground()
+            }
             .navigationTitle(isEditing ? String(localized: "edit_alarm") : String(localized: "add_alarm"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -185,8 +267,7 @@ struct AlarmDetailView: View {
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
-                        onClose?()
-                        dismiss()
+                        requestClose()
                     } label: {
                         Text("cancel")
                     }
@@ -199,18 +280,9 @@ struct AlarmDetailView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Color.actionFillEnd)
-                    .disabled(saveConfirmation != nil)
                     .accessibilityIdentifier("addAlarm.save")
                 }
             }
-            .overlay(alignment: .top) {
-                if let saveConfirmation {
-                    SaveConfirmationToast(text: saveConfirmation)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .padding(.top, 12)
-                }
-            }
-            .animation(.easeInOut(duration: 0.25), value: saveConfirmation)
             .soundImport(
                 selectedSound: $selectedSound,
                 isImporting: $isImporting,
@@ -241,15 +313,55 @@ struct AlarmDetailView: View {
             .onAppear {
                 scheduler.refreshTestRingPermission()
             }
+            // 試しのアラームが鳴り始めたら「鳴っています」にする（時間では決めない・#310）
+            .onChange(of: scheduler.testRingAlertedIDs) { _, ids in
+                guard let id = testRingAlarmID, ids.contains(id) else { return }
+                testRingPressedAt = nil
+                applyTestRingEvent(.alerting)
+            }
+            // 止めた・掃除されて一覧から消えたら待機へ戻す（#310）
+            .onChange(of: scheduler.testRingActiveIDs) { _, ids in
+                guard let id = testRingAlarmID, !ids.contains(id) else { return }
+                testRingPressedAt = nil
+                applyTestRingEvent(.disappeared)
+                testRingAlarmID = nil
+            }
+            // 押した瞬間から 60 秒たっても鳴らなければ待機へ戻す（#310）
+            .task(id: testRingPressedAt) {
+                guard let pressedAt = testRingPressedAt else { return }
+                let remaining = TestRingLogic.cleanupAfter - Date().timeIntervalSince(pressedAt)
+                if remaining > 0 {
+                    try? await Task.sleep(for: .seconds(remaining))
+                }
+                guard !Task.isCancelled else { return }
+                // まだ鳴っていない試しアラームが残っていたら止める
+                if let id = testRingAlarmID {
+                    scheduler.cancelTestRing(id: id)
+                }
+                applyTestRingEvent(.timeout)
+                if testRingState == .idle {
+                    testRingAlarmID = nil
+                    testRingPressedAt = nil
+                }
+            }
             .sheet(isPresented: $showingVolumeGuide) {
-                AlarmVolumeGuideView(source: .testRing)
+                AlarmVolumeGuideView(
+                    source: .testRing,
+                    // ガイドを閉じたあと、追加・編集画面の「今すぐ鳴らす」と同じ処理を始める（#309）
+                    onRingNow: { scheduleTestRing(kind: .own) },
+                    isRingNowEnabled: scheduler.canScheduleTestRing
+                        && testRingState == .idle
+                        && !scheduler.isTestRingActive
+                )
             }
             .sheet(isPresented: $showingBackupInfo) {
                 BackupAlarmInfoView(
+                    hour: selectedHour,
+                    minute: selectedMinute,
+                    backupMinutes: backupMinutes ?? BackupAlarmLogic.defaultMinutes,
                     showsPlaylistNote: backupMinutes != nil && playlistID != nil,
-                    showsFadeNote: backupMinutes != nil && fadeIn != .off
+                    showsFadeNote: backupMinutes != nil && fadeIn != .off && isFadeInAvailable
                 )
-                .presentationDetents([.medium])
             }
             .alert("playlist_required_title", isPresented: $showingPlaylistRequired) {
                 Button("ok", role: .cancel) {}
@@ -265,6 +377,25 @@ struct AlarmDetailView: View {
                 if let importErrorMessage {
                     Text(importErrorMessage)
                 }
+            }
+            // 下に払う操作（#308）。UIKit のデリゲートで拾い、変更があるときだけ確認を出す。
+            .interactiveDismissDisabled(hasChanges)
+            .background {
+                InteractiveDismissAttemptReader(hasChanges: hasChanges) {
+                    showingDiscardConfirmation = true
+                }
+                .frame(width: 0, height: 0)
+            }
+            // 確認は2つだけ。タイトル・説明文は付けない（iOS のカレンダー・リマインダーと同じ）。
+            .confirmationDialog(
+                "",
+                isPresented: $showingDiscardConfirmation,
+                titleVisibility: .hidden
+            ) {
+                Button("discard_changes", role: .destructive) {
+                    close()
+                }
+                Button("keep_editing", role: .cancel) {}
             }
         }
     }
@@ -292,6 +423,52 @@ struct AlarmDetailView: View {
         return false
     }
 
+    /// 保存される音のファイル名（プレイリストを選んでいるときは空・#307）。
+    private var currentSoundFileName: String {
+        AlarmDraftLogic.soundFileName(
+            playlistID: playlistID,
+            selectedSoundFileName: selectedSound?.fileName
+        )
+    }
+
+    /// いま画面に出ている、保存される項目（#308）。
+    private var currentDraft: AlarmDraft {
+        AlarmDraft(
+            hour: selectedHour,
+            minute: selectedMinute,
+            label: label,
+            repeatWeekdays: repeatWeekdays.sorted(),
+            soundFileName: currentSoundFileName,
+            snoozeMinutes: snoozeMinutes,
+            backupMinutes: backupMinutes,
+            playlistID: playlistID,
+            fadeIn: fadeIn,
+            skipsHolidays: skipsHolidays,
+            holidayRingOverrides: holidayRingOverrides.sorted(),
+            skipDates: skipDates.sorted()
+        )
+    }
+
+    /// 開いたときから、保存される項目が1つでも変わっているか（#308）。
+    private var hasChanges: Bool {
+        AlarmDraftLogic.hasChanges(initial: initialDraft, current: currentDraft)
+    }
+
+    /// 「キャンセル」と下に払う操作の共通の入り口（#308）。
+    /// 変更があるときだけ確認を出し、なければ今まで通り閉じる。
+    private func requestClose() {
+        if hasChanges {
+            showingDiscardConfirmation = true
+        } else {
+            close()
+        }
+    }
+
+    private func close() {
+        onClose?()
+        dismiss()
+    }
+
     private var editingAlarmID: UUID? {
         if case .edit(let entry) = mode { return entry.id }
         return nil
@@ -312,6 +489,14 @@ struct AlarmDetailView: View {
                 name: "Test Song",
                 source: .musicLibrary
             )
+            return
+        }
+        // #303: 選択範囲が下段の窓（最大60秒）より広い状態を再現する
+        if AppGroup.isUITestLongCrop {
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("LongCrop-\(UUID().uuidString).caf")
+            try? SilentTestAudioFactory.makeToneFile(at: url, seconds: 120)
+            pendingAudio = PendingAudioImport(url: url, name: "Long tone")
             return
         }
         // ストアのスクショ用: -uitestCropPath <音声ファイル> -uitestCropName <表示名> で差し替える。
@@ -512,6 +697,15 @@ struct AlarmDetailView: View {
         }
     }
 
+    /// 音がデフォルト（ファイル名が空）でプレイリストも無いときは選べない（#312）。
+    /// 保存されている値は変えないので、ほかの音に戻すとそのまま押せるようになる。
+    private var isFadeInAvailable: Bool {
+        FadeInAvailability.isAvailable(
+            soundFileName: currentSoundFileName,
+            playlistID: playlistID
+        )
+    }
+
     private var fadeInRow: some View {
         AdaptiveDetailRow {
             Text("fade_in")
@@ -525,6 +719,7 @@ struct AlarmDetailView: View {
             .labelsHidden()
             .accessibilityIdentifier("addAlarm.fadeIn")
         }
+        .disabled(!isFadeInAvailable)
     }
 
     // MARK: - More (#211)
@@ -582,6 +777,7 @@ struct AlarmDetailView: View {
             snoozeValue: SnoozeDisplay.text(for: snoozeMinutes),
             fadeIn: fadeIn,
             fadeValue: fadeInSummaryValue,
+            fadeInAvailable: isFadeInAvailable,
             strings: AlarmEditorMoreSummary.Strings(
                 labelFormat: String(localized: "more_label_fmt"),
                 noLabel: String(localized: "more_no_label"),
@@ -654,13 +850,41 @@ struct AlarmDetailView: View {
                     .disabled(!isBackupAvailable && backupMinutes == nil)
             }
 
-            if backupMinutes != nil {
-                // #211: 長い説明はやめ、トグル直下に実時刻の1行だけ
-                Text(backupDescriptionText)
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("addAlarm.backupDescription")
+            if let minutes = backupMinutes {
+                // #290: 条件は行の名前「寝過ごし防止」に任せ、鳴る時刻の1文だけにする。
+                // 「試す」は同じ行の右にまとめ、行を増やさない。
+                AdaptiveDetailRow {
+                    Text(backupSummaryText(minutes: minutes))
+                        .font(.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("addAlarm.backupDescription")
+                } content: {
+                    Button {
+                        scheduleTestRing(kind: .backup)
+                    } label: {
+                        HStack(spacing: 4) {
+                            if backupTestRingPhase == .preparing {
+                                // まだできていないときは、進み具合の円を出す（#297）
+                                ProgressView(value: backupVariantPreparation?.progress ?? 0)
+                                    .progressViewStyle(.circular)
+                                    .controlSize(.mini)
+                                    .accessibilityIdentifier("addAlarm.backupTestRingProgress")
+                            } else if backupTestRingPhase == .scheduling {
+                                ProgressView()
+                            } else {
+                                Image(systemName: "play.fill")
+                                    .font(.caption2)
+                            }
+                            Text("backup_try")
+                        }
+                        .font(.footnote.weight(.medium))
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Color.actionText)
+                    .disabled(backupTestRingPhase != .idle)
+                    .accessibilityIdentifier("addAlarm.backupTestRing")
+                }
 
                 // 設定が食い違うときだけ出す、直すべき警告（#211 レビュー）
                 if let minutes = backupMinutes, minutes <= snoozeMinutes {
@@ -688,22 +912,6 @@ struct AlarmDetailView: View {
                     .accessibilityIdentifier("addAlarm.backupMinutes")
                 }
 
-                Button {
-                    scheduleTestRing(kind: .backup)
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "speaker.wave.3.fill")
-                        Text("test_ring_backup_title")
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer()
-                        if isSchedulingTestRing {
-                            ProgressView()
-                        }
-                    }
-                }
-                .disabled(isSchedulingTestRing)
-                .accessibilityIdentifier("addAlarm.backupTestRing")
-
                 if let backupTestRingMessage {
                     Text(backupTestRingMessage)
                         .font(.footnote)
@@ -713,34 +921,19 @@ struct AlarmDetailView: View {
         }
     }
 
-    /// 「7:00 のアラームを 7:15 までに止めなかったら…」を端末の時刻書式で組み立てる（#119）
-    private var backupDescriptionText: String {
-        guard let minutes = backupMinutes else { return "" }
-        let components = Calendar.current.dateComponents([.hour, .minute], from: selectedTime)
-        let times = BackupAlarmLogic.displayTimes(
-            hour: components.hour ?? 7,
-            minute: components.minute ?? 0,
+    private var selectedHour: Int {
+        Calendar.current.component(.hour, from: selectedTime)
+    }
+
+    private var selectedMinute: Int {
+        Calendar.current.component(.minute, from: selectedTime)
+    }
+
+    private func backupSummaryText(minutes: Int) -> String {
+        backupAlarmSummaryText(
+            hour: selectedHour,
+            minute: selectedMinute,
             backupMinutes: minutes
-        )
-        let calendar = Calendar.current
-        let now = Date()
-        let originalDate = calendar.date(
-            bySettingHour: times.originalHour,
-            minute: times.originalMinute,
-            second: 0,
-            of: now
-        ) ?? now
-        let backupDate = calendar.date(
-            bySettingHour: times.backupHour,
-            minute: times.backupMinute,
-            second: 0,
-            of: now
-        ) ?? now
-        let style = Date.FormatStyle(date: .omitted, time: .shortened)
-        return String(
-            format: String(localized: "backup_alarm_description_fmt"),
-            originalDate.formatted(style),
-            backupDate.formatted(style)
         )
     }
 
@@ -774,16 +967,31 @@ struct AlarmDetailView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "bell.badge.waveform.fill")
-                    Text("test_ring_title")
-                        .fixedSize(horizontal: false, vertical: true)
-                    if isSchedulingTestRing {
-                        ProgressView()
+                        // 鳴るのを待つ間だけ小さく揺らす（Reduce Motion では動かさない・#310）
+                        .symbolEffect(
+                            .wiggle,
+                            options: .repeating,
+                            isActive: testRingState.wigglesIcon && !reduceMotion
+                        )
+                    // 3つの文言を重ねて、どれに変わっても行の高さが跳ねないようにする（#310）
+                    ZStack(alignment: .leading) {
+                        Text("test_ring_title")
+                            .opacity(testRingState == .idle ? 1 : 0)
+                            .accessibilityHidden(testRingState != .idle)
+                        Text("test_ring_waiting")
+                            .opacity(testRingState == .waiting ? 1 : 0)
+                            .accessibilityHidden(testRingState != .waiting)
+                        Text("test_ring_ringing")
+                            .opacity(testRingState == .ringing ? 1 : 0)
+                            .accessibilityHidden(testRingState != .ringing)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .buttonStyle(.borderless)
             // 無効化したボタンだけを見せない（#150）: 押せるときは押させて理由を出す
-            .disabled(isSchedulingTestRing)
+            .disabled(!testRingState.isEnabled)
+            .accessibilityLabel(Text(LocalizedStringKey(testRingState.titleKey)))
             .accessibilityIdentifier("addAlarm.testRing")
 
             if let testRingPermissionReason {
@@ -811,59 +1019,106 @@ struct AlarmDetailView: View {
         }
     }
 
-    /// 理由の行：短い理由 + 直し方（許可の問題なら「設定を開く」）。
+    /// 理由の行：直し方が設定のときは、短い状態の一言 +「設定を開く」にする（#290）。
+    /// 理由そのものは VoiceOver のラベルに残す。
     private func reasonRow(
         _ display: TestRingReasonDisplay,
         messageIdentifier: String
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(String(localized: String.LocalizationValue(display.messageKey)))
-                .font(.footnote)
-                .foregroundStyle(Color.actionText)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(messageIdentifier)
-            if display.requestsPermission {
-                Button("allow_alarms") {
-                    Task {
-                        _ = await scheduler.requestAuthorization()
-                        scheduler.refreshTestRingPermission()
-                    }
-                }
-                .font(.footnote.weight(.medium))
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("addAlarm.allowAlarms")
-            }
             if display.showsOpenSettings {
-                Button("open_settings") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
+                AdaptiveDetailRow {
+                    Label("test_ring_status_alarms_off", systemImage: "bell.slash.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                        .accessibilityLabel(Text("test_ring_status_alarms_off"))
+                        .accessibilityIdentifier("addAlarm.testRingStatus")
+                } content: {
+                    Button("open_settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(url)
+                        }
                     }
+                    .font(.footnote.weight(.medium))
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Color.actionText)
+                    .accessibilityIdentifier("addAlarm.openSettings")
+                    .accessibilityLabel(Text(verbatim: String(
+                        localized: String.LocalizationValue(display.messageKey)
+                    )))
+                    .accessibilityHint(Text("open_settings"))
                 }
-                .font(.footnote.weight(.medium))
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("addAlarm.openSettings")
+            } else {
+                Text(String(localized: String.LocalizationValue(display.messageKey)))
+                    .font(.footnote)
+                    .foregroundStyle(Color.actionText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier(messageIdentifier)
+                if display.requestsPermission {
+                    Button("allow_alarms") {
+                        Task {
+                            _ = await scheduler.requestAuthorization()
+                            scheduler.refreshTestRingPermission()
+                        }
+                    }
+                    .font(.footnote.weight(.medium))
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("addAlarm.allowAlarms")
+                }
             }
         }
     }
 
     private func scheduleTestRing(kind: TestRingKind) {
-        guard !isSchedulingTestRing else { return }
-        isSchedulingTestRing = true
-        if kind == .backup {
-            backupTestRingMessage = nil
-        } else {
+        // 待ち状態は種類ごとに分ける（#297）。
+        // 寝過ごし防止の準備中でも「試しに鳴らす」は押せる。
+        let pressedAt = Date()
+        switch kind {
+        case .own:
+            guard testRingState == .idle else { return }
+            // 押した瞬間から「まもなく鳴ります」にする（音を作る時間も含む・#310）
+            applyTestRingEvent(.press)
+            testRingAlarmID = nil
+            testRingPressedAt = pressedAt
             testRingMessage = nil
+        case .backup:
+            guard backupTestRingPhase == .idle else { return }
+            backupTestRingPhase = .scheduling
+            backupTestRingMessage = nil
         }
 
         Task {
+            #if DEBUG
+            // UIテスト用: シミュレータではすぐ失敗して待機へ戻るため、
+            // 「まもなく鳴ります」を確かめられるよう少しだけ待つ（#310）。
+            if CommandLine.arguments.contains("-uitest-test-ring-waiting-hold") {
+                try? await Task.sleep(for: .seconds(3))
+            }
+            #endif
+
             let draft = testRingDraftEntry()
             let fileName: String
+            var rendered = false
             if kind == .backup {
                 // プレイリストなら存在する1曲目の大きくした版で試す（本番と同じ・#169）
-                let source = scheduler.backupSourceFileName(for: draft)
+                let source = scheduler.backupSourceFileName(for: draft) ?? ""
+                // プレイリストの音はこの押下で作る（#310）
+                rendered = draft.playlistID != nil
+                // まだできていないときだけ、生成の進み具合を出す（#297）
+                if !source.isEmpty,
+                   BackupLoudVariantService.existingVariantFileName(for: source) == nil {
+                    let preparation = BackupLoudVariantService.preparation(for: source)
+                        ?? BackupLoudVariantService.prepareInBackground(for: source)
+                    backupVariantPreparation = preparation
+                    if preparation != nil {
+                        backupTestRingPhase = .preparing
+                    }
+                }
                 fileName = await BackupLoudVariantService.ensureVariant(
-                    for: source ?? ""
+                    for: source
                 ) ?? BackupAlarmSound.fileName
+                backupVariantPreparation = nil
+                backupTestRingPhase = .scheduling
             } else {
                 switch TestRingSoundLogic.primaryPlan(
                     playlistID: draft.playlistID,
@@ -874,6 +1129,8 @@ struct AlarmDetailView: View {
                 case .direct(let directFileName):
                     fileName = directFileName
                 case .render(let input):
+                    // プレイリスト・フェードインはこの押下で音を作った（#310）
+                    rendered = true
                     let resolution = await PlaylistRenderService.shared
                         .prepareTestRingSound(for: input)
                     fileName = resolution.fileName
@@ -883,16 +1140,36 @@ struct AlarmDetailView: View {
             let result = await scheduler.scheduleTestRing(
                 soundFileName: fileName,
                 kind: kind,
-                hasBackup: backupMinutes != nil
+                hasBackup: backupMinutes != nil,
+                pressedAt: pressedAt,
+                rendered: rendered
             )
-            isSchedulingTestRing = false
+            switch kind {
+            case .own:
+                switch result {
+                case .scheduled(let id):
+                    if testRingState == .waiting {
+                        // 鳴り始め（.alerting）はこの ID で受け取る（#310）
+                        testRingAlarmID = id
+                    } else {
+                        // 音作りに 60 秒かかり、待機へ戻ったあとに登録できた場合は鳴らさない
+                        scheduler.cancelTestRing(id: id)
+                    }
+                case .failed:
+                    testRingPressedAt = nil
+                    applyTestRingEvent(.failed)
+                }
+            case .backup:
+                backupTestRingPhase = .idle
+                backupVariantPreparation = nil
+            }
 
             // 許可の理由は常時行の下に出ているため、本体の行では重複表示しない（#150）
             let permissionReasonShown =
                 TestRingReasonLogic.permissionReason(permission: scheduler.testRingPermission) != nil
             let message: String? = switch result {
             case .scheduled:
-                String(localized: "test_ring_ringing_now")
+                nil
             case .failed(let reason):
                 kind == .own && permissionReasonShown
                     ? nil
@@ -920,6 +1197,27 @@ struct AlarmDetailView: View {
         }
     }
 
+    /// ボタンの状態を純ロジックで進める（#310）。
+    private func applyTestRingEvent(_ event: TestRingLogic.ButtonEvent) {
+        let next = TestRingLogic.next(state: testRingState, event: event)
+        guard next != testRingState else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            testRingState = next
+        }
+        switch next {
+        case .waiting:
+            AccessibilityNotification.Announcement(
+                String(localized: "test_ring_waiting")
+            ).post()
+        case .ringing:
+            AccessibilityNotification.Announcement(
+                String(localized: "test_ring_ringing")
+            ).post()
+        case .idle:
+            break
+        }
+    }
+
     /// 編集中（未保存）の内容を試し鳴らし用のエントリに写す（#169）。
     private func testRingDraftEntry() -> AlarmEntry {
         let components = Calendar.current.dateComponents(
@@ -937,6 +1235,16 @@ struct AlarmDetailView: View {
             playlistID: playlistID,
             fadeIn: fadeIn
         )
+    }
+
+    /// 大きくした版を裏で作り始める（#297）。
+    /// 寝過ごし防止をオンにしたとき・音を変えたとき・保存したときに呼ぶ。
+    private func prepareBackupVariantInBackground() {
+        guard let source = BackupLoudVariantService.sourceToPrepare(
+            backupMinutes: backupMinutes,
+            resolvedSourceFileName: scheduler.backupSourceFileName(for: testRingDraftEntry())
+        ) else { return }
+        BackupLoudVariantService.prepareInBackground(for: source)
     }
 
     // MARK: - Repeat
@@ -1055,9 +1363,6 @@ struct AlarmDetailView: View {
     }
 
     // MARK: - Save
-
-    /// 保存確定時の確認メッセージ（「7時間30分後に鳴ります」）。nil なら即時閉じる。
-    @State private var saveConfirmation: String?
 
     private func save() {
         let listBeforeSave = alarmStore.alarms
@@ -1187,6 +1492,35 @@ struct AlarmDetailView: View {
         // 次に新規作成するときの初期値（#206）
         AlarmCarryOverStore.save(from: savedEntry)
 
+        // 光らせるのは新規作成と、時刻を変えた編集だけ（#282）。
+        // 次に鳴るまでの1文は、時刻・曜日・休み・オン/オフを変えた保存でも出す（#289）。
+        let previous: AlarmEntry?
+        if case .edit(let existing) = mode {
+            previous = existing
+        } else {
+            previous = nil
+        }
+        let shouldSpotlight: Bool
+        if let previous {
+            shouldSpotlight = AlarmSpotlightLogic.shouldSpotlight(
+                isNew: false,
+                oldHour: previous.hour,
+                oldMinute: previous.minute,
+                newHour: savedEntry.hour,
+                newMinute: savedEntry.minute
+            )
+        } else {
+            shouldSpotlight = true
+        }
+        let shouldAnnounce = NextRingAnnouncement.shouldAnnounce(
+            isNew: previous == nil,
+            previous: previous,
+            updated: savedEntry
+        )
+
+        // 保存した時点で一覧側へ知らせ、シートが閉じるまでは行を出さない（#282 レビュー）
+        onSaved?(savedEntry, shouldSpotlight, shouldAnnounce)
+
         if BackupAlarmAccess.shouldGrantEarlyAccess(isEnabled: backupMinutes != nil) {
             AppGroup.backupEarlyAccessGranted = true
         }
@@ -1194,6 +1528,14 @@ struct AlarmDetailView: View {
             usedPlaylistFeatures: savedEntry.usesPlaylistFeatures
         ) {
             AppGroup.playlistEarlyAccessGranted = true
+        }
+
+        // 保存した時点で、大きくした版を裏で作り始める（#297）
+        if let source = BackupLoudVariantService.sourceToPrepare(
+            backupMinutes: backupMinutes,
+            resolvedSourceFileName: scheduler.backupSourceFileName(for: savedEntry)
+        ) {
+            BackupLoudVariantService.prepareInBackground(for: source)
         }
 
         if backupMinutes != nil,
@@ -1217,20 +1559,10 @@ struct AlarmDetailView: View {
             )
         }
 
-        // 保存後のフィードバック（ON: 発火までの時間 / OFF: このアラームはオフです）
-        let feedback = PostSaveFeedback.resolve(for: savedEntry, currentDate: Date())
-        if let message = feedback.localizedMessage(entry: savedEntry, currentDate: Date()) {
-            saveConfirmation = message
-            Task {
-                try? await Task.sleep(for: .seconds(1.6))
-                saveConfirmation = nil
-                onClose?()
-                dismiss()
-            }
-        } else {
-            onClose?()
-            dismiss()
-        }
+        // 保存後のフィードバックは一覧の上に出す（#289）。
+        // シートはすぐ閉じ、一覧のスクロールが止まって光るときに1文を出す。
+        onClose?()
+        dismiss()
     }
 
     /// アラーム履歴の共通プロパティを作る（#241）。
@@ -1268,49 +1600,131 @@ struct AlarmDetailView: View {
     }
 }
 
+// MARK: - Backup alarm copy
+
+/// 寝過ごし防止の1文（#290）。条件は書かず、鳴る時刻だけを端末の書式で出す。
+private func backupAlarmSummaryText(
+    hour: Int,
+    minute: Int,
+    backupMinutes: Int
+) -> String {
+    let times = BackupAlarmLogic.displayTimes(
+        hour: hour,
+        minute: minute,
+        backupMinutes: backupMinutes
+    )
+    let backupTime = AlarmTimeFormat.display(
+        hour: times.backupHour,
+        minute: times.backupMinute
+    )
+    return String(
+        format: String(localized: "backup_alarm_summary_fmt"),
+        backupTime
+    )
+}
+
 // MARK: - BackupAlarmInfoView
+
+private struct BackupInfoHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
 
 /// 寝過ごし防止の仕組みと先行公開の説明（#122）
 struct BackupAlarmInfoView: View {
     @Environment(\.dismiss) private var dismiss
+    var hour: Int
+    var minute: Int
+    var backupMinutes: Int
     /// 今の設定で当てはまる補足だけを出す（#211: 画面の長い説明をこちらへ）
     var showsPlaylistNote = false
     var showsFadeNote = false
+    @State private var contentHeight: CGFloat = 0
 
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("backup_alarm_info_mechanism")
-                        .font(.body)
-                    // もとの音が小さいほど大きく上げる（#134 の仕組みをそのまま説明）
-                    Text("backup_alarm_info_louder")
-                        .font(.body)
-                    Text("backup_alarm_info_volume")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.textSecondary)
-                    if showsPlaylistNote {
-                        Text("playlist_backup_note")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.textSecondary)
-                    }
-                    if showsFadeNote {
-                        Text("fade_backup_note")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.textSecondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+    /// 大きい文字では閉じるボタンと横に並べず、タイトルに幅を全部使わせる
+    private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                title
+                Spacer(minLength: 12)
+                closeButton
             }
-            .navigationTitle(String(localized: "backup_alarm_info_title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("close") { dismiss() }
+            VStack(alignment: .leading, spacing: 8) {
+                title
+                HStack {
+                    Spacer()
+                    closeButton
                 }
             }
         }
+    }
+
+    private var title: some View {
+        Text("backup_alarm_info_title")
+            .font(.headline)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var closeButton: some View {
+        Button("close") { dismiss() }
+            .font(.body.weight(.medium))
+            .foregroundStyle(Color.actionText)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+                .padding(.horizontal, 20)
+                .padding(.top, 18)
+                .padding(.bottom, 12)
+
+            VStack(alignment: .leading, spacing: 12) {
+                // #290: 図はやめ、行と同じ1文 + 音量の注意だけにする
+                Text(backupAlarmSummaryText(
+                    hour: hour,
+                    minute: minute,
+                    backupMinutes: backupMinutes
+                ))
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+                Text("backup_alarm_info_volume")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if showsPlaylistNote {
+                    Text("playlist_backup_note")
+                        .font(.subheadline)
+                        .foregroundStyle(Color.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if showsFadeNote {
+                    Text("fade_backup_note")
+                        .font(.subheadline)
+                        .foregroundStyle(Color.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: BackupInfoHeightKey.self,
+                    value: proxy.size.height
+                )
+            }
+        }
+        .onPreferenceChange(BackupInfoHeightKey.self) { height in
+            contentHeight = height
+        }
+        // 中身の高さに合わせ、medium の空白を残さない（#290）
+        .presentationDetents([.height(max(180, contentHeight))])
         .accessibilityIdentifier("backupInfo.root")
     }
 }
@@ -1585,6 +1999,7 @@ enum SnoozeDisplay {
 
 /// 「その他」1行の要約（#211・単体テスト対象）。
 /// 変えたものを先頭に2つまで。何も変えていなければスヌーズの初期値を1つ。
+/// 音がデフォルトで「やさしく鳴り始める」が効かないとき（#312）は、そこから外す。
 enum AlarmEditorMoreSummary {
 
     struct Strings {
@@ -1609,6 +2024,7 @@ enum AlarmEditorMoreSummary {
         snoozeValue: String,
         fadeIn: PlaylistFadeIn,
         fadeValue: String,
+        fadeInAvailable: Bool = true,
         strings: Strings
     ) -> Result {
         let trimmedLabel = label.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1626,7 +2042,8 @@ enum AlarmEditorMoreSummary {
         if snoozeMinutes != AlarmCarryOver.defaults.snoozeMinutes {
             changed.append(snoozeItem)
         }
-        if fadeIn != .off {
+        // 音がデフォルトの間は効かないので、要約にも出さない（#312）
+        if fadeIn != .off, fadeInAvailable {
             changed.append(fadeItem)
         }
 
@@ -1641,7 +2058,7 @@ enum AlarmEditorMoreSummary {
 
         // VoiceOver は「その他、スヌーズ 9分・ラベルなし」の順で読む（#211 レビュー）。
         var accessibilityItems = [snoozeItem, labelItem]
-        if fadeIn != .off {
+        if fadeIn != .off, fadeInAvailable {
             accessibilityItems.append(fadeItem)
         }
         let accessibilityText = String(
@@ -1713,6 +2130,110 @@ struct AdaptiveDetailRow<Title: View, Content: View>: View {
                 Spacer(minLength: 12)
                 content
             }
+        }
+    }
+}
+
+// MARK: - Interactive dismiss attempt (#308)
+
+/// 下に払おうとしたことを UIKit から受け取る（SwiftUI だけでは取れない）。
+/// シートの presentationController に自分をデリゲートとして付け、
+/// 変更があるときは閉じずに `onAttempt` を呼ぶ。
+private struct InteractiveDismissAttemptReader: UIViewControllerRepresentable {
+    let hasChanges: Bool
+    let onAttempt: () -> Void
+
+    func makeUIViewController(context: Context) -> Controller {
+        let controller = Controller()
+        controller.view.backgroundColor = .clear
+        controller.view.isUserInteractionEnabled = false
+        controller.hasChanges = hasChanges
+        controller.onAttempt = onAttempt
+        return controller
+    }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.hasChanges = hasChanges
+        controller.onAttempt = onAttempt
+        controller.installDelegateIfNeeded()
+    }
+
+    final class Controller: UIViewController, UIAdaptivePresentationControllerDelegate {
+        var hasChanges = false
+        var onAttempt: () -> Void = {}
+        /// SwiftUI が付けていた元のデリゲート。奪ったあともそのまま動けるよう転送する。
+        private weak var originalDelegate: UIAdaptivePresentationControllerDelegate?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            installDelegateIfNeeded()
+        }
+
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            installDelegateIfNeeded()
+        }
+
+        /// 自分から親をたどり、シート本体の presentationController を探す。
+        /// 子のコントローラーも同じ型の presentationController を持つため、
+        /// presentedViewController がそのコントローラー自身になるものを選ぶ。
+        func installDelegateIfNeeded() {
+            var controller: UIViewController? = self
+            var target: UIPresentationController?
+            while let current = controller {
+                if let presentationController = current.presentationController,
+                   presentationController.presentedViewController === current {
+                    target = presentationController
+                }
+                controller = current.parent
+            }
+            guard let target, target.delegate !== self else { return }
+            // 置き換えるのは1回だけ。元のデリゲートは残して、呼び出しを転送する。
+            originalDelegate = target.delegate
+            target.delegate = self
+        }
+
+        /// 自分が実装していないメソッド（シートの detent など）は元のデリゲートへ渡す。
+        override func responds(to aSelector: Selector!) -> Bool {
+            if super.responds(to: aSelector) {
+                return true
+            }
+            return originalDelegate?.responds(to: aSelector) ?? false
+        }
+
+        override func forwardingTarget(for aSelector: Selector!) -> Any? {
+            if let originalDelegate, originalDelegate.responds(to: aSelector) {
+                return originalDelegate
+            }
+            return super.forwardingTarget(for: aSelector)
+        }
+
+        func presentationControllerShouldDismiss(
+            _ presentationController: UIPresentationController
+        ) -> Bool {
+            let originalAllows = originalDelegate?
+                .presentationControllerShouldDismiss?(presentationController) ?? true
+            return !hasChanges && originalAllows
+        }
+
+        func presentationControllerWillDismiss(
+            _ presentationController: UIPresentationController
+        ) {
+            originalDelegate?.presentationControllerWillDismiss?(presentationController)
+        }
+
+        func presentationControllerDidDismiss(
+            _ presentationController: UIPresentationController
+        ) {
+            originalDelegate?.presentationControllerDidDismiss?(presentationController)
+        }
+
+        func presentationControllerDidAttemptToDismiss(
+            _ presentationController: UIPresentationController
+        ) {
+            originalDelegate?
+                .presentationControllerDidAttemptToDismiss?(presentationController)
+            onAttempt()
         }
     }
 }

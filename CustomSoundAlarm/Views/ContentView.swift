@@ -15,11 +15,68 @@ struct AddAlarmRequest: Identifiable {
     }
 }
 
+/// 保存したときに、どの行へ何の1文を出すか（#289）。
+private struct PendingUntilRing: Equatable {
+    let alarmID: UUID
+    let message: String
+}
+
+/// 一覧で行を入れて光らせる要求（#282 / #198）。
+private struct AlarmSpotlightRequest: Equatable {
+    let token = UUID()
+    let alarmIDs: [UUID]
+    /// スクロールを始める位置（保存したときの一覧の位置）
+    let startOffset: CGFloat
+    /// スクロールが止まってから行を入れる（上・中に入る場合）
+    let insertAfterScroll: Bool
+    /// 画面内に入る最後の行を、その場で開いて見せる（短い一覧・#282 レビュー）
+    let revealInPlace: Bool
+    /// 光るときに、次に鳴るまでの1文も出す（#289）
+    let untilRing: PendingUntilRing?
+}
+
+/// 自分で動かすスクロールの開始・終了位置（#282 レビュー）。
+private struct SpotlightScrollTarget {
+    let from: CGFloat
+    let to: CGFloat
+    let isVisible: Bool
+}
+
 /// メイン画面：アラーム一覧
 /// OOUIの原則に従い、主オブジェクト（アラーム）のみを表示
 struct ContentView: View {
     /// コントロールセンターから開く要求（#272）。RootTabView が設定する。
     @Binding var controlOpenKind: ControlOpenKind?
+    /// 作った・時刻を変えた行のスポットライト（#282）
+    @State private var spotlightStore = RowSpotlightStore()
+    @State private var alarmFrameStore = RowFrameStore<UUID>()
+    @State private var spotlightViewport: CGRect = .zero
+    /// 一覧に出す配列（#282 レビュー）。ForEach はこの1か所だけを見る。
+    @State private var displayedAlarms: [AlarmEntry] = []
+    /// スクロール中は高さ0にしておく行（#282 / #198）
+    @State private var pendingRevealAlarmIDs: Set<UUID> = []
+    /// 高さを開いた行（#282 / #198）
+    @State private var revealedAlarmIDs: Set<UUID> = []
+    /// 一覧の準備ができてから処理する演出要求（#282）
+    @State private var spotlightRequest: AlarmSpotlightRequest?
+    /// 一覧の行に数秒だけ出す、次に鳴るまでの1文（#289）
+    @State private var untilRingNotice = UntilRingNoticeController()
+    /// この保存で出す1文と行（#289）
+    @State private var pendingUntilRing: PendingUntilRing?
+    /// シートが閉じるまで一覧に出さない行（#282 レビュー）
+    @State private var hiddenUntilDismissAlarmIDs: Set<UUID> = []
+    /// 開く前の中身の自然な高さ（#282 レビュー）
+    @State private var measuredRevealHeights: [UUID: CGFloat] = [:]
+    /// すき間が開ききって、カードと中身を出した行（#282 レビュー）
+    @State private var shownRevealAlarmIDs: Set<UUID> = []
+    /// シートが閉じたら演出を始める行（#282 レビュー）
+    @State private var pendingSpotlightAlarmIDs: Set<UUID> = []
+    /// 保存したときの一覧の位置（#282 レビュー）
+    @State private var pendingSpotlightStartOffset: CGFloat?
+    /// `List` の下の UIScrollView（#282 レビュー）
+    @State private var listScrollView: UIScrollView?
+    @State private var scrollAnimator = SpotlightScrollAnimator()
+    @AccessibilityFocusState private var spotlightFocusedAlarmID: UUID?
     @State private var alarmStore = AlarmStore.shared
     @State private var soundStore = SoundStore.shared
     @State private var selectedAlarm: AlarmEntry?
@@ -48,7 +105,18 @@ struct ContentView: View {
     @State private var editScreenVisible = false
     /// すべてのアラームを休む（#197 画面作り直し）
     @State private var showingSkipAll = false
-    @State private var globalSkip: GlobalSkip?
+    /// 起動直後から止まっていた行を、動かさずにそのまま見せる（#296）。
+    @State private var globalSkip: GlobalSkip? = AppGroup.globalSkip
+    /// 一覧の上に出す帯のデータ（#296 実機確認）。閉じ終わるまで残す。
+    @State private var noticeSkip: GlobalSkip? = AppGroup.globalSkip
+    /// 帯を開いているか。0 のときは高さも 0。
+    @State private var noticeOpen = AppGroup.globalSkip?.isActive == true
+    /// 帯の自然な高さ。開く前に測ってから高さを動かす。
+    @State private var noticeHeight: CGFloat = 0
+    @State private var pendingNoticeOpen = false
+    @State private var noticeCloseTask: Task<Void, Never>?
+    /// 帯が開ききるまで、行の層とアイコンを待たせる（#296 実機確認）。
+    @State private var pausedEntryDelay: TimeInterval = 0
     /// 許可バナーの表示済み計測（#230）
     @State private var reportedPermissionBannerStatus: AlarmPermissionStatus?
     /// 設定アプリへ移る前のシート（#239）
@@ -57,9 +125,6 @@ struct ContentView: View {
     @State private var permissionFeedbackTrigger = 0
     @State private var skipToast: String?
     @State private var skipToastTask: Task<Void, Never>?
-    /// 空の一覧から作ったときの保存後の一言（#231）
-    @State private var quickSaveToast: String?
-    @State private var quickSaveToastTask: Task<Void, Never>?
     @State private var quickSaveFeedbackTrigger = 0
     /// 無音の音を使っている既存アラーム（#256）
     @State private var silentAlarmLevels: [UUID: SilentSoundLevel] = [:]
@@ -74,6 +139,16 @@ struct ContentView: View {
     @Environment(\.requestReview) private var requestReview
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @MainActor
+    init(controlOpenKind: Binding<ControlOpenKind?>) {
+        _controlOpenKind = controlOpenKind
+        // 起動直後に一覧が空で描画されないよう、今の保存内容から始める（#282 レビュー）
+        _displayedAlarms = State(
+            initialValue: AlarmListOrdering.sortedForDisplay(AlarmStore.shared.alarms)
+        )
+    }
 
     var body: some View {
         NavigationStack {
@@ -123,6 +198,7 @@ struct ContentView: View {
                 .task {
                     refreshGlobalSkip()
                     syncSkipTimeZoneIfNeeded()
+                    syncDisplayedAlarms()
                     evaluateOnboarding()
                     didEvaluateOnboarding = true
                     applyControlOpenIfNeeded()
@@ -131,6 +207,8 @@ struct ContentView: View {
                     reportPermissionBannerIfNeeded()
                     scanSilentAlarms()
                     evaluateFirstAlarmFollowup()
+                    // 既存の人（2曲以上・プレイリストなし・未表示）にも1回だけ出す（#280）
+                    schedulePlaylistUnlockAttempt()
                     #if DEBUG
                     if AppGroup.isUITestOpenAddAlarm {
                         addScreenVisible = true
@@ -171,6 +249,7 @@ struct ContentView: View {
                 addScreenVisible = false
                 addAlarmRequest = nil
                 schedulePlaylistUnlockAttempt()
+                startPendingSpotlight()
             }) { request in
                 AlarmDetailView(
                     mode: .add,
@@ -180,6 +259,13 @@ struct ContentView: View {
                         addScreenVisible = false
                         addAlarmRequest = nil
                         schedulePlaylistUnlockAttempt()
+                    },
+                    onSaved: { saved, shouldSpotlight, shouldAnnounce in
+                        handleAlarmSaved(
+                            saved,
+                            shouldSpotlight: shouldSpotlight,
+                            shouldAnnounce: shouldAnnounce
+                        )
                     }
                 )
                     .onDisappear {
@@ -192,6 +278,7 @@ struct ContentView: View {
                 editScreenVisible = false
                 selectedAlarm = nil
                 schedulePlaylistUnlockAttempt()
+                startPendingSpotlight()
             }) { alarm in
                 AlarmDetailView(
                     mode: .edit(alarm),
@@ -199,6 +286,13 @@ struct ContentView: View {
                         editScreenVisible = false
                         selectedAlarm = nil
                         schedulePlaylistUnlockAttempt()
+                    },
+                    onSaved: { saved, shouldSpotlight, shouldAnnounce in
+                        handleAlarmSaved(
+                            saved,
+                            shouldSpotlight: shouldSpotlight,
+                            shouldAnnounce: shouldAnnounce
+                        )
                     }
                 )
                     .onDisappear {
@@ -289,6 +383,10 @@ struct ContentView: View {
                 )
             }
         }
+        .onChange(of: alarmStore.alarms) { _, _ in
+            // ForEach に渡す配列は1か所でだけ更新する（#282 レビュー）
+            syncDisplayedAlarms(animated: true)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 // 提案を見たまま一覧を離れたら、二度と出さない（#247）
@@ -325,16 +423,6 @@ struct ContentView: View {
                     .accessibilityIdentifier("skip.row.toast")
             }
         }
-        .overlay(alignment: .bottom) {
-            if let quickSaveToast {
-                SaveConfirmationToast(text: quickSaveToast)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 100 : 12)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .accessibilityIdentifier("emptyState.toast")
-            }
-        }
-        .animation(.easeInOut(duration: 0.25), value: quickSaveToast)
         .animation(.easeInOut(duration: 0.25), value: skipToast)
         .sensoryFeedback(.success, trigger: permissionFeedbackTrigger)
         .sensoryFeedback(.success, trigger: quickSaveFeedbackTrigger)
@@ -360,7 +448,10 @@ struct ContentView: View {
             }
         }
         .onChange(of: showingOnboarding) { _, isShowing in
-            if !isShowing { presentNextShareImportIfNeeded() }
+            if !isShowing {
+                schedulePlaylistUnlockAttempt()
+                presentNextShareImportIfNeeded()
+            }
         }
         .onChange(of: addAlarmRequest == nil) { _, isClosed in
             if isClosed { presentNextShareImportIfNeeded() }
@@ -369,7 +460,14 @@ struct ContentView: View {
             if isClosed { presentNextShareImportIfNeeded() }
         }
         .onChange(of: updateChecker.prompt == nil) { _, isClosed in
-            if isClosed { presentNextShareImportIfNeeded() }
+            if isClosed {
+                schedulePlaylistUnlockAttempt()
+                presentNextShareImportIfNeeded()
+            }
+        }
+        .onChange(of: permissionBannerStatus) { _, status in
+            // 許可の1行が消えたら、次の提案（解放）に進む（#280）
+            if status == nil { schedulePlaylistUnlockAttempt() }
         }
         .onChange(of: shareLanding.addAlarmSound) { _, sound in
             guard let sound else { return }
@@ -472,7 +570,20 @@ struct ContentView: View {
               !editScreenVisible,
               !showingSettings,
               !showingOnboarding,
+              !showingPermissionSettings,
+              !showingSkipAll,
+              shareImportItem == nil,
+              fixingSilentAlarm == nil,
               updateChecker.prompt == nil else { return }
+        // 起動時に既存の人へ出すときは、許可の1行を先に出す（#280）。
+        // 2つ目の取り込みの直後は、取り込みの文脈を優先して出す（#216）。
+        let trigger = PlaylistUnlockLogic.trigger(
+            hasPending: soundStore.hasPendingPlaylistUnlock,
+            customSoundCount: soundStore.customSoundCount,
+            playlistCount: PlaylistStore.shared.playlists.count,
+            hasShown: AppGroup.playlistUnlockShown
+        )
+        if trigger == .existingUser, permissionBannerStatus != nil { return }
         _ = unlock.presentIfNeeded(
             isRinging: scheduler.isAlarmRinging,
             isNightMode: BedsideModeTracker.shared.isActive
@@ -677,15 +788,8 @@ struct ContentView: View {
         AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
         quickSaveFeedbackTrigger += 1
 
-        if let message = PostSaveFeedback.resolve(for: entry, currentDate: Date())
-            .localizedMessage(entry: entry, currentDate: Date()) {
-            quickSaveToastTask?.cancel()
-            quickSaveToast = message
-            quickSaveToastTask = Task {
-                try? await Task.sleep(for: .seconds(2))
-                quickSaveToast = nil
-            }
-        }
+        // 作った直後も、一覧の上に次に鳴るまでの1文を出す（#289）
+        showUntilRing(for: entry)
 
         Task {
             if scheduler.permissionStatus == .notDetermined {
@@ -697,6 +801,12 @@ struct ContentView: View {
             }
             reportPermissionBannerIfNeeded()
         }
+    }
+
+    /// 次に鳴るまでの1文を、その行に数秒だけ出す（#289）。
+    private func showUntilRing(for entry: AlarmEntry) {
+        guard let message = NextRingAnnouncement.message(for: entry) else { return }
+        untilRingNotice.show(message, for: entry.id)
     }
 
     // MARK: - Skip (#197)
@@ -714,7 +824,106 @@ struct ContentView: View {
         if let skip = AppGroup.globalSkip, !skip.isActive {
             AppGroup.globalSkip = nil
         }
-        globalSkip = AppGroup.globalSkip
+        let next = AppGroup.globalSkip
+        let previous = activeGlobalSkip
+
+        // 再開：行だけ先に戻し、戻りきってから帯を閉じる（#296 実機確認）。
+        if let previous, next?.isActive != true {
+            noticeCloseTask?.cancel()
+            globalSkip = next
+            guard !reduceMotion else {
+                closeNoticeNow()
+                return
+            }
+            noticeSkip = previous
+            scheduleNoticeClose()
+            return
+        }
+
+        // 休みに入った：帯を先に開き、一覧が下がりきってから行を動かす（#296 実機確認）。
+        if let next, next.isActive, previous == nil {
+            noticeCloseTask?.cancel()
+            pausedEntryDelay = reduceMotion
+                ? 0
+                : PausedRowTiming.noticeIn + PausedRowTiming.noticeSettle
+            globalSkip = next
+            openNotice(next)
+            return
+        }
+
+        globalSkip = next
+    }
+
+    /// 帯を開く。高さを測ってから 0.3 秒で開き、一覧を下げる（#296 実機確認）。
+    private func openNotice(_ skip: GlobalSkip) {
+        noticeSkip = skip
+        guard !reduceMotion else {
+            noticeOpen = true
+            return
+        }
+        if noticeHeight > 0 {
+            withAnimation(.timingCurve(0.05, 0.7, 0.1, 1, duration: PausedRowTiming.noticeIn)) {
+                noticeOpen = true
+            }
+            return
+        }
+        noticeOpen = false
+        pendingNoticeOpen = true
+    }
+
+    /// 行が戻りきってから、帯を閉じる（#296 実機確認）。
+    private func scheduleNoticeClose() {
+        noticeCloseTask?.cancel()
+        guard let skip = noticeSkip else { return }
+        let pausedCount = displayedAlarms.filter {
+            AlarmSkipLogic.globalSkipRowEnd(for: $0, globalSkip: skip) != nil
+        }.count
+        let delay = PausedRowTiming.noticeCloseDelay(pausedCount: pausedCount)
+        noticeCloseTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: PausedRowTiming.noticeOut)) {
+                noticeOpen = false
+            }
+            try? await Task.sleep(for: .seconds(PausedRowTiming.noticeOut))
+            guard !Task.isCancelled else { return }
+            noticeSkip = nil
+        }
+    }
+
+    /// Reduce Motion では帯も行と同時に消す（#296 実機確認）。
+    private func closeNoticeNow() {
+        noticeCloseTask?.cancel()
+        noticeOpen = false
+        noticeSkip = nil
+    }
+
+    /// 帯の高さ。開いていてまだ測れていなければ、自然な高さに任せる。
+    private var noticeFrameHeight: CGFloat? {
+        guard noticeOpen else { return 0 }
+        return noticeHeight > 0 ? noticeHeight : nil
+    }
+
+    /// 帯の自然な高さを測り、準備ができていたら 0.3 秒で開く（#296 実機確認）。
+    private func measureNotice(_ height: CGFloat) {
+        guard height > 0, abs(height - noticeHeight) > 0.5 else { return }
+        noticeHeight = height
+        guard pendingNoticeOpen else { return }
+        pendingNoticeOpen = false
+        withAnimation(.timingCurve(0.05, 0.7, 0.1, 1, duration: PausedRowTiming.noticeIn)) {
+            noticeOpen = true
+        }
+    }
+
+    /// 上から何番目に止まっている行か（層と線を 0.08 秒ずつずらす・#296）。
+    private func pausedRowIndex(for alarmID: UUID) -> Int {
+        // 再開のときも、戻る順番が変わらないように控えの帯を使う。
+        guard let skip = activeGlobalSkip ?? noticeSkip,
+              let index = displayedAlarms.firstIndex(where: { $0.id == alarmID })
+        else { return 0 }
+        return displayedAlarms[..<index].filter {
+            AlarmSkipLogic.globalSkipRowEnd(for: $0, globalSkip: skip) != nil
+        }.count
     }
 
     /// タイムゾーンが変わったら、補いのアラームを登録し直す（#197）。
@@ -731,85 +940,745 @@ struct ContentView: View {
 
     // MARK: - Alarm List
 
+    /// 一覧に出す配列を1か所で更新する（#282 レビュー）。
+    private func syncDisplayedAlarms(animated: Bool = false) {
+        let visible = alarmStore.alarms.filter {
+            !hiddenUntilDismissAlarmIDs.contains($0.id)
+        }
+        let sorted = AlarmListOrdering.sortedForDisplay(visible)
+        guard sorted != displayedAlarms else { return }
+        if animated {
+            withAnimation(.default) {
+                displayedAlarms = sorted
+            }
+        } else {
+            displayedAlarms = sorted
+        }
+    }
+
     private var alarmList: some View {
-        let displayed = AlarmListOrdering.sortedForDisplay(alarmStore.alarms)
-        return List {
-            if let permissionStatus = permissionBannerStatus {
-                permissionBannerRow(permissionStatus)
-            }
-            if let skip = activeGlobalSkip {
-                GlobalSkipNoticeRow(
-                    skip: skip,
-                    entries: alarmStore.alarms,
-                    onUndo: {
-                        AlarmSkipService.undoAll()
-                        refreshGlobalSkip()
-                    }
-                )
-                .warmCard()
-            }
-            ForEach(displayed, id: \.id) { alarm in
-                AlarmRow(
-                    alarm: alarm,
-                    soundName: AlarmSoundDisplay.name(for: alarm),
-                    sound: AlarmSoundDisplay.representativeSound(for: alarm),
-                    hasSilentSound: silentAlarmLevels[alarm.id] != nil,
-                    showsFirstAlarmFollowup: firstAlarmFollowupAlarmID == alarm.id,
-                    onFixSilentSound: {
-                        ignoreFirstAlarmFollowupIfNeeded()
-                        fixingSilentAlarm = alarm
-                    },
-                    onFirstAlarmFollowup: { action in
-                        applyFirstAlarmFollowup(action, to: alarm)
-                    },
-                    onToggle: {
-                        if firstAlarmFollowupAlarmID == alarm.id {
-                            ignoreFirstAlarmFollowupIfNeeded()
+        ScrollViewReader { proxy in
+            List {
+                if let permissionStatus = permissionBannerStatus {
+                    permissionBannerRow(permissionStatus)
+                }
+                if let skip = noticeSkip {
+                    GlobalSkipNoticeRow(
+                        skip: skip,
+                        entries: alarmStore.alarms,
+                        onResume: {
+                            AlarmSkipService.undoAll()
+                            refreshGlobalSkip()
                         }
-                        alarmStore.toggleEnabled(alarm)
-                        AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
-                        refreshGlobalSkip()
-                    },
-                    onTap: {
-                        ignoreFirstAlarmFollowupIfNeeded()
-                        editScreenVisible = true
-                        selectedAlarm = alarm
-                    }
-                )
-                .warmCard()
-                .swipeActions(edge: .leading, allowsFullSwipe: false) {
-                    if !alarm.repeatWeekdays.isEmpty {
-                        skipSwipeAction(for: alarm)
-                    }
-                }
-                .contextMenu {
-                    if !alarm.repeatWeekdays.isEmpty {
-                        skipMenuButton(for: alarm)
-                    }
-                    Button {
-                        alarmStore.duplicate(alarm)
-                        AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
-                    } label: {
-                        Label("duplicate_alarm", systemImage: "plus.square.on.square")
+                    )
+                    .opacity(noticeOpen ? 1 : 0)
+                    .frame(height: noticeFrameHeight, alignment: .top)
+                    .clipped()
+                    .allowsHitTesting(noticeOpen)
+                    .accessibilityHidden(!noticeOpen)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .background(alignment: .top) {
+                        // 開く前に、閉じたまま同じ幅で自然な高さを測る。
+                        GlobalSkipNoticeRow(
+                            skip: skip,
+                            entries: alarmStore.alarms,
+                            onResume: {}
+                        )
+                        .fixedSize(horizontal: false, vertical: true)
+                        .hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                            measureNotice(height)
+                        }
                     }
                 }
+                ForEach(displayedAlarms, id: \.id) { alarm in
+                    Group {
+                        if pendingRevealAlarmIDs.contains(alarm.id) {
+                            SpotlightRevealRow(
+                                isRevealed: revealedAlarmIDs.contains(alarm.id),
+                                isShown: shownRevealAlarmIDs.contains(alarm.id),
+                                reduceMotion: reduceMotion,
+                                onMeasured: { height in
+                                    guard abs(
+                                        (measuredRevealHeights[alarm.id] ?? 0) - height
+                                    ) > 0.5 else { return }
+                                    measuredRevealHeights[alarm.id] = height
+                                }
+                            ) {
+                                alarmRowContent(alarm)
+                            }
+                        } else {
+                            alarmRowContent(alarm)
+                        }
+                    }
+                    .warmCard(
+                        spotlight: spotlightStore.controller(for: alarm.id),
+                        revealOpacity: pendingRevealAlarmIDs.contains(alarm.id)
+                            ? (shownRevealAlarmIDs.contains(alarm.id) ? 1 : 0)
+                            : 1
+                    )
+                    .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                        if !alarm.repeatWeekdays.isEmpty {
+                            skipSwipeAction(for: alarm)
+                        }
+                    }
+                    .contextMenu {
+                        if !alarm.repeatWeekdays.isEmpty {
+                            skipMenuButton(for: alarm)
+                        }
+                        Button {
+                            alarmStore.duplicate(alarm)
+                            AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+                        } label: {
+                            Label("duplicate_alarm", systemImage: "plus.square.on.square")
+                        }
+                    }
+                }
+                .onDelete { indexSet in
+                    // ForEach と同じ配列から対象を取り、変更は1回の withAnimation で行う（#282 レビュー）
+                    let targets = indexSet.compactMap { index in
+                        displayedAlarms.indices.contains(index)
+                            ? displayedAlarms[index]
+                            : nil
+                    }
+                    guard !targets.isEmpty else { return }
+                    let ids = Set(targets.map(\.id))
+                    // 先に一覧の配列を1回だけ更新し、List の削除更新と重ねない（#282 レビュー）
+                    let remaining = AlarmListOrdering.sortedForDisplay(
+                        alarmStore.alarms.filter { !ids.contains($0.id) }
+                    )
+                    withAnimation(.default) {
+                        displayedAlarms = remaining
+                    }
+                    alarmStore.remove(targets)
+                    AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+                    refreshGlobalSkip()
+                }
+
             }
-            .onDelete { indexSet in
-                let idsToDelete = indexSet.map { displayed[$0].id }
-                for id in idsToDelete {
-                    if let alarm = alarmStore.alarms.first(where: { $0.id == id }) {
-                        alarmStore.remove(alarm)
-                    }
+            .warmListBackground()
+            // 先頭の行がナビゲーションバーのぼかしに重ならないための上端の余白
+            .contentMargins(
+                .top,
+                RowSpotlightTiming.minimumVisibleInset,
+                for: .scrollContent
+            )
+            .onGeometryChange(for: CGRect.self) { geometry in
+                // 一覧として実際に見えている範囲（画面座標）。下端の広告・タブを除く。
+                let frame = geometry.frame(in: .global)
+                let insets = geometry.safeAreaInsets
+                return CGRect(
+                    x: frame.minX + insets.leading,
+                    y: frame.minY + insets.top,
+                    width: max(0, frame.width - insets.leading - insets.trailing),
+                    height: max(0, frame.height - insets.top - insets.bottom)
+                )
+            } action: { viewport in
+                spotlightViewport = viewport
+            }
+            .task(id: spotlightRequest) {
+                guard let request = spotlightRequest else { return }
+                await runSpotlight(request, proxy: proxy)
+            }
+            .sheet(isPresented: $showingSkipAll, onDismiss: refreshGlobalSkip) {
+                SkipAllSheet(
+                    entries: alarmStore.alarms.filter(\.isEnabled),
+                    hasActiveSkip: activeGlobalSkip != nil
+                )
+            }
+        }
+    }
+
+    // MARK: - Row spotlight (#282)
+
+    /// 一覧の1行（スポットライトの対象でも同じ中身を使う）。
+    private func alarmRowContent(_ alarm: AlarmEntry) -> some View {
+        let pausedUntil = activeGlobalSkip.flatMap {
+            AlarmSkipLogic.globalSkipRowEnd(for: alarm, globalSkip: $0)
+        }
+        return AlarmRow(
+            alarm: alarm,
+            soundName: AlarmSoundDisplay.name(for: alarm),
+            sound: AlarmSoundDisplay.representativeSound(for: alarm),
+            hasSilentSound: silentAlarmLevels[alarm.id] != nil,
+            showsFirstAlarmFollowup: firstAlarmFollowupAlarmID == alarm.id,
+            spotlight: spotlightStore.controller(for: alarm.id),
+            spotlightFocus: $spotlightFocusedAlarmID,
+            untilRingNotice: untilRingNotice,
+            pausedUntil: pausedUntil,
+            pausedIndex: pausedRowIndex(for: alarm.id),
+            pausedEntryDelay: pausedEntryDelay,
+            onPausedTap: { showingSkipAll = true },
+            onFixSilentSound: {
+                ignoreFirstAlarmFollowupIfNeeded()
+                fixingSilentAlarm = alarm
+            },
+            onFirstAlarmFollowup: { action in
+                applyFirstAlarmFollowup(action, to: alarm)
+            },
+            onToggle: {
+                if firstAlarmFollowupAlarmID == alarm.id {
+                    ignoreFirstAlarmFollowupIfNeeded()
                 }
+                let turningOn = !alarm.isEnabled
+                alarmStore.toggleEnabled(alarm)
                 AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
                 refreshGlobalSkip()
+                // オンにしたときは、次に鳴るまでの1文をその場で出す（#289）
+                if turningOn,
+                   let updated = alarmStore.alarms.first(where: { $0.id == alarm.id }) {
+                    showUntilRing(for: updated)
+                }
+            },
+            onTap: {
+                ignoreFirstAlarmFollowupIfNeeded()
+                editScreenVisible = true
+                selectedAlarm = alarm
+            }
+        )
+        .rowSpotlightFrame(alarm.id, into: alarmFrameStore)
+        .background {
+            // 行の下にある List の UIScrollView を取得する（#282 レビュー）
+            ScrollViewResolver { scrollView in
+                if listScrollView !== scrollView {
+                    listScrollView = scrollView
+                }
             }
         }
-        .animation(.default, value: alarmStore.alarms)
-        .warmListBackground()
-        .sheet(isPresented: $showingSkipAll, onDismiss: refreshGlobalSkip) {
-            SkipAllSheet(entries: alarmStore.alarms.filter(\.isEnabled))
+    }
+
+    /// 保存された行を、シートが閉じるまで一覧に出さない（#282 レビュー）。
+    /// 保存から `onDismiss` のあいだに contentOffset が動かないようにする。
+    /// 次に鳴るまでの1文は、光るときまで持ち越す（#289）。
+    private func handleAlarmSaved(
+        _ alarm: AlarmEntry,
+        shouldSpotlight: Bool,
+        shouldAnnounce: Bool
+    ) {
+        pendingUntilRing = nil
+        if shouldAnnounce,
+           let message = NextRingAnnouncement.message(for: alarm) {
+            pendingUntilRing = PendingUntilRing(
+                alarmID: alarm.id,
+                message: message
+            )
         }
+
+        guard shouldSpotlight else { return }
+
+        pendingSpotlightStartOffset = listScrollView?.contentOffset.y
+        hiddenUntilDismissAlarmIDs.insert(alarm.id)
+        measuredRevealHeights.removeValue(forKey: alarm.id)
+        shownRevealAlarmIDs.remove(alarm.id)
+        pendingSpotlightAlarmIDs.insert(alarm.id)
+        syncDisplayedAlarms()
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] saved offset=%.1f hidden=%d",
+                Double(listScrollView?.contentOffset.y ?? .nan),
+                hiddenUntilDismissAlarmIDs.count
+            )
+        )
+        #endif
+    }
+
+    /// シートが閉じきってから、行を入れてスクロール・光り方を始める（#282 レビュー）。
+    private func startPendingSpotlight() {
+        let untilRing = pendingUntilRing
+        pendingUntilRing = nil
+
+        guard !pendingSpotlightAlarmIDs.isEmpty else {
+            // 行を光らせない保存（曜日・休みだけ変えたとき）でも1文は出す（#289）
+            if let untilRing {
+                untilRingNotice.show(untilRing.message, for: untilRing.alarmID)
+            }
+            return
+        }
+        let ids = Array(pendingSpotlightAlarmIDs)
+        pendingSpotlightAlarmIDs.removeAll()
+        let startOffset = pendingSpotlightStartOffset
+            ?? listScrollView?.contentOffset.y
+            ?? 0
+        pendingSpotlightStartOffset = nil
+
+        // 上・中に入る行はスクロールが止まるまで一覧に足さない（下に入る行だけ先に入れる）
+        let sorted = AlarmListOrdering.sortedForDisplay(alarmStore.alarms)
+        let firstID = ids[0]
+        let fullIndex = sorted.firstIndex(where: { $0.id == firstID }) ?? sorted.count
+        let visibleBefore = sorted[..<fullIndex].filter {
+            !hiddenUntilDismissAlarmIDs.contains($0.id)
+        }.count
+        let insertAfterScroll = visibleBefore < displayedAlarms.count
+
+        // 一番下に入る行が、今の位置のまま画面内に収まるか（短い一覧・#282 レビュー）。
+        // 収まるなら開く動きを見せ、収まらないなら今までどおり一覧の一番下へ送る。
+        var revealInPlace = false
+        if !insertAfterScroll,
+           let scrollView = listScrollView,
+           let last = displayedAlarms.last,
+           let lastFrame = alarmFrameStore.frame(for: last.id) {
+            let visibleBottomScreen = scrollView.convert(
+                CGPoint(
+                    x: 0,
+                    y: scrollView.bounds.height - scrollView.adjustedContentInset.bottom
+                ),
+                to: nil
+            ).y
+            let newRowHeight = max(lastFrame.height, 96)
+            revealInPlace = lastFrame.maxY + newRowHeight
+                + RowSpotlightTiming.minimumVisibleInset <= visibleBottomScreen + 0.5
+        }
+
+        // 前の演出が残っていたら、その行は出し切ってから次へ
+        if !pendingRevealAlarmIDs.isEmpty {
+            revealedAlarmIDs.formUnion(pendingRevealAlarmIDs)
+            pendingRevealAlarmIDs.removeAll()
+        }
+
+        if insertAfterScroll {
+            // まだ一覧に足さない。スクロール後に insertRowsAfterScroll で入れる
+        } else if revealInPlace {
+            // 画面内に入る行は collapsed で足して、スクロールせずに開く動きを見せる
+            hiddenUntilDismissAlarmIDs.subtract(ids)
+            pendingRevealAlarmIDs.formUnion(ids)
+            revealedAlarmIDs.subtract(ids)
+            syncDisplayedAlarms()
+        } else {
+            // 画面外に入る行は、一覧の一番下まで送るため先に通常の行として入れる
+            // （画面外なので、開く動きは見えない。光りはスクロール後に付ける）
+            hiddenUntilDismissAlarmIDs.subtract(ids)
+            pendingRevealAlarmIDs.subtract(ids)
+            revealedAlarmIDs.subtract(ids)
+            syncDisplayedAlarms()
+        }
+
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] dismiss offset=%.1f ids=%d visibleBefore=%d shown=%d mode=%@",
+                Double(listScrollView?.contentOffset.y ?? .nan),
+                ids.count,
+                visibleBefore,
+                displayedAlarms.count,
+                insertAfterScroll
+                    ? "after-scroll"
+                    : (revealInPlace ? "bottom-reveal" : "bottom-now")
+            )
+        )
+        #endif
+        spotlightRequest = AlarmSpotlightRequest(
+            alarmIDs: ids,
+            startOffset: startOffset,
+            insertAfterScroll: insertAfterScroll,
+            revealInPlace: revealInPlace,
+            untilRing: untilRing
+        )
+    }
+
+    /// スクロールが止まったあとで、上・中に入る行を collapsed で足す（#282 レビュー）。
+    private func insertRowsAfterScroll(_ ids: [UUID]) {
+        guard let scrollView = listScrollView else { return }
+        let offsetBeforeInsert = scrollView.contentOffset.y
+        ids.forEach { measuredRevealHeights.removeValue(forKey: $0) }
+        shownRevealAlarmIDs.subtract(ids)
+        hiddenUntilDismissAlarmIDs.subtract(ids)
+        pendingRevealAlarmIDs.formUnion(ids)
+        revealedAlarmIDs.subtract(ids)
+        syncDisplayedAlarms()
+        if let collectionView = scrollView as? UICollectionView {
+            collectionView.layoutIfNeeded()
+        }
+        // 行の挿入で一覧が自分で offset を動かしても、見えている位置を変えない
+        scrollView.setContentOffset(
+            CGPoint(x: scrollView.contentOffset.x, y: offsetBeforeInsert),
+            animated: false
+        )
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] inserted offset=%.1f (kept %.1f)",
+                Double(scrollView.contentOffset.y),
+                Double(offsetBeforeInsert)
+            )
+        )
+        #endif
+    }
+
+    /// 行が「見えるところまで最小限」になるスクロール位置を求める（#282 レビュー）。
+    /// `scrollRectToVisible` と同じ考え方で、上下のバーに隠れる部分は見えていないとみなす。
+    /// - Parameter rowIsInserted: false のときは、まだ一覧に足していない行の入る位置を
+    ///   次の行（または最後の行の下端）から求める。
+    private func spotlightScrollTarget(
+        for alarmID: UUID,
+        scrollView: UIScrollView,
+        startOffset: CGFloat,
+        rowIsInserted: Bool
+    ) -> SpotlightScrollTarget? {
+        guard spotlightViewport.height > 0,
+              let collectionView = scrollView as? UICollectionView
+        else { return nil }
+
+        // 上に許可バナー・全体の休みの行があれば、その分だけ indexPath をずらす
+        let leadingRows = (permissionBannerStatus != nil ? 1 : 0)
+            + (activeGlobalSkip != nil ? 1 : 0)
+
+        // 追加直後は行のレイアウトが古いことがあるため、一度整えてから読む。
+        // その前後で contentOffset が飛んでいないかを DEBUG ログで確認する。
+        let offsetBeforeLayout = scrollView.contentOffset.y
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] layout before offset=%.1f",
+                Double(offsetBeforeLayout)
+            )
+        )
+        #endif
+        collectionView.collectionViewLayout.invalidateLayout()
+        collectionView.layoutIfNeeded()
+        let offsetAfterLayout = scrollView.contentOffset.y
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] layout after offset=%.1f",
+                Double(offsetAfterLayout)
+            )
+        )
+        #endif
+        if abs(offsetAfterLayout - startOffset) > 0.5 {
+            // レイアウト更新で位置が飛んだら、保存したときの位置に戻す
+            scrollView.setContentOffset(
+                CGPoint(x: scrollView.contentOffset.x, y: startOffset),
+                animated: false
+            )
+            #if DEBUG
+            NSLog(
+                "%@",
+                String(
+                    format: "[SpotlightScroll] offset restored to %.1f",
+                    Double(startOffset)
+                )
+            )
+            #endif
+        }
+
+        let from = startOffset
+        let sorted = AlarmListOrdering.sortedForDisplay(alarmStore.alarms)
+        let fullIndex = sorted.firstIndex(where: { $0.id == alarmID }) ?? sorted.count
+        let fullCount = sorted.count
+
+        // 最後の行は一度だけ画面内まで送って高さを確定させ、contentSize を更新する。
+        // すぐ元の位置に戻すので、画面上には出ない（プローブ）。
+        if fullIndex == fullCount - 1,
+           rowIsInserted,
+           let index = displayedAlarms.firstIndex(where: { $0.id == alarmID }) {
+            let probeIndexPath = IndexPath(row: leadingRows + index, section: 0)
+            collectionView.scrollToItem(at: probeIndexPath, at: .bottom, animated: false)
+            collectionView.layoutIfNeeded()
+            #if DEBUG
+            NSLog(
+                "%@",
+                String(
+                    format: "[SpotlightScroll] probe offset=%.1f size=%.1f",
+                    Double(scrollView.contentOffset.y),
+                    Double(collectionView.contentSize.height)
+                )
+            )
+            #endif
+            scrollView.setContentOffset(
+                CGPoint(x: scrollView.contentOffset.x, y: startOffset),
+                animated: false
+            )
+        }
+
+        let rowTop: CGFloat
+        let rowHeight: CGFloat
+
+        if rowIsInserted,
+           let index = displayedAlarms.firstIndex(where: { $0.id == alarmID }) {
+            let indexPath = IndexPath(row: leadingRows + index, section: 0)
+            guard let attributes = collectionView.layoutAttributesForItem(at: indexPath)
+                ?? collectionView.collectionViewLayout.layoutAttributesForItem(at: indexPath)
+            else { return nil }
+            rowTop = attributes.frame.minY
+            rowHeight = alarmFrameStore.frame(for: alarmID)?.height
+                ?? max(attributes.frame.height, 96)
+        } else {
+            // まだ足していない行の入る位置：次の可視行の上端、なければ最後の行の下端
+            let visibleBefore = sorted[..<fullIndex].filter {
+                !hiddenUntilDismissAlarmIDs.contains($0.id)
+            }.count
+
+            if visibleBefore < displayedAlarms.count {
+                let indexPath = IndexPath(row: leadingRows + visibleBefore, section: 0)
+                guard let attributes = collectionView.layoutAttributesForItem(at: indexPath)
+                    ?? collectionView.collectionViewLayout.layoutAttributesForItem(at: indexPath)
+                else { return nil }
+                rowTop = attributes.frame.minY
+                rowHeight = max(attributes.frame.height, 96)
+            } else if let last = displayedAlarms.last,
+                      let index = displayedAlarms.firstIndex(where: { $0.id == last.id }) {
+                let indexPath = IndexPath(row: leadingRows + index, section: 0)
+                guard let attributes = collectionView.layoutAttributesForItem(at: indexPath)
+                    ?? collectionView.collectionViewLayout.layoutAttributesForItem(at: indexPath)
+                else { return nil }
+                rowTop = attributes.frame.maxY
+                rowHeight = max(attributes.frame.height, 96)
+            } else {
+                rowTop = -scrollView.adjustedContentInset.top
+                rowHeight = 96
+            }
+        }
+
+        let rowBottom = rowTop + rowHeight
+        // UIScrollView から見えている内容範囲を出す（バー・広告枠は adjustedContentInset）
+        let visibleTopContent = from + scrollView.adjustedContentInset.top
+        let visibleBottomContent = from + scrollView.bounds.height
+            - scrollView.adjustedContentInset.bottom
+        let rowTopScreen = rowTop - from
+        let rowBottomScreen = rowBottom - from
+        let inset = RowSpotlightTiming.minimumVisibleInset
+
+        var reason = "visible"
+        var targetOffset = from
+        if fullIndex == 0 {
+            // 先頭の行は一覧の一番上（大見出しが出る自然な位置）まで
+            reason = "top-edge"
+            targetOffset = -scrollView.adjustedContentInset.top
+        } else if fullIndex == fullCount - 1 {
+            // 最後の行は一覧の一番下まで
+            reason = "bottom-edge"
+            targetOffset = scrollView.contentSize.height
+                + scrollView.adjustedContentInset.bottom
+                - scrollView.bounds.height
+        } else if rowTop < visibleTopContent + inset {
+            reason = "above"
+            targetOffset = rowTop
+                - scrollView.adjustedContentInset.top
+                - inset
+        } else if rowBottom > visibleBottomContent - inset {
+            reason = "below"
+            targetOffset = rowBottom
+                - (scrollView.bounds.height - scrollView.adjustedContentInset.bottom - inset)
+        }
+        let isVisible = reason == "visible"
+
+        let minOffset = -scrollView.adjustedContentInset.top
+        let maxOffset = max(
+            minOffset,
+            scrollView.contentSize.height
+                - scrollView.bounds.height
+                + scrollView.adjustedContentInset.bottom
+        )
+        let clamped = min(max(targetOffset, minOffset), maxOffset)
+
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] target reason=%@ inserted=%d from=%.1f to=%.1f rowScreen=%.1f...%.1f visibleContent=%.1f...%.1f inset=%.1f/%.1f size=%.1f bounds=%.1f",
+                reason,
+                rowIsInserted ? 1 : 0,
+                Double(from),
+                Double(clamped),
+                Double(rowTopScreen),
+                Double(rowBottomScreen),
+                Double(visibleTopContent),
+                Double(visibleBottomContent),
+                Double(scrollView.adjustedContentInset.top),
+                Double(scrollView.adjustedContentInset.bottom),
+                Double(collectionView.contentSize.height),
+                Double(scrollView.bounds.height)
+            )
+        )
+        #endif
+        return SpotlightScrollTarget(from: from, to: clamped, isVisible: isVisible)
+    }
+
+    /// 開く行の中身の自然な高さが測れるまで待つ（#282 レビュー）。
+    /// 測れる前に `revealed` にすると、高さ0から自然な高さへ跳んでしまう。
+    private func waitForRevealMeasurement(
+        _ ids: [UUID],
+        timeout: TimeInterval = 0.5
+    ) async {
+        let started = Date()
+        while !ids.allSatisfy({ (measuredRevealHeights[$0] ?? 0) > 0 }) {
+            if Date().timeIntervalSince(started) >= timeout { break }
+            try? await Task.sleep(for: .milliseconds(8))
+            if Task.isCancelled { return }
+        }
+        #if DEBUG
+        let heights = ids
+            .map { String(format: "%.1f", measuredRevealHeights[$0] ?? 0) }
+            .joined(separator: ",")
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightReveal] measured heights=%@ waited=%.0fms",
+                heights,
+                Date().timeIntervalSince(started) * 1000
+            )
+        )
+        #endif
+    }
+
+    /// シートが閉じる動きにつなげて、止まってから行を入れて光らせる（#282）。
+    private func runSpotlight(
+        _ request: AlarmSpotlightRequest,
+        proxy: ScrollViewProxy
+    ) async {
+        let ids = request.alarmIDs
+        guard let first = ids.first else { return }
+
+        // シートが閉じきった直後から動き出す（閉じる動きには重ねない）
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] start offset=%.1f wanted=%.1f scrollView=%@ mode=%@",
+                Double(listScrollView?.contentOffset.y ?? .nan),
+                Double(request.startOffset),
+                listScrollView == nil ? "nil" : "ok",
+                request.insertAfterScroll ? "after-scroll" : "bottom-now"
+            )
+        )
+        #endif
+
+        // List の scrollTo は指定した時間・カーブを使わないため、
+        // UIScrollView を CADisplayLink で自分で動かす（#282 レビュー）
+        var handledByCustomScroll = false
+        if let scrollView = listScrollView {
+            // シートが閉じた直後はバーの余白がまだ確定していないことがある。
+            // 止まった位置でもう一度確かめ、ずれていたら合わせ直す（最大2回）。
+            for pass in 0..<2 {
+                guard let target = spotlightScrollTarget(
+                    for: first,
+                    scrollView: scrollView,
+                    startOffset: pass == 0
+                        ? request.startOffset
+                        : scrollView.contentOffset.y,
+                    rowIsInserted: !request.insertAfterScroll
+                ) else { break }
+                handledByCustomScroll = true
+                // 見えているなら送らない。送る場合も「見えるところまで」の最小距離だけ
+                guard !target.isVisible, abs(target.to - target.from) >= 0.5 else {
+                    break
+                }
+                let distance = abs(target.to - target.from)
+                if reduceMotion {
+                    scrollView.setContentOffset(
+                        CGPoint(x: scrollView.contentOffset.x, y: target.to),
+                        animated: false
+                    )
+                } else {
+                    let duration = RowSpotlightTiming.scrollDuration(for: distance)
+                    await withTaskCancellationHandler {
+                        await scrollAnimator.animate(
+                            scrollView: scrollView,
+                            from: target.from,
+                            to: target.to,
+                            duration: duration
+                        )
+                    } onCancel: {
+                        Task { @MainActor in
+                            scrollAnimator.stop()
+                        }
+                    }
+                    guard !Task.isCancelled else { return }
+                }
+            }
+        }
+
+        if !handledByCustomScroll {
+            #if DEBUG
+            NSLog("%@", "[SpotlightScroll] custom unavailable -> fallback")
+            #endif
+            if request.insertAfterScroll || request.revealInPlace {
+                hiddenUntilDismissAlarmIDs.subtract(ids)
+                pendingRevealAlarmIDs.formUnion(ids)
+                syncDisplayedAlarms()
+            }
+            // スクロールビューが取れないときだけのフォールバック（位置合わせのみ）
+            let frames = ids.compactMap { alarmFrameStore.frame(for: $0) }
+            let rowFrame: CGRect? = {
+                guard let frame = frames.first else { return nil }
+                let minY = frames.map(\.minY).min() ?? frame.minY
+                let maxY = frames.map(\.maxY).max() ?? frame.maxY
+                return CGRect(x: frame.minX, y: minY, width: frame.width, height: maxY - minY)
+            }()
+            if RowSpotlightLogic.shouldScroll(
+                rowFrame: rowFrame,
+                viewport: spotlightViewport
+            ) {
+                proxy.scrollTo(first, anchor: RowSpotlightTiming.scrollAnchor)
+            }
+        }
+
+        // スクロールが止まってから行を入れて開く
+        if request.insertAfterScroll || request.revealInPlace {
+            let mode = request.insertAfterScroll ? "after-scroll" : "bottom-reveal"
+            if request.insertAfterScroll {
+                insertRowsAfterScroll(ids)
+            }
+            #if DEBUG
+            NSLog("%@", "[SpotlightReveal] insert mode=\(mode) ids=\(ids.count)")
+            #endif
+            // 中身の自然な高さが測れてから開く（測れる前に開くと全高で出る）
+            await waitForRevealMeasurement(ids)
+            guard !Task.isCancelled else { return }
+            #if DEBUG
+            let heights = ids
+                .map { String(format: "%.1f", measuredRevealHeights[$0] ?? 0) }
+                .joined(separator: ",")
+            NSLog(
+                "%@",
+                "[SpotlightReveal] gap start mode=\(mode) heights=\(heights)"
+            )
+            #endif
+            // 1) すき間だけを開ける（カードと中身は見えない）
+            revealedAlarmIDs.formUnion(ids)
+            if !reduceMotion {
+                try? await Task.sleep(for: .seconds(RowSpotlightTiming.revealHeight))
+                guard !Task.isCancelled else { return }
+            }
+            // 2) 開ききってから、カードと中身を一緒に出す
+            #if DEBUG
+            NSLog("%@", "[SpotlightReveal] show start mode=\(mode)")
+            #endif
+            withAnimation(RowSpotlightTiming.revealOpacityAnimation) {
+                shownRevealAlarmIDs.formUnion(ids)
+            }
+        }
+
+        // 入り終わってから約0.08秒後に光らせる
+        try? await Task.sleep(for: .seconds(RowSpotlightTiming.glowDelayAfterReveal))
+        guard !Task.isCancelled else { return }
+        spotlightStore.play(ids)
+
+        // 光るのと同じタイミングで、その行の2行目に次に鳴るまでの1文を出す（#289）
+        if let untilRing = request.untilRing {
+            untilRingNotice.show(untilRing.message, for: untilRing.alarmID)
+        }
+
+        if let first = ids.first, UIAccessibility.isVoiceOverRunning {
+            spotlightFocusedAlarmID = first
+        }
+
+        // 光り終わったら、通常の行に戻す
+        let glowDuration = RowSpotlightTiming.rise
+            + RowSpotlightTiming.hold
+            + RowSpotlightTiming.fade
+        try? await Task.sleep(for: .seconds(glowDuration + 0.1))
+        guard !Task.isCancelled else { return }
+        pendingRevealAlarmIDs.subtract(ids)
+        revealedAlarmIDs.subtract(ids)
+        shownRevealAlarmIDs.subtract(ids)
     }
 
     // MARK: - Permission Banner (#230)
@@ -957,13 +1826,12 @@ struct ContentView: View {
             return
         }
 
-        let unlockWouldShow = PlaylistUnlockLogic.canPresent(
+        let unlockWouldShow = PlaylistUnlockLogic.trigger(
             hasPending: soundStore.hasPendingPlaylistUnlock,
-            hasShown: AppGroup.playlistUnlockShown,
-            isRinging: scheduler.isAlarmRinging,
-            isNightMode: BedsideModeTracker.shared.isActive,
-            hasAnotherSheet: false
-        )
+            customSoundCount: soundStore.customSoundCount,
+            playlistCount: PlaylistStore.shared.playlists.count,
+            hasShown: AppGroup.playlistUnlockShown
+        ) != nil
         guard FirstAlarmFollowupLogic.shouldShow(
             hasPermissionBanner: permissionBannerStatus != nil,
             unlockWouldShow: unlockWouldShow
@@ -1160,12 +2028,27 @@ struct AlarmRow: View {
     let sound: AlarmSound?
     let hasSilentSound: Bool
     let showsFirstAlarmFollowup: Bool
+    /// 作った・時刻を変えた行を一度だけ光らせる（#282）
+    let spotlight: RowSpotlightController
+    /// VoiceOver のフォーカスを移す（#282）
+    let spotlightFocus: AccessibilityFocusState<UUID?>.Binding
+    /// 光っている行の2行目に出す1文（#289）
+    let untilRingNotice: UntilRingNoticeController
+    /// 全体の休みで止まっている行の終わり（#296）。nil なら止まっていない。
+    let pausedUntil: Date?
+    /// 上から何番目に止まっている行か（#296）。
+    let pausedIndex: Int
+    /// 帯が開ききるまで、層とアイコンを待たせる（#296 実機確認）。
+    let pausedEntryDelay: TimeInterval
+    /// 層をタップしたときに「しばらく鳴らさない」を開く（#296）。
+    let onPausedTap: () -> Void
     let onFixSilentSound: () -> Void
     let onFirstAlarmFollowup: (FirstAlarmFollowupAction) -> Void
     let onToggle: () -> Void
     let onTap: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -1180,13 +2063,45 @@ struct AlarmRow: View {
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 4)
             }
             .foregroundStyle(.primary)
+            .accessibilityLabel(Text(rowAccessibilityLabel))
             .accessibilityIdentifier("alarm.row")
+            .accessibilityFocused(spotlightFocus, equals: alarm.id)
 
             // 初めての1回きりアラームのあとの提案（#247）。押すまで何も変えない。
             if showsFirstAlarmFollowup {
                 followupButtons
             }
         }
+        // 止まっている行は、カードと同じ形の層をかぶせる。行の高さは変えない（#296）。
+        .overlay {
+            PausedAlarmOverlay(
+                isPaused: pausedUntil != nil,
+                pausedIndex: pausedIndex,
+                entryDelay: pausedEntryDelay,
+                reduceMotion: reduceMotion,
+                onTap: onPausedTap
+            )
+        }
+    }
+
+    /// 行の読み上げ。止まっている行は先頭に「鳴りません、6:00 まで。」を足す（#296）。
+    private var rowAccessibilityLabel: String {
+        var parts = [alarm.displayTime]
+        if !alarm.label.isEmpty { parts.append(alarm.label) }
+        if let skipSummaryText { parts.append(skipSummaryText) }
+        if !alarm.repeatWeekdays.isEmpty { parts.append(repeatSummary) }
+        parts.append(soundDisplayName)
+        if let holidaySummary { parts.append(holidaySummary) }
+        if hasSilentSound {
+            parts.append(String(localized: "silent_alarm_warning"))
+        }
+        let rest = ListFormatter.localizedString(byJoining: parts)
+        guard let pausedUntil else { return rest }
+        let lead = String(
+            format: String(localized: "skip_row_paused_a11y_fmt"),
+            AlarmSkipFormat.dayAndTime(pausedUntil)
+        )
+        return "\(lead) \(rest)"
     }
 
     // MARK: - First alarm follow-up (#247)
@@ -1247,20 +2162,13 @@ struct AlarmRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("skip.row.summary")
                 }
-                if let globalSkipSummaryText {
-                    Text(globalSkipSummaryText)
-                        .font(.caption)
-                        .foregroundStyle(metaColor)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("skip.row.globalSummary")
-                }
                 if !alarm.label.isEmpty {
                     Text(alarm.label)
                         .font(.subheadline)
                         .foregroundStyle(labelColor)
                         .lineLimit(1)
                 }
-                metadataLine(vertical: false)
+                metadataLineWithUntilRing(vertical: false)
                 if hasSilentSound { silentSoundWarning }
                 if let holidaySummary {
                     Text(holidaySummary)
@@ -1294,14 +2202,6 @@ struct AlarmRow: View {
                     .accessibilityIdentifier("skip.row.summary")
             }
 
-            if let globalSkipSummaryText {
-                Text(globalSkipSummaryText)
-                    .font(.caption)
-                    .foregroundStyle(metaColor)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("skip.row.globalSummary")
-            }
-
             if !alarm.label.isEmpty {
                 Text(alarm.label)
                     .font(.body)
@@ -1309,7 +2209,7 @@ struct AlarmRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            metadataLine(vertical: true)
+            metadataLineWithUntilRing(vertical: true)
             if hasSilentSound { silentSoundWarning }
             if let holidaySummary {
                 Text(holidaySummary)
@@ -1330,17 +2230,62 @@ struct AlarmRow: View {
     }
 
     private var timeText: some View {
-        Text(alarm.timeString)
-            .font(
-                dynamicTypeSize.isAccessibilitySize
-                    ? .system(.largeTitle, design: .rounded).weight(.regular)
-                    : .system(size: 44, weight: .regular, design: .rounded)
+        AlarmTimeText(
+            hour: alarm.hour,
+            minute: alarm.minute,
+            typography: .alarmList(
+                isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
+            ),
+            color: timeColor
+        )
+    }
+
+    /// 1行目＝ラベル、2行目＝「曜日・音」（#174 PR-2）。
+    /// 光っている行だけ、2行目を次に鳴るまでの1文にクロスフェードする（#289）。
+    /// 行の高さを変えないよう、元の行は残したまま不透明度だけ下げ、上に重ねる。
+    @ViewBuilder
+    private func metadataLineWithUntilRing(vertical: Bool) -> some View {
+        metadataLine(vertical: vertical)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(showsUntilRing ? 0 : 1)
+            .overlay(alignment: .leading) {
+                if showsUntilRing, let text = untilRingNotice.text {
+                    untilRingLabel(text)
+                        .transition(.opacity)
+                }
+            }
+            .animation(untilRingAnimation, value: showsUntilRing)
+    }
+
+    private func untilRingLabel(_ text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "bell.fill")
+            Text(text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityIdentifier("alarm.row.untilRing")
+        }
+        .font(.footnote.weight(.medium))
+        .foregroundStyle(Color.actionText)
+        // 行の accessibilityLabel を変えない。UI テストのときだけ見えるようにする。
+        .accessibilityHidden(!AppGroup.isUITestExposeUntilRing)
+    }
+
+    private var showsUntilRing: Bool {
+        untilRingNotice.isVisible && untilRingNotice.alarmID == alarm.id
+    }
+
+    private var untilRingAnimation: Animation {
+        if reduceMotion {
+            // Reduce Motion はフェードのみ
+            return .easeInOut(duration: UntilRingNoticeController.Timing.fade)
+        }
+        return showsUntilRing
+            ? .timingCurve(0.05, 0.7, 0.1, 1, duration: 0.35)
+            : .timingCurve(
+                0.4, 0, 0.2, 1,
+                duration: UntilRingNoticeController.Timing.exit
             )
-            .foregroundStyle(timeColor)
-            .lineLimit(1)
-            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.7 : 1)
-            // 長い音名のキャプションが幅を奪っても時刻は必ず自然サイズで描画されるよう優先
-            .layoutPriority(1)
     }
 
     /// 1行目＝ラベル、2行目＝「曜日・音」（#174 PR-2）。
@@ -1393,7 +2338,7 @@ struct AlarmRow: View {
         .labelsHidden()
         .tint(Brand.orange)
         .accessibilityLabel(Text(AlarmRowAccessibility.toggleLabel(
-            time: alarm.timeString,
+            time: alarm.displayTime,
             label: alarm.label
         )))
         .accessibilityIdentifier("alarm.toggle")
@@ -1440,14 +2385,6 @@ struct AlarmRow: View {
         return String(
             format: String(localized: "skip_row_summary_no_next_fmt"),
             AlarmSkipFormat.day(summary.skipped)
-        )
-    }
-
-    private var globalSkipSummaryText: String? {
-        guard let end = AlarmSkipLogic.globalSkipRowEnd(for: alarm) else { return nil }
-        return String(
-            format: String(localized: "skip_row_global_fmt"),
-            AlarmSkipFormat.dayAndTime(end)
         )
     }
 

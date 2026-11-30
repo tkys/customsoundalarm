@@ -70,6 +70,10 @@
 "discard_edits_title" = "Wijzigingen verwerpen?";
 "discard_edits_message" = "Je selectie wordt niet bewaard.";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "Wijzigingen verwerpen";
+"keep_editing" = "Doorgaan met bewerken";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "Geïmporteerd geluid";
 "my_sounds_empty_title" = "Maak van elk geluid je wekker";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld d %2$ld u";
 "countdown_until" = "over %@";
 "alarm_will_ring_in" = "Gaat af over %@";
+"alarm_will_ring_on_weekday_fmt" = "Gaat af op %1$@ om %2$@";
 
 /* Alarm Edit */
 "alarm_is_off" = "Deze wekker staat uit";
@@ -187,15 +192,17 @@
 "onb.later" = "Later";
 
 /* Trial ring (#109) */
-"test_ring_title" = "Laat nu afgaan";
+"test_ring_title" = "Wekker testen";
+"test_ring_waiting" = "Gaat zo af";
+"test_ring_ringing" = "Gaat nu af";
 "test_ring_failed" = "Kon de testwekker niet inplannen. Probeer het opnieuw.";
 "test_ring_simulator_unavailable" = "De testwekker is alleen beschikbaar op een echt apparaat.";
 "test_ring_alarm_title" = "Testwekker";
-"test_ring_backup_title" = "Probeer het geluid van de verslaapbeveiliging";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "Wekkers zijn nog niet toegestaan. Ze gaan pas af als je ze toestaat.";
 "test_ring_reason_denied" = "Wekkers staan uit voor My Sound Alarm, dus ze gaan niet af. Open Instellingen en zet wekkers aan.";
+"test_ring_status_alarms_off" = "Wekkers gaan niet af";
 "allow_alarms" = "Wekkers toestaan";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "Verslaapbeveiliging";
 "backup_alarm_title_fmt" = "Verslaapbeveiliging: %@";
-"backup_alarm_description_fmt" = "Als je de wekker van %@ niet voor %@ hebt uitgezet, speelt hij hetzelfde geluid opnieuw, harder.";
+"backup_alarm_summary_fmt" = "Gaat om %@ opnieuw af, harder";
+"backup_try" = "Testen";
 "backup_alarm_minutes" = "Opnieuw afgaan na";
 "backup_alarm_minutes_fmt" = "%d min later";
 "backup_alarm_before_snooze" = "Hij gaat af voordat je sluimeren eindigt.";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "Toestemming voor wekkers vereist";
 "open_settings" = "Open Instellingen";
 "volume_guide_link" = "Te zacht?";
-"test_ring_ringing_now" = "Gaat nu af";
 "backup_alarm_info_title" = "Verslaapbeveiliging";
-"backup_alarm_info_mechanism" = "Als de wekker niet binnen de ingestelde tijd wordt gestopt, gaat hij opnieuw af.";
-"backup_alarm_info_louder" = "Hij speelt hetzelfde geluid, harder en zonder vervorming. Hoe zachter het originele geluid, hoe meer het wordt verhoogd.";
 "backup_alarm_info_volume" = "Hoe hard hij echt gaat, hangt af van het volume van Beltoon en meldingen in Instellingen.";
 "backup_alarm_info_accessibility" = "Over de verslaapbeveiliging";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "Een eenmalige wekker (%d) gaat niet af.";
-"skip_undo" = "Ongedaan maken";
+"skip_resume" = "Hervatten";
 "skip_apply" = "Pauzeren";
 "holiday_skip_toggle" = "Niet afgaan op feestdagen";
 "holiday_next_skipped" = "%@ geen wekker";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "tot %@ · %d keer";
 "skip_all_custom" = "Kies datums";
 "skip_all_active_fmt" = "Gepauzeerd tot %1$@ · %2$d";
-"skip_row_global_fmt" = "Gepauzeerd tot %@";
+"skip_row_paused_a11y_fmt" = "Gaat niet af tot %@.";
 "skip_row_skip_fmt" = "Pauzeer op %@";
 "skip_row_undo" = "Pauze ongedaan maken";
 "skip_row_summary_fmt" = "Gepauzeerd op %@ · volgende %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "Alleen feestdagen op een dag dat de wekker afgaat worden getoond.";
 "skip_row_toast_skipped_fmt" = "%@ gaat niet af";
 "skip_row_toast_undone_fmt" = "%@ gaat af";
-"playlist_unlock_title" = "Playlists ontgrendeld";
-"playlist_unlock_create" = "Maak een playlist met deze twee";
+"playlist_unlock_title" = "Refrein na refrein";
+"playlist_unlock_create" = "Playlist maken";
 "playlist_unlock_later" = "Niet nu";
 "volume_notice" = "Volume verhoogd zodat je het beter hoort.";
 "permission_banner_title" = "Alarmtoestemming staat uit";

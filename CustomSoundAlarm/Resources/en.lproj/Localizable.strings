@@ -70,6 +70,10 @@
 "discard_edits_title" = "Discard your edits?";
 "discard_edits_message" = "Your selection will not be saved.";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "Discard Changes";
+"keep_editing" = "Keep Editing";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "Imported sound";
 "my_sounds_empty_title" = "Make Any Sound Your Alarm";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ldd %2$ldh";
 "countdown_until" = "in %@";
 "alarm_will_ring_in" = "Rings in %@";
+"alarm_will_ring_on_weekday_fmt" = "Rings at %2$@ on %1$@";
 
 /* Alarm Edit */
 "alarm_is_off" = "This alarm is off";
@@ -187,15 +192,17 @@
 "onb.later" = "Later";
 
 /* Trial ring (#109) */
-"test_ring_title" = "Ring now";
+"test_ring_title" = "Test Ring";
+"test_ring_waiting" = "Ringing soon";
+"test_ring_ringing" = "Ringing";
 "test_ring_failed" = "Couldn't schedule the test alarm. Please try again.";
 "test_ring_simulator_unavailable" = "Trial ring is available on a real device only.";
 "test_ring_alarm_title" = "Test Alarm";
-"test_ring_backup_title" = "Try the oversleep guard sound";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "Alarms aren't allowed yet, so they won't ring until you allow them.";
 "test_ring_reason_denied" = "Alarms are turned off for My Sound Alarm, so they won't ring. Open Settings and turn on Alarms.";
+"test_ring_status_alarms_off" = "Alarms won't ring";
 "allow_alarms" = "Allow Alarms";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "Oversleep guard";
 "backup_alarm_title_fmt" = "Oversleep guard: %@";
-"backup_alarm_description_fmt" = "If you haven't turned off the %@ alarm by %@, it plays the same sound again, louder.";
+"backup_alarm_summary_fmt" = "Rings again at %@, louder";
+"backup_try" = "Try";
 "backup_alarm_minutes" = "Ring again after";
 "backup_alarm_minutes_fmt" = "%d min after";
 "backup_alarm_before_snooze" = "This rings before your snooze ends.";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "Alarm permission is required";
 "open_settings" = "Open Settings";
 "volume_guide_link" = "Too quiet?";
-"test_ring_ringing_now" = "Ringing now";
 "backup_alarm_info_title" = "Oversleep guard";
-"backup_alarm_info_mechanism" = "If the alarm isn't stopped within the time you set, it rings again.";
-"backup_alarm_info_louder" = "It plays the same sound, made louder without distortion. The quieter the original sound, the more it is raised.";
 "backup_alarm_info_volume" = "How loud it actually rings depends on Ringtone and Alerts volume in Settings.";
 "backup_alarm_info_accessibility" = "About oversleep guard";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "A one-time alarm (%d) will not ring.";
-"skip_undo" = "Undo";
+"skip_resume" = "Resume";
 "skip_apply" = "Skip";
 "holiday_skip_toggle" = "Don't ring on holidays";
 "holiday_next_skipped" = "%@ is skipped";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "until %@ · %d times";
 "skip_all_custom" = "Choose dates";
 "skip_all_active_fmt" = "Resting until %1$@ · %2$d";
-"skip_row_global_fmt" = "Resting until %@";
+"skip_row_paused_a11y_fmt" = "Not ringing until %@.";
 "skip_row_skip_fmt" = "Rest on %@";
 "skip_row_undo" = "Cancel the rest";
 "skip_row_summary_fmt" = "Resting on %@ · next %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "Only holidays that fall on a ringing weekday are shown.";
 "skip_row_toast_skipped_fmt" = "%@ won't ring";
 "skip_row_toast_undone_fmt" = "%@ will ring";
-"playlist_unlock_title" = "Playlists unlocked";
-"playlist_unlock_create" = "Make a playlist with these two";
+"playlist_unlock_title" = "Chorus after chorus";
+"playlist_unlock_create" = "Make a playlist";
 "playlist_unlock_later" = "Not now";
 "volume_notice" = "Made louder so it's easy to hear.";
 "permission_banner_title" = "Alarm permission is off";

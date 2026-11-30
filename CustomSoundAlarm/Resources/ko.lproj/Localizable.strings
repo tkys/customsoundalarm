@@ -70,6 +70,10 @@
 "discard_edits_title" = "편집 내용을 버릴까요?";
 "discard_edits_message" = "선택한 내용은 저장되지 않습니다.";
 
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "변경 사항 폐기";
+"keep_editing" = "편집 계속하기";
+
 /* Sound name formatting (#93) */
 "imported_sound_default" = "가져온 사운드";
 "my_sounds_empty_title" = "어떤 소리든 알람으로";
@@ -162,6 +166,7 @@
 "countdown_days_hours" = "%1$ld일 %2$ld시간";
 "countdown_until" = "%@ 후";
 "alarm_will_ring_in" = "%@ 후 울림";
+"alarm_will_ring_on_weekday_fmt" = "%1$@ %2$@에 울립니다";
 
 /* Alarm Edit */
 "alarm_is_off" = "이 알람은 꺼져 있습니다";
@@ -187,15 +192,17 @@
 "onb.later" = "나중에";
 
 /* Trial ring (#109) */
-"test_ring_title" = "지금 울리기";
+"test_ring_title" = "알람 테스트";
+"test_ring_waiting" = "곧 울립니다";
+"test_ring_ringing" = "울리는 중";
 "test_ring_failed" = "테스트 알람을 예약하지 못했습니다. 다시 시도해 주세요.";
 "test_ring_simulator_unavailable" = "테스트 울리기는 실제 기기에서만 사용할 수 있습니다.";
 "test_ring_alarm_title" = "테스트 알람";
-"test_ring_backup_title" = "늦잠 방지 소리 테스트";
 
 /* Why the trial ring can't ring (#150) */
 "test_ring_reason_not_authorized" = "아직 알람이 허용되지 않아, 허용할 때까지 알람이 울리지 않습니다.";
 "test_ring_reason_denied" = "My Sound Alarm의 알람이 꺼져 있어 알람이 울리지 않습니다. 설정을 열고 알람을 켜세요.";
+"test_ring_status_alarms_off" = "알람이 울리지 않습니다";
 "allow_alarms" = "알람 허용";
 
 /* Loudness (#109 C) */
@@ -203,7 +210,8 @@
 /* Backup alarm (#110) */
 "backup_alarm_toggle" = "늦잠 방지";
 "backup_alarm_title_fmt" = "늦잠 방지: %@";
-"backup_alarm_description_fmt" = "%@ 알람을 %@까지 끄지 않으면 같은 소리를 더 크게 다시 울립니다.";
+"backup_alarm_summary_fmt" = "%@에 같은 소리를 더 크게 다시 울립니다";
+"backup_try" = "들어보기";
 "backup_alarm_minutes" = "다시 울릴 시간";
 "backup_alarm_minutes_fmt" = "%d분 후";
 "backup_alarm_before_snooze" = "다시 알림이 끝나기 전에 울립니다.";
@@ -225,10 +233,7 @@
 "alarm_permission_required" = "알람 권한이 필요합니다";
 "open_settings" = "설정 열기";
 "volume_guide_link" = "소리가 작나요?";
-"test_ring_ringing_now" = "울리는 중";
 "backup_alarm_info_title" = "늦잠 방지";
-"backup_alarm_info_mechanism" = "설정한 시간 안에 알람을 끄지 않으면 다시 울립니다.";
-"backup_alarm_info_louder" = "같은 소리를 왜곡 없이 더 크게 재생합니다. 원래 소리가 작을수록 더 많이 키웁니다.";
 "backup_alarm_info_volume" = "실제 울리는 크기는 설정의 ‘벨소리 및 알림’ 볼륨에 따라 달라집니다.";
 "backup_alarm_info_accessibility" = "늦잠 방지 정보";
 
@@ -327,7 +332,7 @@
 
 // #197 skip days
 "skip_one_time_warning" = "1회성 알람 %d개는 울리지 않고 끝납니다.";
-"skip_undo" = "되돌리기";
+"skip_resume" = "재개";
 "skip_apply" = "쉬기";
 "holiday_skip_toggle" = "공휴일에는 울리지 않기";
 "holiday_next_skipped" = "%@은(는) 쉬는 날";
@@ -343,7 +348,7 @@
 "skip_all_row_fmt" = "%@ 까지 · %d회";
 "skip_all_custom" = "날짜 선택";
 "skip_all_active_fmt" = "%1$@ 까지 쉬기 · %2$d개";
-"skip_row_global_fmt" = "%@ 까지 쉬기";
+"skip_row_paused_a11y_fmt" = "%@ 까지 울리지 않습니다.";
 "skip_row_skip_fmt" = "%@ 쉬기";
 "skip_row_undo" = "쉬기 취소";
 "skip_row_summary_fmt" = "%@ 쉬기 · 다음은 %@";
@@ -380,8 +385,8 @@
 "skip_result_footer" = "우는 요일에 해당하는 공휴일만 표시합니다.";
 "skip_row_toast_skipped_fmt" = "%@은(는) 울리지 않습니다";
 "skip_row_toast_undone_fmt" = "%@은(는) 울립니다";
-"playlist_unlock_title" = "플레이리스트를 사용할 수 있습니다";
-"playlist_unlock_create" = "이 두 곡으로 플레이리스트 만들기";
+"playlist_unlock_title" = "좋아하는 후렴이 잇따라";
+"playlist_unlock_create" = "플레이리스트 만들기";
 "playlist_unlock_later" = "나중에";
 "volume_notice" = "소리를 키워 잘 들리게 했습니다.";
 "permission_banner_title" = "알람 권한이 꺼져 있습니다";
