@@ -1,4 +1,4 @@
-My Sound Alarm è un’app sveglia per iPhone che ti sveglia con la tua parte preferita di una canzone o con l’audio di un video. Imposti le sveglie in questa app, e la parte che scegli si ripete finché non la fermi.
+My Sound Alarm è un’app sveglia per iPhone che ti sveglia con la tua parte preferita di una canzone o con l’audio di un video. Imposti le sveglie in questa app, e la parte che scegli si ripete finché non la fermi. Con una sveglia ripetuta, parte da quel punto ogni mattina.
 
 FUNZIONI
 
@@ -12,21 +12,19 @@ L’audio di un video
 Scegli un video dalla libreria foto o dall’app File e tieni solo l’audio. Un video di viaggio o la voce della tua famiglia o del tuo animale può diventare il suono della sveglia.
 
 Importa file audio
-MP3, AAC, WAV e M4A. Aggiungili dall’app File o inviali da un’altra app con il pulsante Condividi.
+MP3, AAC, WAV e M4A. Aggiungili dall’app File o inviali da un’altra app con il pulsante Condividi. Puoi importare anche i brani dell’app Musica se sono scaricati sull’iPhone, ad esempio brani importati da un CD o acquistati sull’iTunes Store.
 
 Suona in modalità silenziosa
 My Sound Alarm programma le sue sveglie con AlarmKit, il sistema di sveglie introdotto da Apple in iOS 26. Compaiono sulla schermata di blocco come quelle dell’app Orologio integrata e suonano in modalità silenziosa e con una modalità Full Immersion attiva, anche con My Sound Alarm chiusa.
 
-Anti-sonno (Pro, accesso anticipato)
+Anti-sonno
 Se non hai fermato una sveglia entro l’orario scelto, suona di nuovo con lo stesso suono, più forte.
 
-Playlist (Pro, accesso anticipato)
+Playlist
 Raccogli i tuoi suoni e falli suonare in ordine, in modo casuale o con un brano a caso. Scegli anche come si collegano i brani: con una dissolvenza o una dissolvenza incrociata.
 
-Avvio delicato (Pro, accesso anticipato)
+Avvio delicato
 La sveglia parte piano e aumenta di volume in 5, 15 o 30 secondi.
-
-Se inizi a usare queste funzioni Pro durante l’accesso anticipato, le mantieni dopo il rilascio ufficiale.
 
 I tuoi suoni a colpo d’occhio
 Ogni sveglia mostra un’immagine del tuo video o la copertina del tuo file audio.

@@ -1,4 +1,4 @@
-O My Sound Alarm é um app de despertador para iPhone que acorda você com o seu trecho favorito de uma música ou o som de um vídeo. Você configura os alarmes neste app, e o trecho escolhido repete até você desligar.
+O My Sound Alarm é um app de despertador para iPhone que acorda você com o seu trecho favorito de uma música ou o som de um vídeo. Você configura os alarmes neste app, e o trecho escolhido repete até você desligar. Com um alarme repetido, ele começa nesse trecho toda manhã.
 
 RECURSOS
 
@@ -12,21 +12,19 @@ O som de um vídeo
 Escolha um vídeo da fototeca ou do app Arquivos e fique só com o som. Um vídeo de viagem ou a voz da sua família ou do seu pet pode virar o som do seu alarme.
 
 Importar arquivos de áudio
-MP3, AAC, WAV e M4A. Adicione pelo app Arquivos ou envie de outro app pelo botão Compartilhar.
+MP3, AAC, WAV e M4A. Adicione pelo app Arquivos ou envie de outro app pelo botão Compartilhar. Também dá para importar músicas do app Música se estiverem baixadas no iPhone, como músicas importadas de um CD ou compradas na iTunes Store.
 
 Toca no modo silencioso
 O My Sound Alarm agenda os alarmes com o AlarmKit, o sistema de alarmes que a Apple incluiu no iOS 26. Eles aparecem na Tela Bloqueada como os do app Relógio nativo e tocam no modo silencioso e com um Foco ativado, mesmo com o My Sound Alarm fechado.
 
-Proteção contra perder a hora (Pro, acesso antecipado)
+Proteção contra perder a hora
 Se você não desligar um alarme até o horário escolhido, ele toca o mesmo som de novo, mais alto.
 
-Playlists (Pro, acesso antecipado)
+Playlists
 Junte seus sons e toque em ordem, aleatório ou com uma faixa sorteada. Escolha também como as faixas se emendam: com fade ou crossfade.
 
-Início suave (Pro, acesso antecipado)
+Início suave
 O alarme começa baixo e aumenta ao longo de 5, 15 ou 30 segundos.
-
-Se começar a usar esses recursos Pro durante o acesso antecipado, continua com eles depois do lançamento oficial.
 
 Seus sons de relance
 Cada alarme mostra uma imagem do seu vídeo ou a capa do seu arquivo de áudio.

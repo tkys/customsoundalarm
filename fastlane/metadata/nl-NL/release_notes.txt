@@ -1,17 +1,11 @@
-■ Duidelijker "Wekker testen"
-Eén knop toont "Gaat zo af" terwijl je wacht en "Gaat nu af" terwijl hij afgaat. Je kunt ook testen onderaan "Zo maak je wekkers harder".
+■ "Nog 2" in één keer toevoegen
+Als je een tweede wekker dicht bij een andere opslaat, verschijnt een knop om er twee meer met hetzelfde interval toe te voegen. Eén tik zet ze op een rij, en je kunt het ongedaan maken.
 
-■ Wekkerlijst
-• Na het bewaren of aanzetten van een wekker zie je even hoe lang het nog duurt tot hij afgaat.
-• Tijden volgen de 12- of 24-uursinstelling van je toestel en worden groter getoond.
-• Tijdens "Wekkers pauzeren" zie je in één oogopslag welke wekkers niet afgaan. Eenmalige wekkers blijven aan.
-• De lijst gaat naar de wekker die je net hebt toegevoegd, zodat je ziet welke het is.
+■ Afspeellijsten
+• Nadat je een afspeellijst hebt gemaakt, kun je meteen kiezen welke wekkers die gebruiken.
 
-■ Opgelost
-• Wekkers met "Zachte start" speelden soms een ander geluid af, en geluiden langer dan 10 minuten werden niet geleidelijk harder.
-• "Testen" bij Verslaapbeveiliging duurde soms een paar minuten voordat hij afging.
-• De bijsnijgrepen waren moeilijk vast te pakken als het bereik de hele breedte besloeg.
-• Bij het sluiten van de editor wordt alleen nog om bevestiging gevraagd als je iets hebt gewijzigd.
-• In zeldzame gevallen kon de app sluiten direct nadat je een geluid uit een video had toegevoegd.
+■ Overige wijzigingen
+• Tijdens "Wekkers pauzeren" zijn de acties nu knoppen die makkelijker te tikken zijn.
+• Alleen de wekkers die je wijzigt worden opnieuw ingepland, waardoor opslaan en wisselen lichter zijn.
 
 Bedankt voor het gebruik van My Sound Alarm.
