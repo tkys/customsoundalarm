@@ -66,6 +66,41 @@ final class AddAlarmRedesignUITests: XCTestCase {
         XCTAssertTrue(importRoot.exists, "video import should stay open: \(app.debugDescription)")
     }
 
+    /// #357: 音を選ぶ画面で取り込みを保存したら、シートが閉じきってから
+    /// 音を選ぶ画面も閉じ、編集画面へ戻る。キャンセルでは戻らない。
+    func testImportedSoundReturnsToEditor() {
+        app.launchArguments = [
+            "-uitest-open-add-alarm",
+            "-uitest-sound-choice-import"
+        ]
+        app.launch()
+        XCTAssertTrue(app.collectionViews["addAlarm.root"].waitForExistence(timeout: 15))
+
+        let choice = openSoundChoice()
+        let crop = findElement("audioCrop.cropAndSave")
+        XCTAssertTrue(crop.waitForExistence(timeout: 20), app.debugDescription)
+        let canSave = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true"),
+            object: crop
+        )
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [canSave], timeout: 20),
+            .completed,
+            "crop should become savable: \(app.debugDescription)"
+        )
+        crop.tap()
+
+        // 音を選ぶ画面が閉じ、編集画面に戻る（保存したので戻る）
+        XCTAssertTrue(
+            choice.waitForNonExistence(timeout: 20),
+            "sound choice should close after the import: \(app.debugDescription)"
+        )
+        XCTAssertTrue(
+            findElement("addAlarm.soundRow").waitForExistence(timeout: 10),
+            "editor should be back: \(app.debugDescription)"
+        )
+    }
+
     /// #196: 音を選ぶ画面で行をタップすると、選ばれて再生中になる。
     /// 同じ行をもう一度タップすると止まり、選択は残る。
     func testSoundRowTapSelectsAndPreviews() {
@@ -887,7 +922,8 @@ final class AddAlarmRedesignUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.collectionViews["addAlarm.root"].waitForExistence(timeout: 15))
 
-        let start = findElement("crop.time.start")
+        // #357: 時刻の行はなくなったので、代わりにつまみと目盛りが重ならないことを見る
+        let start = findElement("crop.handle.start.overview")
         XCTAssertTrue(start.waitForExistence(timeout: 30), app.debugDescription)
 
         let rulers = app.descendants(matching: .any).matching(

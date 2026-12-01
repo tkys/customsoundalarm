@@ -58,11 +58,9 @@
 "waveform_loading" = "Generating waveform...";
 "crop_and_save" = "Add Selection";
 "import_whole_audio" = "Add Entire File";
-"crop_hint_footer" = "Drag the upper waveform for rough positioning, the lower zoomed waveform for fine adjustment.";
 "time_start" = "Start";
 "time_end" = "End";
 "time_length" = "Length";
-"time_total" = "Total";
 
 /* Discard confirmation (#82) */
 "close" = "Close";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "So it rings, even on silent";
 "onb.continue" = "Continue";
 "onb.source.title" = "Where's the sound you love?";
-"onb.source.video" = "From a video";
-"onb.source.audio" = "From an audio file";
-"onb.source.preset" = "Try a built-in sound";
+"onb.source.video" = "Videos in Photos";
+"onb.source.audio" = "Audio in Files";
+"onb.source.preset" = "Try an app sound";
 "onb.later" = "Later";
 
 /* Trial ring (#109) */

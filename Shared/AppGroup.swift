@@ -553,6 +553,16 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト・スクショ用: 音を選ぶ画面から、同梱の音で取り込みを開く（DEBUGのみ・#357）。
+    /// 取り込みを保存したあと、音を選ぶ画面を閉じて編集画面へ戻る流れを再現する。
+    static var isUITestSoundChoiceImport: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-sound-choice-import")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト用: 長い音声（120秒）で波形クロップ画面を開く（DEBUGのみ・#303）。
     /// 選択範囲がズーム窓（最大60秒）より広い状態を再現するために使う。
     static var isUITestLongCrop: Bool {

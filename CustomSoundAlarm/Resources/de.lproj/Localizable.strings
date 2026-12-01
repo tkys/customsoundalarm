@@ -58,11 +58,9 @@
 "waveform_loading" = "Wellenform wird erzeugt…";
 "crop_and_save" = "Auswahl hinzufügen";
 "import_whole_audio" = "Ganze Datei hinzufügen";
-"crop_hint_footer" = "Zieh die obere Wellenform für die grobe Position, die untere vergrößerte für die Feinjustierung.";
 "time_start" = "Start";
 "time_end" = "Ende";
 "time_length" = "Länge";
-"time_total" = "Gesamt";
 
 /* Discard confirmation (#82) */
 "close" = "Schließen";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Damit er auch im Stummmodus klingelt";
 "onb.continue" = "Fortfahren";
 "onb.source.title" = "Woher kommt dein Lieblingston?";
-"onb.source.video" = "Aus einem Video";
-"onb.source.audio" = "Aus einer Audiodatei";
-"onb.source.preset" = "Eingebauten Ton testen";
+"onb.source.video" = "Videos in Fotos";
+"onb.source.audio" = "Audio in Dateien";
+"onb.source.preset" = "App-Sound testen";
 "onb.later" = "Später";
 
 /* Trial ring (#109) */

@@ -53,6 +53,13 @@ struct AudioCropView: View {
     // プレビュー再生
     @State private var previewer = TrimPreviewer()
 
+    /// 画面の空きを拡大波形に回すぶんの高さ（#357）
+    @State private var zoomExtraHeight: CGFloat = 0
+    @State private var zoomFillViewportHeight: CGFloat = 0
+    @State private var zoomFillContentHeight: CGFloat = 0
+    /// 最初の測定では動きを付けない（#357）
+    @State private var didMeasureZoomFill = false
+
     var body: some View {
         VStack(spacing: 0) {
             // 波形エリア（画面幅いっぱい・#80-1）。フォームの体裁を使わない
@@ -66,7 +73,8 @@ struct AudioCropView: View {
                             duration: duration,
                             maxRange: max(duration, 1),  // 音声は無上限（v1.5.0）
                             previewer: previewer,
-                            playURL: source.url
+                            playURL: source.url,
+                            zoomExtraHeight: zoomExtraHeight
                         )
                     } else {
                         HStack(spacing: 8) {
@@ -79,8 +87,13 @@ struct AudioCropView: View {
                         .frame(height: 120)
                     }
 
-                    // 再生 / 停止（選択範囲をくり返し鳴らす・#303）
-                    Button {
+                    // 再生 / 停止と長さ（選択範囲をくり返し鳴らす・#303 / #357）
+                    CropPlaybackRow(
+                        isPlaying: previewer.isPlaying,
+                        isEnabled: duration > 0,
+                        length: endTime - startTime,
+                        previewAccessibilityIdentifier: "audioCrop.preview"
+                    ) {
                         if previewer.isPlaying {
                             previewer.stop()
                         } else {
@@ -91,34 +104,30 @@ struct AudioCropView: View {
                                 from: previewer.resumeTime(in: range)
                             )
                         }
-                    } label: {
-                        Image(systemName: previewer.isPlaying ? "stop.fill" : "play.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .frame(width: 40, height: 40)
-                            .background(
-                                Circle().fill(Color.actionText.opacity(0.14))
-                            )
-                            .foregroundStyle(previewer.isPlaying ? Color.red : Color.actionText)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(duration <= 0)
-                    .accessibilityLabel(previewer.isPlaying ? String(localized: "stop") : String(localized: "preview_selection"))
-                    .accessibilityIdentifier("audioCrop.preview")
 
                     // 変換後サイズの見積りと警告（#79-8）
                     sizeEstimateRow
                         .padding(.horizontal, 20)
-
-                    Text("crop_hint_footer")
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
                 }
                 .padding(.top, 8)
                 .padding(.bottom, 12)
+                // 中身の高さ（足した高さを含む・#357）
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    zoomFillContentHeight = height
+                    updateZoomFill()
+                }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // ScrollView の見えている高さ（#357）
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { height in
+                zoomFillViewportHeight = height
+                updateZoomFill()
+            }
 
             Spacer(minLength: 0)
 
@@ -197,6 +206,29 @@ struct AudioCropView: View {
     }
 
     // MARK: - State
+
+    /// 画面の空きを拡大波形に回す（#357）。
+    /// 中身の高さには足した分が含まれるので、引いて自然な高さに戻してから計算する。
+    private func updateZoomFill() {
+        guard duration > 0, zoomFillViewportHeight > 0, zoomFillContentHeight > 0 else { return }
+        let target = CropZoomFill.extraHeight(
+            viewportHeight: zoomFillViewportHeight,
+            contentHeight: zoomFillContentHeight,
+            currentExtraHeight: zoomExtraHeight
+        )
+        if !didMeasureZoomFill {
+            // 最初の表示では動かさない（#357）
+            didMeasureZoomFill = true
+            if abs(target - zoomExtraHeight) >= 0.5 {
+                zoomExtraHeight = target
+            }
+            return
+        }
+        guard abs(target - zoomExtraHeight) >= 0.5 else { return }
+        withAnimation(.smooth) {
+            zoomExtraHeight = target
+        }
+    }
 
     private var canSave: Bool {
         duration > 0 && endTime > startTime && !soundName.isEmpty

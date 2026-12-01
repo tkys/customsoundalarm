@@ -8,6 +8,8 @@ struct AlarmSoundChoiceView: View {
     @Binding var volumeBoostedFileName: String?
     /// 無音のアラームを直すときなど、選んだ瞬間に閉じたい画面用（#256）
     var onSelection: ((AlarmSound?, UUID?) -> Void)?
+    /// 取り込みを保存してこの画面を閉じたあと（#357）。編集画面で音の行を光らせる。
+    var onImportedAndReturned: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @State private var store = PlaylistStore.shared
@@ -16,6 +18,10 @@ struct AlarmSoundChoiceView: View {
     @State private var editingPlaylist: Playlist?
     @State private var showingNewPlaylist = false
     @State private var musicLibrary = MusicLibraryImportController()
+    /// 取り込みの保存まで終わり、シートが閉じたら編集画面へ戻る（#357）
+    @State private var returnsAfterImport = false
+    /// 取り込みで保存した音（#357）。無音を直す画面では、これを選んだ扱いにする。
+    @State private var importedSound: AlarmSound?
 
     private var importedCount: Int {
         SoundPickerLogic.mySounds(in: soundStore.sounds).count
@@ -35,7 +41,23 @@ struct AlarmSoundChoiceView: View {
                     onSelection?(sound, nil)
                 },
                 middle: AnyView(playlistSectionView),
-                volumeBoostedFileName: $volumeBoostedFileName
+                volumeBoostedFileName: $volumeBoostedFileName,
+                // 取り込みのシートが閉じきってから、この画面を閉じて編集画面へ戻る（#357）
+                onImportFlowDismissed: {
+                    guard returnsAfterImport else { return }
+                    if let onSelection, let importedSound {
+                        // 無音を直す画面は、選んだ時点で親が閉じる（#256）。
+                        // ここで dismiss も呼ぶと二重に閉じるので、渡すだけにする。
+                        onSelection(importedSound, nil)
+                    } else {
+                        dismiss()
+                    }
+                },
+                onImportedSound: { sound in
+                    // 保存したときだけ「戻る予定」を立てる。キャンセルでは立てない。
+                    returnsAfterImport = true
+                    importedSound = sound
+                }
             )
         }
         .accessibilityIdentifier("alarmSoundChoice.root")
@@ -47,6 +69,11 @@ struct AlarmSoundChoiceView: View {
             // 画面を閉じたら試し聴きを止める（#196）
             if SoundPreviewLogic.shouldStop(playingFileName: audioPlayer.playingFileName) {
                 audioPlayer.stop()
+            }
+            // 取り込みから戻ったときは、編集画面の遷移が終わってから音の行を光らせる（#357）
+            if returnsAfterImport {
+                returnsAfterImport = false
+                onImportedAndReturned?()
             }
         }
         .onChange(of: selectedSound?.id) { _, newValue in

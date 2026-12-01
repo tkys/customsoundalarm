@@ -58,11 +58,9 @@
 "waveform_loading" = "正在生成波形…";
 "crop_and_save" = "添加所选片段";
 "import_whole_audio" = "添加整个文件";
-"crop_hint_footer" = "拖动上方波形大致定位，拖动下方放大波形精细调整。";
 "time_start" = "开始";
 "time_end" = "结束";
 "time_length" = "时长";
-"time_total" = "总计";
 
 /* Discard confirmation (#82) */
 "close" = "关闭";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "静音模式下也会响";
 "onb.continue" = "继续";
 "onb.source.title" = "你喜欢的声音在哪里？";
-"onb.source.video" = "来自视频";
-"onb.source.audio" = "来自音频文件";
-"onb.source.preset" = "试试内置声音";
+"onb.source.video" = "“照片”中的视频";
+"onb.source.audio" = "“文件”中的音频";
+"onb.source.preset" = "试试 App 内的声音";
 "onb.later" = "稍后";
 
 /* Trial ring (#109) */

@@ -32,7 +32,8 @@ final class OnboardingUITests: XCTestCase {
             springboard.buttons["Allow Once"].tap()
             return
         }
-        app.tap()
+        // 何も出ていないときは触らない。許可が既にあると続行で場面4へ進むため、
+        // 画面中央のタップが取り込み元の行に当たってしまう（#357）。
     }
 
     private func findElement(identifier: String) -> XCUIElement {
@@ -48,7 +49,7 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["onboarding.continue"].waitForExistence(timeout: 5))
         app.buttons["onboarding.continue"].tap()
         handlePermissionAlertIfPresent()
-        XCTAssertTrue(app.buttons["onboarding.source.video"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding.source.video"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
     func testTabBarHiddenDuringOnboarding() {
@@ -58,6 +59,26 @@ final class OnboardingUITests: XCTestCase {
             app.tabBars.count,
             0,
             "ナイトモードと同じく、オンボ中はタブを隠す"
+        )
+    }
+
+    /// #357: オンボーディング中は一覧の上のバーも隠し、押せる所をオンボの中だけにする。
+    func testNavigationBarButtonsHiddenDuringOnboarding() {
+        app.launch()
+        XCTAssertTrue(app.buttons["onboarding.next"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["alarmList.settings"].exists, "設定はオンボ中に出さない")
+        XCTAssertFalse(app.buttons["alarmList.add"].exists, "追加はオンボ中に出さない")
+
+        goToSourceList()
+        app.buttons["onboarding.later"].tap()
+
+        XCTAssertTrue(
+            app.buttons["alarmList.add"].waitForExistence(timeout: 10),
+            "オンボが終わったら追加を出す: \(app.debugDescription)"
+        )
+        XCTAssertTrue(
+            app.buttons["alarmList.settings"].waitForExistence(timeout: 5),
+            "オンボが終わったら設定を出す: \(app.debugDescription)"
         )
     }
 

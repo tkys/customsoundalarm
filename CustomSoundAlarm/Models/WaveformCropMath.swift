@@ -362,6 +362,38 @@ enum WaveformCropMath {
         return min(max(x, 0), max(0, barWidth - labelWidth))
     }
 
+    /// 目盛りの線のX位置（#357）。波形の同じ時刻を指す位置（つまみ・再生位置と同じ `zoomX`）。
+    static func rulerTickX(for time: Double, width: Double, window: CropWindow) -> Double {
+        zoomX(for: time, width: width, window: window)
+    }
+
+    /// 目盛り数字の左端（#357）。
+    /// 数字の中心が線（`tickX`）に来るように置き、両端だけ内側へ寄せる。
+    static func rulerLabelLeadingX(
+        tickX: Double,
+        barWidth: Double,
+        labelWidth: Double
+    ) -> Double {
+        clampedRulerX(
+            x: tickX - labelWidth / 2,
+            barWidth: barWidth,
+            labelWidth: labelWidth
+        )
+    }
+
+    /// 目盛り数字の中心（#357）。線と一致するか（両端の寄せを見るか）の判定に使う。
+    static func rulerLabelCenterX(
+        tickX: Double,
+        barWidth: Double,
+        labelWidth: Double
+    ) -> Double {
+        rulerLabelLeadingX(
+            tickX: tickX,
+            barWidth: barWidth,
+            labelWidth: labelWidth
+        ) + labelWidth / 2
+    }
+
     /// 目盛りの時刻一覧（0 から step 刻み、span 以下）
     static func rulerTimes(span: Double, step: Double) -> [Double] {
         guard span > 0, step > 0 else { return [] }
@@ -443,5 +475,38 @@ enum WaveformCropMath {
             result[i] = peakLevel
         }
         return result
+    }
+}
+// MARK: - 拡大波形の高さ（#357）
+
+/// 画面の空きを拡大波形に回すときの計算。
+///
+/// 切り取り画面は `ScrollView` の中に波形と［再生・長さ］を置き、名前と保存は下に固定する。
+/// 縦に余るときだけ、［再生・長さ］の下に `bottomGap` を残して、残りを拡大波形へ足す。
+enum CropZoomFill {
+    /// ［再生・長さ］の行の下に残す余白（pt）
+    static let bottomGap: CGFloat = 32
+    /// 拡大波形に足す上限（pt）。足したあとの高さは最大 320pt。
+    static let maximumExtraHeight: CGFloat = 140
+
+    /// 足す高さを求める。
+    ///
+    /// - Parameters:
+    ///   - viewportHeight: `ScrollView` の見えている高さ
+    ///   - contentHeight: いまの中身の高さ（**足した高さを含む**）
+    ///   - currentExtraHeight: いま足している高さ
+    /// - Returns: 0〜`maximumExtraHeight`。測れていないときは今の値のまま。
+    static func extraHeight(
+        viewportHeight: CGFloat,
+        contentHeight: CGFloat,
+        currentExtraHeight: CGFloat
+    ) -> CGFloat {
+        guard viewportHeight > 0, contentHeight > 0 else { return currentExtraHeight }
+        // 中身の高さには足した分が含まれるので、引いて「自然な高さ」に戻す。
+        // これで、自分の値で振動しない。
+        let naturalHeight = contentHeight - currentExtraHeight
+        guard naturalHeight > 0 else { return currentExtraHeight }
+        let available = viewportHeight - naturalHeight - bottomGap
+        return min(max(available, 0), maximumExtraHeight)
     }
 }

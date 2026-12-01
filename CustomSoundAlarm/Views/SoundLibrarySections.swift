@@ -37,6 +37,8 @@ struct SoundLibrarySections: View {
     @State private var errorMessage: String?
     @State private var renamingSound: AlarmSound?
     @State private var renameText = ""
+    /// UIテスト用: 音を選ぶ画面から取り込みを開いたか（#357）
+    @State private var didStartUITestImport = false
     @Environment(\.openURL) private var openURL
 
     private var importedSounds: [AlarmSound] {
@@ -62,6 +64,21 @@ struct SoundLibrarySections: View {
         importedSection
             .onAppear {
                 #if DEBUG
+                // スクショ・UIテスト用: 音を選ぶ画面から、同梱の音で取り込みを開く（#357）
+                if AppGroup.isUITestSoundChoiceImport,
+                   isSelecting,
+                   !didStartUITestImport {
+                    didStartUITestImport = true
+                    if let source = Bundle.main.url(
+                        forResource: "PresetMarimba",
+                        withExtension: "caf"
+                    ) {
+                        let url = FileManager.default.temporaryDirectory
+                            .appendingPathComponent("SoundChoiceImport-\(UUID().uuidString).caf")
+                        try? FileManager.default.copyItem(at: source, to: url)
+                        pendingAudio = PendingAudioImport(url: url, name: "Morning")
+                    }
+                }
                 // スクショ用: 取り込めない1行・許可がない1行を出す（#245）
                 if AppGroup.isUITestMusicUnavailable {
                     musicLibrary.showUnavailableForUITest()

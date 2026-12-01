@@ -58,11 +58,9 @@
 "waveform_loading" = "Gerando forma de onda…";
 "crop_and_save" = "Adicionar seleção";
 "import_whole_audio" = "Adicionar arquivo inteiro";
-"crop_hint_footer" = "Arraste a forma de onda de cima para um posicionamento aproximado e a de baixo, ampliada, para o ajuste fino.";
 "time_start" = "Início";
 "time_end" = "Fim";
 "time_length" = "Duração";
-"time_total" = "Total";
 
 /* Discard confirmation (#82) */
 "close" = "Fechar";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Para tocar mesmo no modo silencioso";
 "onb.continue" = "Continuar";
 "onb.source.title" = "De onde vem o som que você ama?";
-"onb.source.video" = "De um vídeo";
-"onb.source.audio" = "De um arquivo de áudio";
-"onb.source.preset" = "Experimentar um som incluído";
+"onb.source.video" = "Vídeos no Fotos";
+"onb.source.audio" = "Áudio no Arquivos";
+"onb.source.preset" = "Testar um som do app";
 "onb.later" = "Mais tarde";
 
 /* Trial ring (#109) */
