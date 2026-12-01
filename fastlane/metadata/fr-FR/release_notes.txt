@@ -1,17 +1,11 @@
-■ « Tester la sonnerie » plus clair
-Un seul bouton affiche « Va bientôt sonner » pendant l'attente et « Sonnerie en cours » pendant la lecture. Vous pouvez aussi tester depuis le bas de « Comment augmenter le volume des alarmes ».
+■ Ajouter « Encore 2 » d’un coup
+Quand tu enregistres une deuxième alarme près d’une autre, un bouton apparaît pour en ajouter deux de plus au même intervalle. Un appui les aligne, et tu peux annuler.
 
-■ Liste des alarmes
-• Après avoir enregistré ou activé une alarme, le temps restant avant la sonnerie s'affiche un court instant.
-• Les heures suivent le réglage 12 h ou 24 h de l'appareil et sont affichées en plus grand.
-• Pendant « Mettre les alarmes en pause », vous voyez d'un coup d'œil quelles alarmes ne sonneront pas. Les alarmes ponctuelles restent activées.
-• La liste se déplace jusqu'à l'alarme ajoutée pour que vous la repériez.
+■ Playlists
+• Après avoir créé une playlist, tu peux choisir tout de suite les alarmes qui l’utilisent.
 
-■ Corrections
-• Correction des alarmes avec « Démarrage en douceur » qui jouaient parfois un autre son, et des sons de plus de 10 minutes dont le volume n'augmentait pas progressivement.
-• Correction du bouton « Essayer » de l'Anti-grasse matinée qui mettait parfois plusieurs minutes à sonner.
-• Correction des poignées de découpage difficiles à saisir quand la sélection occupe toute la largeur.
-• La confirmation à la fermeture de l'éditeur n'apparaît plus que si vous avez modifié quelque chose.
-• Correction d'un cas rare où l'app pouvait se fermer juste après l'ajout d'un son depuis une vidéo.
+■ Autres changements
+• Pendant « Mettre les alarmes en pause », les actions sont maintenant des boutons plus faciles à toucher.
+• Seules les alarmes que tu modifies sont reprogrammées, ce qui allège l’enregistrement et le changement d’alarme.
 
 Merci d'utiliser My Sound Alarm.

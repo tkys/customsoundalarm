@@ -1,4 +1,4 @@
-My Sound Alarm, iPhone için bir alarm uygulaması. Sizi sevdiğiniz şarkının bir bölümüyle veya bir videodaki sesle uyandırır. Alarmları bu uygulamada kurarsınız ve seçtiğiniz bölüm siz durdurana kadar tekrar eder.
+My Sound Alarm, iPhone için bir alarm uygulaması. Sizi sevdiğiniz şarkının bir bölümüyle veya bir videodaki sesle uyandırır. Alarmları bu uygulamada kurarsınız ve seçtiğiniz bölüm siz durdurana kadar tekrar eder. Tekrarlanan bir alarmda, her sabah o bölümden başlar.
 
 ÖZELLİKLER
 
@@ -12,7 +12,7 @@ Videodan ses
 Fotoğraf arşivinizden veya Dosyalar uygulamasından bir video seçin, yalnızca sesi tutun.
 
 Ses dosyalarını aktarın
-MP3, AAC, WAV ve M4A desteklenir. Dosyalar uygulamasından ekleyin veya başka bir uygulamadan Paylaş düğmesiyle gönderin.
+MP3, AAC, WAV ve M4A desteklenir. Dosyalar uygulamasından ekleyin veya başka bir uygulamadan Paylaş düğmesiyle gönderin. Müzik uygulamasındaki şarkılar da iPhone'a indirilmişse aktarılabilir; örneğin CD'den aktarılan veya iTunes Store'dan satın alınan şarkılar.
 
 Sessiz modda çalar
 My Sound Alarm alarmlarını AlarmKit ile kurar; bu, Apple'ın iOS 26'da eklediği alarm altyapısıdır. Saatin yerleşik alarmları gibi kilit ekranında görünür ve sessiz modda ve bir Odak açıkken, My Sound Alarm kapalıyken bile çalar.
@@ -20,8 +20,8 @@ My Sound Alarm alarmlarını AlarmKit ile kurar; bu, Apple'ın iOS 26'da ekledi�
 «Şimdi çal»
 Seçtiğiniz sesi hemen, gerçek bir alarmın ses seviyesinde dinleyin.
 
-Fazla uyuma koruması (Pro, erken erişim)
-Seçtiğiniz saate kadar bir alarmı durdurmadıysanız aynı sesi daha yüksek sesle yeniden çalar. Erken erişim sırasında kullanmaya başlarsanız, resmi sürümden sonra da kullanmaya devam edersiniz.
+Fazla uyuma koruması
+Seçtiğiniz saate kadar bir alarmı durdurmadıysanız aynı sesi daha yüksek sesle yeniden çalar.
 
 Tekrar günleri ve erteleme
 Her alarm için günleri seçin. Erteleme kapalı olabilir veya 1, 2, 5, 9 ya da 10 dakika olarak ayarlanabilir.

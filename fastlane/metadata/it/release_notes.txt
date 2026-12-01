@@ -1,17 +1,11 @@
-■ «Prova la sveglia» più chiaro
-Un solo pulsante mostra «Sta per suonare» mentre aspetti e «Sta suonando» mentre suona. Puoi provare anche dal fondo di «Come aumentare il volume delle sveglie».
+■ Aggiungere «Altri 2» in una volta
+Quando salvi una seconda sveglia vicino a un’altra, appare un pulsante per aggiungerne altre due allo stesso intervallo. Un tocco le allinea e puoi annullare.
 
-■ Elenco delle sveglie
-• Dopo aver salvato o attivato una sveglia, compare per un momento il tempo che manca allo squillo.
-• Gli orari seguono l'impostazione a 12 o 24 ore del dispositivo e sono più grandi.
-• Durante «Metti in pausa le sveglie» vedi subito quali sveglie non suoneranno. Le sveglie singole restano attive.
-• L'elenco scorre fino alla sveglia appena aggiunta, così vedi qual è.
+■ Playlist
+• Dopo aver creato una playlist, puoi scegliere subito quali sveglie la usano.
 
-■ Correzioni
-• Corretto: le sveglie con «Avvio delicato» a volte riproducevano un suono diverso e i suoni oltre i 10 minuti non aumentavano gradualmente di volume.
-• Corretto: «Prova» dell'Anti-sonno a volte impiegava qualche minuto a suonare.
-• Corretto: le maniglie di taglio erano difficili da afferrare quando l'intervallo occupava tutta la larghezza.
-• Chiudendo l'editor, la conferma compare solo se hai modificato qualcosa.
-• Corretto un caso raro in cui l'app poteva chiudersi subito dopo aver aggiunto un suono da un video.
+■ Altre modifiche
+• Durante «Metti in pausa le sveglie», le azioni ora sono pulsanti più facili da toccare.
+• Vengono riprogrammate solo le sveglie che modifichi, quindi salvare e cambiare sveglia è più leggero.
 
 Grazie per usare My Sound Alarm.

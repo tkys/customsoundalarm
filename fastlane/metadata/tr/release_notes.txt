@@ -1,17 +1,11 @@
-■ Zil testi daha anlaşılır
-Tek bir düğme, beklerken alarmın birazdan çalacağını, çalarken de çaldığını gösterir. Alarm sesini artırma rehberinin en altından da test edebilirsiniz.
+■ «2 tane daha» eklemeyi tek seferde yapın
+Bir alarmı diğerine yakın bir saatte kaydettiğinizde, aynı aralıkla iki alarm daha eklemek için bir düğme çıkar. Tek dokunuşla sıralanır ve geri alabilirsiniz.
 
-■ Alarm listesi
-• Bir alarmı kaydettiğinizde veya açtığınızda, çalmasına ne kadar kaldığı kısa bir süre gösterilir.
-• Saatler cihazınızın 12 veya 24 saat ayarına göre ve daha büyük gösterilir.
-• Alarmlar duraklatıldığında hangi alarmların çalmayacağı bir bakışta görülür. Tek seferlik alarmlar açık kalır.
-• Liste yeni eklediğiniz alarma gider, böylece hangisi olduğunu görürsünüz.
+■ Çalma listeleri
+• Bir çalma listesi oluşturduktan sonra hangi alarmların onu kullanacağını hemen seçebilirsiniz.
 
-■ Düzeltmeler
-• Yavaş başlangıç açık alarmların bazen farklı bir ses çalması ve 10 dakikadan uzun seslerin giderek yükselmemesi düzeltildi.
-• Uyuya kalma korumasını denerken çalmanın bazen birkaç dakika sürmesi düzeltildi.
-• Aralık tüm genişliği kapladığında kırpma tutamaçlarının zor tutulması düzeltildi.
-• Düzenleme ekranını kapatırken onay yalnızca bir şeyi değiştirdiyseniz sorulur.
-• Videodan ses ekledikten hemen sonra uygulamanın nadiren kapanabildiği bir durum düzeltildi.
+■ Diğer değişiklikler
+• «Alarmları duraklat» sırasında işlemler artık dokunması daha kolay düğmeler.
+• Yalnızca değiştirdiğiniz alarmlar yeniden planlanır; böylece kaydetmek ve alarm değiştirmek daha hafif olur.
 
 My Sound Alarm'ı kullandığınız için teşekkürler.
