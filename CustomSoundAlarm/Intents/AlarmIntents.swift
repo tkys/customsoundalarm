@@ -1,3 +1,4 @@
+import ActivityKit
 import AppIntents
 import AlarmKit
 
@@ -332,6 +333,33 @@ struct DismissAlarmIntent: LiveActivityIntent {
             hour: hour,
             timestamp: now
         ))
+
+        // 試作（#343 spike）: 止めたあと、60分以内に鳴る残りのアラームを Live Activity に出す。
+        // DismissAlarmIntent はバックグラウンドで動くため、ここから Activity.request が
+        // 通るかを実機で確かめる。失敗してもアラームの停止処理には影響させない。
+        let remainingTimes = AppGroup.savedAlarmEntries
+            .filter { $0.isEnabled && $0.id != stoppedEntry?.id }
+            .compactMap { $0.nextFireDate(from: now) }
+            .filter { $0 > now && $0 <= now.addingTimeInterval(60 * 60) }
+            .sorted()
+        if remainingTimes.isEmpty {
+            SpikeRemainingLALog.append("no remaining")
+        } else {
+            do {
+                let content = ActivityContent(
+                    state: RemainingAlarmsAttributes.ContentState(times: remainingTimes),
+                    staleDate: remainingTimes.last?.addingTimeInterval(60)
+                )
+                let activity = try Activity<RemainingAlarmsAttributes>.request(
+                    attributes: RemainingAlarmsAttributes(),
+                    content: content,
+                    pushType: nil
+                )
+                SpikeRemainingLALog.append("activity \(activity.id)")
+            } catch {
+                SpikeRemainingLALog.append("error \(String(describing: error))")
+            }
+        }
 
         return .result()
     }

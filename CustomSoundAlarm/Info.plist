@@ -28,6 +28,8 @@
 	<string>アラーム音を録音するためにマイクを使用します。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>動画から音声を抽出するためにフォトライブラリを使用します。</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>PostHogAPIKey</key>
 	<string>$(POSTHOG_API_KEY)</string>
 	<key>PostHogDebug</key>

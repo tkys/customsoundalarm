@@ -5,6 +5,7 @@ import SwiftUI
 struct CustomSoundAlarmWidgetBundle: WidgetBundle {
     var body: some Widget {
         AlarmLiveActivity()
+        RemainingAlarmsLiveActivity()
         OpenAlarmListControl()
         AddAlarmControl()
     }
