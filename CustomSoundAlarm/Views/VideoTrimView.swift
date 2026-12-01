@@ -59,6 +59,13 @@ struct VideoImportFlow: View {
     // プレビュー再生
     @State private var previewer = TrimPreviewer()
 
+    /// 画面の空きを拡大波形に回すぶんの高さ（#357）
+    @State private var zoomExtraHeight: CGFloat = 0
+    @State private var zoomFillViewportHeight: CGFloat = 0
+    @State private var zoomFillContentHeight: CGFloat = 0
+    /// 最初の測定では動きを付けない（#357）
+    @State private var didMeasureZoomFill = false
+
     /// 切り出し上限（VideoTrimmerBar と同じ値）
     private let maxRangeSeconds: Double = 600
 
@@ -266,7 +273,8 @@ struct VideoImportFlow: View {
                             duration: videoDuration,
                             maxRange: maxRangeSeconds,
                             previewer: previewer,
-                            playURL: audioURL
+                            playURL: audioURL,
+                            zoomExtraHeight: zoomExtraHeight
                         )
                     } else {
                         // 音声抽出中のプレースホルダ（UIはブロックしない）
@@ -308,8 +316,22 @@ struct VideoImportFlow: View {
                 }
                 .padding(.top, 8)
                 .padding(.bottom, 12)
+                // 中身の高さ（足した高さを含む・#357）
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    zoomFillContentHeight = height
+                    updateZoomFill()
+                }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // ScrollView の見えている高さ（#357）
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { height in
+                zoomFillViewportHeight = height
+                updateZoomFill()
+            }
 
             Spacer(minLength: 0)
 
@@ -339,6 +361,31 @@ struct VideoImportFlow: View {
     }
 
     // MARK: - Actions
+
+    /// 画面の空きを拡大波形に回す（#357）。
+    /// 中身の高さには足した分が含まれるので、引いて自然な高さに戻してから計算する。
+    private func updateZoomFill() {
+        guard extractedAudioURL != nil,
+              zoomFillViewportHeight > 0,
+              zoomFillContentHeight > 0 else { return }
+        let target = CropZoomFill.extraHeight(
+            viewportHeight: zoomFillViewportHeight,
+            contentHeight: zoomFillContentHeight,
+            currentExtraHeight: zoomExtraHeight
+        )
+        if !didMeasureZoomFill {
+            // 最初の表示では動かさない（#357）
+            didMeasureZoomFill = true
+            if abs(target - zoomExtraHeight) >= 0.5 {
+                zoomExtraHeight = target
+            }
+            return
+        }
+        guard abs(target - zoomExtraHeight) >= 0.5 else { return }
+        withAnimation(.smooth) {
+            zoomExtraHeight = target
+        }
+    }
 
     /// duration に応じた初期選択範囲（全長 ≤ 上限なら全体、超えるなら先頭から上限分）
     private func applyFullRange(duration: Double) {

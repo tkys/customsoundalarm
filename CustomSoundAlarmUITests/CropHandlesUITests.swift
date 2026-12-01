@@ -59,6 +59,31 @@ final class CropHandlesUITests: XCTestCase {
         )
     }
 
+    /// #357: 再生ボタンの中心を画面の横の中心に合わせる。長さの数字はボタンの右に出す。
+    func testPlayButtonIsHorizontallyCentered() {
+        launchFullRange()
+
+        let preview = element("audioCrop.preview")
+        XCTAssertTrue(preview.waitForExistence(timeout: 10), app.debugDescription)
+        let screen = app.windows.firstMatch.frame
+        XCTAssertEqual(
+            preview.frame.midX,
+            screen.midX,
+            accuracy: 1,
+            "play button should be centered: \(preview.frame) / \(screen)"
+        )
+
+        // 長さはボタンの右 12pt（数字が変わってもボタンは動かない）
+        let length = element("crop.length")
+        XCTAssertTrue(length.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(
+            length.frame.minX,
+            preview.frame.maxX + 12,
+            accuracy: 1,
+            "length should sit 12pt right of the button: \(length.frame) / \(preview.frame)"
+        )
+    }
+
     /// 2本指のピンチで拡大・縮小でき、選択範囲（開始・終了）は動かない。
     func testPinchZoomsWithoutMovingSelection() {
         launchFullRange()

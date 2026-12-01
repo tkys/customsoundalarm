@@ -26,6 +26,8 @@ struct WaveformCropView: View {
     var previewer: TrimPreviewer?
     /// スクラブ再生対象のURL（音声抽出前などで nil の場合もある）
     var playURL: URL?
+    /// 画面の空きを拡大波形に回すぶんの高さ（#357）。親が測って渡す。
+    var zoomExtraHeight: CGFloat = 0
 
     /// 下段描画用の全体サンプル（非同期ロード・UI非ブロック）
     @State private var samples: [Float]?
@@ -80,7 +82,10 @@ struct WaveformCropView: View {
 
     // 最大の文字サイズでは、目盛りに高さを譲る（#237 / #357）
     private var overviewHeight: CGFloat { dynamicTypeSize.isAccessibilitySize ? 48 : 72 }
-    private var zoomHeight: CGFloat { dynamicTypeSize.isAccessibilitySize ? 130 : 180 }
+    /// 拡大波形の高さ。画面の空き（zoomExtraHeight）を足す（#357）。
+    private var zoomHeight: CGFloat {
+        (dynamicTypeSize.isAccessibilitySize ? 130 : 180) + zoomExtraHeight
+    }
     /// つまみの見た目（#292）。枠の左右の辺そのもの。
     private let handleWidth: CGFloat = 16
     /// つまみの当たり判定。見た目 16pt の内側へ広げる（Apple の指針の最低 44pt）。
@@ -568,7 +573,8 @@ struct WaveformCropView: View {
                 Rectangle()
                     .fill(Color.secondary.opacity(0.6))
                     .frame(width: 1, height: 4)
-                    .offset(x: x)
+                    // 線の中心を時刻の位置に合わせる（#357）
+                    .offset(x: x - 0.5)
                     .allowsHitTesting(false)
             }
             HStack(spacing: 8) {
@@ -606,20 +612,24 @@ struct WaveformCropView: View {
 
         return ZStack(alignment: .topLeading) {
             ForEach(times, id: \.self) { t in
-                let tickX = WaveformCropMath.zoomX(for: t, width: width, window: zoomWindow)
-                // ラベル中心 = ティック位置。両端ではみ出す分だけ内側にクランプ
-                let labelCenter = WaveformCropMath.clampedRulerX(
-                    x: tickX - labelWidth / 2,
+                let tickX = WaveformCropMath.rulerTickX(
+                    for: t,
+                    width: width,
+                    window: zoomWindow
+                )
+                // 数字は中心が線に来るように置き、両端ではみ出す分だけ内側に寄せる（#357）
+                let labelLeading = WaveformCropMath.rulerLabelLeadingX(
+                    tickX: tickX,
                     barWidth: width,
                     labelWidth: labelWidth
-                ) + labelWidth / 2
+                )
 
-                ZStack(alignment: .top) {
-                    // ティック: 時刻位置に正確に
+                ZStack(alignment: .topLeading) {
+                    // ティック: 時刻位置に正確に。幅1ptの中心を tickX に合わせる（#357）
                     Rectangle()
                         .fill(Color.secondary.opacity(0.6))
                         .frame(width: 1, height: 4)
-                        .offset(x: tickX)
+                        .offset(x: tickX - 0.5)
                     // ラベル: ティックの下・中心合わせ（両端でクランプ済み）
                     Text(WaveformCropMath.formatTime(t))
                         .font(.caption)
@@ -627,7 +637,7 @@ struct WaveformCropView: View {
                         .foregroundStyle(Color.textSecondary)
                         .fixedSize()
                         .frame(width: labelWidth, alignment: .center)
-                        .offset(x: labelCenter - labelWidth / 2, y: 6)
+                        .offset(x: labelLeading, y: 6)
                         .accessibilityIdentifier("crop.ruler.\(WaveformCropMath.formatTime(t))")
                 }
             }
@@ -1053,27 +1063,30 @@ struct CropPlaybackRow: View {
     let onToggle: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button(action: onToggle) {
-                Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(width: 44, height: 44)
-                    .background(
-                        Circle().fill(Color.actionText.opacity(0.14))
-                    )
-                    .foregroundStyle(isPlaying ? Color.red : Color.actionText)
-            }
-            .buttonStyle(.plain)
-            .disabled(!isEnabled)
-            .accessibilityLabel(
-                isPlaying ? String(localized: "stop") : String(localized: "preview_selection")
-            )
-            .accessibilityIdentifier(previewAccessibilityIdentifier ?? "crop.preview")
-
+        // 再生ボタンの中心を画面の横の中心に合わせる（#357）。
+        // 長さはボタンの右 12pt に置き、数字の幅が変わってもボタンは動かさない。
+        Button(action: onToggle) {
+            Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .background(
+                    Circle().fill(Color.actionText.opacity(0.14))
+                )
+                .foregroundStyle(isPlaying ? Color.red : Color.actionText)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityLabel(
+            isPlaying ? String(localized: "stop") : String(localized: "preview_selection")
+        )
+        .accessibilityIdentifier(previewAccessibilityIdentifier ?? "crop.preview")
+        .overlay(alignment: .leading) {
             Text(WaveformCropMath.formatTime(length))
                 .font(.subheadline)
                 .monospacedDigit()
                 .foregroundStyle(Color.textSecondary)
+                .fixedSize()
+                .offset(x: 44 + 12)
                 .accessibilityLabel(Text("time_length"))
                 .accessibilityValue(Text(WaveformCropMath.formatTime(length)))
                 .accessibilityIdentifier("crop.length")

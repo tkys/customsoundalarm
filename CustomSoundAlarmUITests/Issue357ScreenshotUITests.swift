@@ -100,6 +100,27 @@ final class Issue357ScreenshotUITests: XCTestCase {
         save(dir, "import-return-c")
     }
 
+    /// iPhone SE（第3世代）の音声の切り取り。空きがないので拡大波形は伸びない。
+    func testCaptureSEAudio() throws {
+        guard let dir = ProcessInfo.processInfo.environment["ISSUE357_SE_SHOT_DIR"] else {
+            throw XCTSkip("ISSUE357_SE_SHOT_DIR が無い")
+        }
+        let audio = URL(fileURLWithPath: dir).appendingPathComponent("audio.m4a")
+        launch([
+            "-uitest-open-add-alarm",
+            "-uitest-open-waveform-crop",
+            "-uitestCropPath", audio.path,
+            "-uitestCropName", "Morning",
+            "-uitest-force-light"
+        ])
+        XCTAssertTrue(
+            element("crop.handle.start.overview").waitForExistence(timeout: 30),
+            app.debugDescription
+        )
+        settle(10)
+        save(dir, "crop-audio-se")
+    }
+
     // MARK: - Helpers
 
     private func launch(_ arguments: [String]) {
