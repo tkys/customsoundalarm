@@ -1,17 +1,11 @@
-■ «Probar la alarma» más claro
-Un solo botón muestra «Sonará en breve» mientras esperas y «Sonando ahora» mientras suena. También puedes probar desde el final de «Cómo subir el volumen de las alarmas».
+■ Añadir «2 más» de una vez
+Cuando guardas una segunda alarma cerca de otra, aparece un botón para añadir dos más con el mismo intervalo. Con un toque quedan colocadas, y puedes deshacerlo.
 
-■ Lista de alarmas
-• Al guardar o activar una alarma, se muestra un momento el tiempo que falta para que suene.
-• Las horas siguen el ajuste de 12 o 24 horas del dispositivo y se muestran más grandes.
-• Durante «Pausar alarmas», se ve de un vistazo qué alarmas no sonarán. Las alarmas de una sola vez siguen activadas.
-• La lista se desplaza hasta la alarma que acabas de añadir para que veas cuál es.
+■ Listas
+• Después de crear una lista, puedes elegir enseguida qué alarmas la usan.
 
-■ Correcciones
-• Se corrigió que las alarmas con «Inicio suave» a veces sonaran con otro sonido y que los sonidos de más de 10 minutos no subieran de volumen poco a poco.
-• Se corrigió que «Probar» de la Protección contra quedarse dormido a veces tardara unos minutos en sonar.
-• Se corrigió que los tiradores de recorte fueran difíciles de agarrar cuando el rango ocupa todo el ancho.
-• Al cerrar el editor, la confirmación solo aparece si cambiaste algo.
-• Se corrigió un caso poco frecuente en que la app podía cerrarse justo después de añadir un sonido desde un video.
+■ Otros cambios
+• Durante «Pausar alarmas», las acciones ahora son botones más fáciles de pulsar.
+• Solo se programan de nuevo las alarmas que cambias, así que guardar y cambiar de alarma es más ligero.
 
 Gracias por usar My Sound Alarm.

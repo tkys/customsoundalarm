@@ -1,4 +1,4 @@
-My Sound Alarm es una app de despertador para iPhone que te despierta con tu parte favorita de una canción o el sonido de un vídeo. Configuras tus alarmas en esta app, y la parte que elijas se repite hasta que la detengas.
+My Sound Alarm es una app de despertador para iPhone que te despierta con tu parte favorita de una canción o el sonido de un vídeo. Configuras tus alarmas en esta app, y la parte que elijas se repite hasta que la detengas. Con una alarma repetida, empieza desde esa parte cada mañana.
 
 FUNCIONES
 
@@ -12,21 +12,19 @@ El sonido de un vídeo
 Elige un vídeo de tu fototeca o de la app Archivos y quédate solo con el sonido. Un vídeo de un viaje o la voz de tu familia o tu mascota pueden ser el sonido de tu alarma.
 
 Importa archivos de audio
-MP3, AAC, WAV y M4A. Añádelos desde la app Archivos o envíalos desde otra app con el botón Compartir.
+MP3, AAC, WAV y M4A. Añádelos desde la app Archivos o envíalos desde otra app con el botón Compartir. También puedes importar canciones de la app Música si están descargadas en el iPhone, como las importadas de un CD o compradas en el iTunes Store.
 
 Suena en modo silencio
 My Sound Alarm programa sus alarmas con AlarmKit, el sistema de alarmas que Apple añadió en iOS 26. Aparecen en la pantalla bloqueada como las de la app Reloj integrada y suenan en modo silencio y con un modo de concentración activado, incluso con My Sound Alarm cerrada.
 
-Protección contra quedarse dormido (Pro, acceso anticipado)
+Protección contra quedarse dormido
 Si no has detenido una alarma a la hora que elijas, vuelve a sonar con el mismo sonido, más fuerte.
 
-Listas (Pro, acceso anticipado)
+Listas
 Agrupa tus sonidos y hazlos sonar en orden, en aleatorio o con una canción al azar. Elige también cómo se unen las canciones: con un fundido o un fundido cruzado.
 
-Inicio suave (Pro, acceso anticipado)
+Inicio suave
 La alarma empieza bajo y sube de volumen durante 5, 15 o 30 segundos.
-
-Si empiezas a usar estas funciones Pro durante el acceso anticipado, las conservas después del lanzamiento oficial.
 
 Tus sonidos de un vistazo
 Cada alarma muestra una imagen de tu vídeo o la portada de tu archivo de audio.

@@ -1,4 +1,4 @@
-My Sound Alarm je aplikace budíku pro iPhone, která tě probudí oblíbenou částí písničky nebo zvukem z videa. Budíky nastavuješ v této aplikaci a vybraná část se opakuje, dokud ji nevypneš.
+My Sound Alarm je aplikace budíku pro iPhone, která tě probudí oblíbenou částí písničky nebo zvukem z videa. Budíky nastavuješ v této aplikaci a vybraná část se opakuje, dokud ji nevypneš. U opakovaného budíku to začne od tohoto místa každé ráno.
 
 FUNKCE
 
@@ -12,21 +12,19 @@ Zvuk z videa
 Vyber video z knihovny fotek nebo z aplikace Soubory a nech si jen zvuk. Video z cesty nebo hlas rodiny či mazlíčka se může stát zvukem budíku.
 
 Import zvukových souborů
-MP3, AAC, WAV a M4A. Přidej je z aplikace Soubory, nebo je pošli z jiné aplikace tlačítkem Sdílet.
+MP3, AAC, WAV a M4A. Přidej je z aplikace Soubory, nebo je pošli z jiné aplikace tlačítkem Sdílet. Písničky z aplikace Hudba můžeš importovat také, pokud jsou stažené v iPhonu, třeba písničky importované z CD nebo koupené v iTunes Store.
 
 Zvoní v tichém režimu
 My Sound Alarm plánuje své budíky přes AlarmKit, systém budíků, který Apple přidal v iOS 26. Zobrazují se na zamčené obrazovce jako budíky z vestavěné aplikace Hodiny a zvoní v tichém režimu i při zapnutém režimu soustředění, i když je My Sound Alarm zavřená.
 
-Ochrana proti zaspání (Pro, předběžný přístup)
+Ochrana proti zaspání
 Pokud budík do zvolené doby nevypneš, přehraje stejný zvuk znovu a hlasitěji.
 
-Playlisty (Pro, předběžný přístup)
+Playlisty
 Seskup své zvuky a pouštěj je popořadě, náhodně nebo jako jednu náhodnou skladbu. Zvol také, jak na sebe skladby navazují: se ztlumením nebo s crossfadem.
 
-Jemný start (Pro, předběžný přístup)
+Jemný start
 Budík začne potichu a během 5, 15 nebo 30 sekund zesílí.
-
-Pokud začneš tyto funkce Pro používat během předběžného přístupu, zůstanou ti i po oficiálním vydání.
 
 Tvoje zvuky na první pohled
 Každý budík ukazuje záběr z videa nebo obal zvukového souboru.

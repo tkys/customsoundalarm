@@ -1,4 +1,4 @@
-My Sound Alarm est une app de réveil pour iPhone qui te réveille avec ton passage préféré d’une chanson ou le son d’une vidéo. Tu règles tes alarmes dans cette app, et le passage choisi se répète jusqu’à ce que tu l’arrêtes.
+My Sound Alarm est une app de réveil pour iPhone qui te réveille avec ton passage préféré d’une chanson ou le son d’une vidéo. Tu règles tes alarmes dans cette app, et le passage choisi se répète jusqu’à ce que tu l’arrêtes. Avec une alarme répétée, elle démarre à ce passage chaque matin.
 
 FONCTIONS
 
@@ -12,21 +12,19 @@ Le son d’une vidéo
 Choisis une vidéo de ta photothèque ou de l’app Fichiers et garde seulement le son. Une vidéo de voyage, la voix de tes proches ou de ton animal peut devenir ton son d’alarme.
 
 Import de fichiers audio
-MP3, AAC, WAV et M4A. Ajoute-les depuis l’app Fichiers, ou envoie-les depuis une autre app avec le bouton Partager.
+MP3, AAC, WAV et M4A. Ajoute-les depuis l’app Fichiers, ou envoie-les depuis une autre app avec le bouton Partager. Tu peux aussi importer des morceaux de l'app Musique s'ils sont téléchargés sur l'iPhone, par exemple des morceaux importés d'un CD ou achetés sur l'iTunes Store.
 
 Sonne en mode silencieux
 My Sound Alarm programme ses alarmes avec AlarmKit, le système d’alarmes ajouté par Apple dans iOS 26. Elles s’affichent sur l’écran verrouillé comme celles de l’app Horloge intégrée et sonnent en mode silencieux et quand un mode de concentration est activé, même quand My Sound Alarm est fermée.
 
-Anti-grasse matinée (Pro, accès anticipé)
+Anti-grasse matinée
 Si tu n’as pas arrêté une alarme à l’heure choisie, elle rejoue le même son, plus fort.
 
-Playlists (Pro, accès anticipé)
+Playlists
 Regroupe tes sons et fais-les sonner dans l’ordre, en aléatoire ou un titre au hasard. Choisis aussi l’enchaînement entre les titres : un fondu ou un fondu enchaîné.
 
-Démarrage en douceur (Pro, accès anticipé)
+Démarrage en douceur
 L’alarme commence doucement et monte en volume sur 5, 15 ou 30 secondes.
-
-Si tu commences à utiliser ces fonctions Pro pendant l’accès anticipé, tu les gardes après la sortie officielle.
 
 Tes sons en un coup d’œil
 Chaque alarme affiche une image de ta vidéo ou l’illustration de ton fichier audio.

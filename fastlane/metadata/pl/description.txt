@@ -1,4 +1,4 @@
-My Sound Alarm to aplikacja-budzik na iPhone’a, która budzi cię ulubionym fragmentem piosenki albo dźwiękiem z wideo. Budziki ustawiasz w tej aplikacji, a wybrany fragment powtarza się, dopóki go nie wyłączysz.
+My Sound Alarm to aplikacja-budzik na iPhone’a, która budzi cię ulubionym fragmentem piosenki albo dźwiękiem z wideo. Budziki ustawiasz w tej aplikacji, a wybrany fragment powtarza się, dopóki go nie wyłączysz. W przypadku powtarzanego budzika dzwoni od tego fragmentu każdego ranka.
 
 FUNKCJE
 
@@ -12,21 +12,19 @@ Dźwięk z wideo
 Wybierz wideo z biblioteki zdjęć lub z aplikacji Pliki i zostaw sam dźwięk. Film z podróży albo głos rodziny czy zwierzaka może stać się dźwiękiem budzika.
 
 Import plików audio
-MP3, AAC, WAV i M4A. Dodaj je z aplikacji Pliki albo wyślij z innej aplikacji przyciskiem Udostępnij.
+MP3, AAC, WAV i M4A. Dodaj je z aplikacji Pliki albo wyślij z innej aplikacji przyciskiem Udostępnij. Utwory z aplikacji Muzyka też można importować, jeśli są pobrane na iPhone'a, na przykład utwory zaimportowane z płyty CD lub kupione w iTunes Store.
 
 Dzwoni w trybie cichym
 My Sound Alarm planuje swoje budziki przez AlarmKit, system budzików dodany przez Apple w iOS 26. Pojawiają się na ekranie blokady jak budziki z wbudowanej aplikacji Zegar i dzwonią w trybie cichym i przy włączonym trybie skupienia, nawet gdy My Sound Alarm jest zamknięta.
 
-Ochrona przed zaspaniem (Pro, wczesny dostęp)
+Ochrona przed zaspaniem
 Jeśli nie wyłączysz budzika do wybranej godziny, odtworzy ten sam dźwięk ponownie, głośniej.
 
-Playlisty (Pro, wczesny dostęp)
+Playlisty
 Zbierz swoje dźwięki i odtwarzaj je po kolei, losowo lub jako jeden losowy utwór. Wybierz też, jak utwory przechodzą jeden w drugi: z wyciszeniem lub z przenikaniem.
 
-Łagodny start (Pro, wczesny dostęp)
+Łagodny start
 Budzik zaczyna cicho i zgłaśnia się przez 5, 15 lub 30 sekund.
-
-Jeśli zaczniesz korzystać z tych funkcji Pro we wczesnym dostępie, zachowasz je po oficjalnym wydaniu.
 
 Twoje dźwięki na pierwszy rzut oka
 Każdy budzik pokazuje kadr z wideo albo okładkę pliku audio.
