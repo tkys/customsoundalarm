@@ -701,4 +701,49 @@ extension AlarmSchedulerSkipTests {
             #expect(AppGroup.pendingShuffleRefreshEntryIDs == [oneTime.id])
         }
     }
+
+    /// プレイリスト（シャッフル）のアラームは、起動の同期を2回続けても
+    /// 2回目は予約0・取り消し0になる（#351）。
+    @Test
+    func launchSyncWithShufflePlaylistDoesNotScheduleAgain() async throws {
+        try await withCleanState {
+            let playlist = PlaylistStore.shared.add(
+                name: "launch-shuffle-\(UUID().uuidString)",
+                tracks: [
+                    PlaylistTrack(soundFileName: "PresetMarimba.caf"),
+                    PlaylistTrack(soundFileName: "PresetBell.caf"),
+                    PlaylistTrack(soundFileName: "PresetCrescendo.caf"),
+                    PlaylistTrack(soundFileName: "PresetBeep.caf")
+                ],
+                playOrder: .shuffle
+            )
+            defer { PlaylistStore.shared.remove(id: playlist.id) }
+            let entry = AlarmEntry(
+                hour: 7,
+                minute: 0,
+                isEnabled: true,
+                label: "launch-shuffle",
+                repeatWeekdays: [1, 2, 3, 4, 5, 6, 7],
+                playlistID: playlist.id
+            )
+            let fake = RecordingAlarmManager()
+            let scheduler = AlarmScheduler(manager: fake)
+            scheduler.syncDebounceMilliseconds = 0
+            AppGroup.alarmSyncLog = []
+
+            scheduler.syncAlarms([entry], trigger: .launch)
+            await scheduler.waitForPendingSync()
+            let first = try #require(AppGroup.alarmSyncLog.last)
+            #expect(first.scheduledCount > 0, "最初の起動では登録する")
+
+            // 起動し直しに相当する: 保存済みのキャッシュを読み直す
+            PlaylistRenderService.shared.reloadCache()
+            scheduler.syncAlarms([entry], trigger: .launch)
+            await scheduler.waitForPendingSync()
+            let second = try #require(AppGroup.alarmSyncLog.last)
+            #expect(second.scheduledCount == 0, "2回目の起動では予約しない")
+            #expect(second.cancelledCount == 0, "2回目の起動では取り消さない")
+            #expect(second.changedCount == 0)
+        }
+    }
 }

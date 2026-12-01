@@ -630,8 +630,8 @@ struct CustomSoundAlarmApp: App {
                         SoundKindAnalysisService.shared.resumeIfNeeded()
                     }
 
-                    // プレイリスト書き出しの計測フックと、起動時のシャッフル順更新（#151）
-                    PlaylistRenderService.shared.beginNewSession()
+                    // プレイリスト書き出しの計測フック（#151）。
+                    // 曲順は起動では変えない（止めたあとの作り直しだけ・#351）。
                     PlaylistRenderService.shared.onRenderFailed = { failure in
                         AnalyticsService.shared.capture(.playlistRenderFailed(
                             reason: failure.reason,
