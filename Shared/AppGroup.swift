@@ -553,6 +553,16 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト・スクショ用: シミュレータでも試しに鳴らすを登録する（DEBUGのみ・#358）。
+    /// 通常は SpringBoard が落ちるため登録しない。バーの見た目を撮るときだけ使う。
+    static var isUITestAllowSimulatorTestRing: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-allow-simulator-test-ring")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト・スクショ用: 音を選ぶ画面から、同梱の音で取り込みを開く（DEBUGのみ・#357）。
     /// 取り込みを保存したあと、音を選ぶ画面を閉じて編集画面へ戻る流れを再現する。
     static var isUITestSoundChoiceImport: Bool {

@@ -1,6 +1,5 @@
 import Foundation
 import AlarmKit
-import SwiftUI
 import os
 
 // MARK: - TestRingPermission
@@ -903,69 +902,11 @@ final class AlarmScheduler {
 
         let hasSnooze = entry.snoozeMinutes > 0
 
-        let alert: AlarmPresentation.Alert
-        if hasSnooze {
-            if #available(iOS 26.1, *) {
-                alert = AlarmPresentation.Alert(
-                    title: LocalizedStringResource(stringLiteral: entry.label),
-                    secondaryButton: AlarmButton(
-                        text: "snooze",
-                        textColor: .blue,
-                        systemImageName: "clock.fill"
-                    ),
-                    secondaryButtonBehavior: .countdown
-                )
-            } else {
-                alert = AlarmPresentation.Alert(
-                    title: LocalizedStringResource(stringLiteral: entry.label),
-                    stopButton: AlarmButton(
-                        text: "stop_alarm",
-                        textColor: .red,
-                        systemImageName: "stop.fill"
-                    ),
-                    secondaryButton: AlarmButton(
-                        text: "snooze",
-                        textColor: .blue,
-                        systemImageName: "clock.fill"
-                    ),
-                    secondaryButtonBehavior: .countdown
-                )
-            }
-        } else {
-            if #available(iOS 26.1, *) {
-                alert = AlarmPresentation.Alert(
-                    title: LocalizedStringResource(stringLiteral: entry.label)
-                )
-            } else {
-                alert = AlarmPresentation.Alert(
-                    title: LocalizedStringResource(stringLiteral: entry.label),
-                    stopButton: AlarmButton(
-                        text: "stop_alarm",
-                        textColor: .red,
-                        systemImageName: "stop.fill"
-                    )
-                )
-            }
-        }
-
-        let countdownPresentation: AlarmPresentation.Countdown?
-        if hasSnooze {
-            countdownPresentation = AlarmPresentation.Countdown(
-                title: LocalizedStringResource(stringLiteral: entry.label),
-                pauseButton: nil
-            )
-        } else {
-            countdownPresentation = nil
-        }
-
-        let attributes = AlarmAttributes<CustomAlarmMetadata>(
-            presentation: AlarmPresentation(
-                alert: alert,
-                countdown: countdownPresentation,
-                paused: nil
-            ),
-            metadata: metadata,
-            tintColor: .orange
+        // バーの色とスヌーズの記号は1か所で組み立てる（#358）
+        let attributes = AlarmPresentationFactory.attributes(
+            label: entry.label,
+            hasSnooze: hasSnooze,
+            metadata: metadata
         )
 
         let alarmTime = Alarm.Schedule.Relative.Time(
@@ -1412,12 +1353,15 @@ final class AlarmScheduler {
 
         #if targetEnvironment(simulator)
         // シミュレータで AlarmKit を鳴らすと SpringBoard が落ちるため登録しない。
-        // 鳴動確認は実機で行う（#109）。
-        logger.warning("Test ring is disabled on the simulator")
-        AnalyticsService.shared.capture(.testRingFailed(reason: .simulator, kind: kind))
-        deleteTestRingSoundIfIdle()
-        return .failed(.simulator)
-        #else
+        // 鳴動確認は実機で行う（#109）。バーのスクショを撮るときだけ、
+        // UIテスト用の起動引数で通す（#358）。
+        if !AppGroup.isUITestAllowSimulatorTestRing {
+            logger.warning("Test ring is disabled on the simulator")
+            AnalyticsService.shared.capture(.testRingFailed(reason: .simulator, kind: kind))
+            deleteTestRingSoundIfIdle()
+            return .failed(.simulator)
+        }
+        #endif
         let plan = TestRingLogic.makePlan(now: now, soundFileName: soundFileName, kind: kind)
         let alarmID = UUID()
         let config = makeTestRingConfiguration(for: plan, alarmID: alarmID)
@@ -1447,7 +1391,6 @@ final class AlarmScheduler {
             deleteTestRingSoundIfIdle()
             return .failed(.scheduleError)
         }
-        #endif
     }
 
     /// 試しアラーム用の AlarmKit 設定（一回限り・スヌーズなし・停止のみ）。
@@ -1455,24 +1398,9 @@ final class AlarmScheduler {
         for plan: TestRingLogic.Plan,
         alarmID: UUID
     ) -> AlarmManager.AlarmConfiguration<CustomAlarmMetadata> {
-        let title = LocalizedStringResource("test_ring_alarm_title")
-        let alert: AlarmPresentation.Alert
-        if #available(iOS 26.1, *) {
-            alert = AlarmPresentation.Alert(title: title)
-        } else {
-            alert = AlarmPresentation.Alert(
-                title: title,
-                stopButton: AlarmButton(
-                    text: "stop_alarm",
-                    textColor: .red,
-                    systemImageName: "stop.fill"
-                )
-            )
-        }
-        let attributes = AlarmAttributes<CustomAlarmMetadata>(
-            presentation: AlarmPresentation(alert: alert, countdown: nil, paused: nil),
-            metadata: CustomAlarmMetadata(),
-            tintColor: .orange
+        // バーの色は通常のアラームと同じ（#358）
+        let attributes = AlarmPresentationFactory.testRingAttributes(
+            metadata: CustomAlarmMetadata()
         )
         return AlarmManager.AlarmConfiguration(
             countdownDuration: nil,
