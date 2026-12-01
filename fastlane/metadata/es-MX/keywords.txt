@@ -1,1 +1,1 @@
-tono,música,audio,mp3,recortar,mañana,reloj,sonido,repetir,estribillo,fuerte,dormir,bucle
+tono,música,audio,mp3,recortar,mañana,reloj,sonido,repetir,estribillo,fuerte,dormir,bucle,trim,clip
