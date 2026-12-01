@@ -8,10 +8,17 @@ struct AddAlarmRequest: Identifiable {
     let id = UUID()
     let source: OnboardingSource?
     let initialSound: AlarmSound?
+    /// プレイリストを作った直後に、そのプレイリストを選んだ状態で開く（#324）
+    let initialPlaylistID: UUID?
 
-    init(source: OnboardingSource?, initialSound: AlarmSound? = nil) {
+    init(
+        source: OnboardingSource?,
+        initialSound: AlarmSound? = nil,
+        initialPlaylistID: UUID? = nil
+    ) {
         self.source = source
         self.initialSound = initialSound
+        self.initialPlaylistID = initialPlaylistID
     }
 }
 
@@ -33,6 +40,11 @@ private struct AlarmSpotlightRequest: Equatable {
     let revealInPlace: Bool
     /// 光るときに、次に鳴るまでの1文も出す（#289）
     let untilRing: PendingUntilRing?
+    /// 保存直後に出す連続アラームの提案（#198）
+    let stackOffer: StackOffer?
+    /// 「あと2本」で足した行を入れるときの、範囲の始まり（保存した行・#336）。
+    /// nil なら従来どおり `alarmIDs` の先頭の行だけを見る。
+    let scrollAnchorAlarmID: UUID?
 }
 
 /// 自分で動かすスクロールの開始・終了位置（#282 レビュー）。
@@ -63,6 +75,12 @@ struct ContentView: View {
     @State private var untilRingNotice = UntilRingNoticeController()
     /// この保存で出す1文と行（#289）
     @State private var pendingUntilRing: PendingUntilRing?
+    /// この保存で出す連続アラームの提案（#198）
+    @State private var pendingStackOffer: StackOffer?
+    /// いま画面に出している提案（#198）
+    @State private var activeStackOffer: StackOffer?
+    /// 提案で足したアラームの ID。取り消しで使う（#198）
+    @State private var addedStackAlarmIDs: [UUID] = []
     /// シートが閉じるまで一覧に出さない行（#282 レビュー）
     @State private var hiddenUntilDismissAlarmIDs: Set<UUID> = []
     /// 開く前の中身の自然な高さ（#282 レビュー）
@@ -98,6 +116,8 @@ struct ContentView: View {
     @State private var shareImportVolumeBoostedFileName: String?
     /// プレイリストの解放（#216）
     @State private var unlock = PlaylistUnlockCoordinator.shared
+    /// 作ったあとに使うアラームを選ぶ（#324）
+    @State private var apply = PlaylistApplyCoordinator.shared
     /// 許可状態（#230）
     @State private var scheduler = AlarmScheduler.shared
     /// 追加・編集画面が実際に開いているか（sheet の item より確実・#216）
@@ -130,8 +150,6 @@ struct ContentView: View {
     @State private var silentAlarmLevels: [UUID: SilentSoundLevel] = [:]
     @State private var fixingSilentAlarm: AlarmEntry?
     @State private var didScanSilentAlarms = false
-    /// 初めての1回きりアラームの提案を出す行（#247）
-    @State private var firstAlarmFollowupAlarmID: UUID?
     @ScaledMetric(relativeTo: .body) private var skipActionIconSize: CGFloat = 17
 
     @Environment(\.scenePhase) private var scenePhase
@@ -165,7 +183,6 @@ struct ContentView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
-                            ignoreFirstAlarmFollowupIfNeeded()
                             showingSettings = true
                         } label: {
                             Image(systemName: "gearshape")
@@ -178,14 +195,13 @@ struct ContentView: View {
                         Button {
                             showingSkipAll = true
                         } label: {
-                            AlarmOffIcon()
+                            AlarmOffIcon(alignsWithToolbarIcons: true)
                         }
                         .foregroundStyle(isGlobalSkipActive ? Brand.orange : Color.primary)
                         .accessibilityLabel(Text("skip_all_button"))
                         .accessibilityIdentifier("alarmList.skipAll")
                     }
                     Button {
-                        ignoreFirstAlarmFollowupIfNeeded()
                         addScreenVisible = true
                         addAlarmRequest = AddAlarmRequest(source: nil)
                     } label: {
@@ -206,7 +222,6 @@ struct ContentView: View {
                     scheduler.refreshPermissionStatus()
                     reportPermissionBannerIfNeeded()
                     scanSilentAlarms()
-                    evaluateFirstAlarmFollowup()
                     // 既存の人（2曲以上・プレイリストなし・未表示）にも1回だけ出す（#280）
                     schedulePlaylistUnlockAttempt()
                     #if DEBUG
@@ -255,16 +270,18 @@ struct ContentView: View {
                     mode: .add,
                     initialImport: request.source,
                     initialSound: request.initialSound,
+                    initialPlaylistID: request.initialPlaylistID,
                     onClose: {
                         addScreenVisible = false
                         addAlarmRequest = nil
                         schedulePlaylistUnlockAttempt()
                     },
-                    onSaved: { saved, shouldSpotlight, shouldAnnounce in
+                    onSaved: { saved, shouldSpotlight, shouldAnnounce, stackOffer in
                         handleAlarmSaved(
                             saved,
                             shouldSpotlight: shouldSpotlight,
-                            shouldAnnounce: shouldAnnounce
+                            shouldAnnounce: shouldAnnounce,
+                            stackOffer: stackOffer
                         )
                     }
                 )
@@ -287,11 +304,12 @@ struct ContentView: View {
                         selectedAlarm = nil
                         schedulePlaylistUnlockAttempt()
                     },
-                    onSaved: { saved, shouldSpotlight, shouldAnnounce in
+                    onSaved: { saved, shouldSpotlight, shouldAnnounce, stackOffer in
                         handleAlarmSaved(
                             saved,
                             shouldSpotlight: shouldSpotlight,
-                            shouldAnnounce: shouldAnnounce
+                            shouldAnnounce: shouldAnnounce,
+                            stackOffer: stackOffer
                         )
                     }
                 )
@@ -388,11 +406,6 @@ struct ContentView: View {
             syncDisplayedAlarms(animated: true)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background {
-                // 提案を見たまま一覧を離れたら、二度と出さない（#247）
-                ignoreFirstAlarmFollowupIfNeeded()
-                return
-            }
             // ユーザーが自ら落ち着いてアプリを前面に出したタイミングで、
             // 定着ユーザー（発火実績あり・同一バージョン未依頼・当セッションで発火なし）にのみ
             // App Store レビューを依頼する。実際に表示するか否かは OS が最終判断する。
@@ -429,6 +442,14 @@ struct ContentView: View {
         .onChange(of: soundStore.hasPendingPlaylistUnlock) { _, hasPending in
             if hasPending { schedulePlaylistUnlockAttempt() }
         }
+        .onChange(of: showingSkipAll) { _, isShowing in
+            guard isShowing else { return }
+            AnalyticsService.shared.capture(.skipAllSheetOpened)
+        }
+        .onChange(of: apply.pendingAddAlarmPlaylistID) { _, playlistID in
+            guard playlistID != nil else { return }
+            openAddAlarmForPlaylistApply()
+        }
         .onChange(of: addScreenVisible) { _, isVisible in
             if !isVisible { schedulePlaylistUnlockAttempt() }
         }
@@ -445,6 +466,7 @@ struct ContentView: View {
             if !isRinging {
                 schedulePlaylistUnlockAttempt()
                 presentNextShareImportIfNeeded()
+                SoundKindAnalysisService.shared.resumeIfNeeded()
             }
         }
         .onChange(of: showingOnboarding) { _, isShowing in
@@ -477,10 +499,6 @@ struct ContentView: View {
                 addAlarmRequest = AddAlarmRequest(source: nil, initialSound: sound)
                 shareLanding.addAlarmSound = nil
             }
-        }
-        .onDisappear {
-            // タブ移動などで一覧を離れたら、押されなかった提案は終わり（#247）
-            ignoreFirstAlarmFollowupIfNeeded()
         }
     }
 
@@ -565,6 +583,22 @@ struct ContentView: View {
         }
     }
 
+    /// アラームが0本のとき、作ったプレイリストを選んだ状態で追加画面を開く（#324）。
+    private func openAddAlarmForPlaylistApply() {
+        guard let playlistID = apply.takePendingAddAlarmPlaylistID() else { return }
+        addScreenVisible = true
+        addAlarmRequest = AddAlarmRequest(source: nil, initialPlaylistID: playlistID)
+    }
+
+    /// 端末内の履歴に鳴った記録があるか（#324）。
+    private func hasAlarmFired() -> Bool {
+        FirstAlarmFollowupLogic.hasFiredAlarm(
+            historyLines: AlarmLocalHistoryStore.recentLines(
+                limit: AlarmLocalHistoryStore.maxLines
+            )
+        )
+    }
+
     private func attemptPlaylistUnlock() {
         guard !addScreenVisible,
               !editScreenVisible,
@@ -574,11 +608,13 @@ struct ContentView: View {
               !showingSkipAll,
               shareImportItem == nil,
               fixingSilentAlarm == nil,
-              updateChecker.prompt == nil else { return }
+              updateChecker.prompt == nil,
+              !AppGroup.playlistUnlockShown else { return }
         // 起動時に既存の人へ出すときは、許可の1行を先に出す（#280）。
         // 2つ目の取り込みの直後は、取り込みの文脈を優先して出す（#216）。
         let trigger = PlaylistUnlockLogic.trigger(
             hasPending: soundStore.hasPendingPlaylistUnlock,
+            hasFiredAlarm: hasAlarmFired(),
             customSoundCount: soundStore.customSoundCount,
             playlistCount: PlaylistStore.shared.playlists.count,
             hasShown: AppGroup.playlistUnlockShown
@@ -965,7 +1001,6 @@ struct ContentView: View {
                 if let skip = noticeSkip {
                     GlobalSkipNoticeRow(
                         skip: skip,
-                        entries: alarmStore.alarms,
                         onResume: {
                             AlarmSkipService.undoAll()
                             refreshGlobalSkip()
@@ -982,7 +1017,6 @@ struct ContentView: View {
                         // 開く前に、閉じたまま同じ幅で自然な高さを測る。
                         GlobalSkipNoticeRow(
                             skip: skip,
-                            entries: alarmStore.alarms,
                             onResume: {}
                         )
                         .fixedSize(horizontal: false, vertical: true)
@@ -1102,7 +1136,6 @@ struct ContentView: View {
             soundName: AlarmSoundDisplay.name(for: alarm),
             sound: AlarmSoundDisplay.representativeSound(for: alarm),
             hasSilentSound: silentAlarmLevels[alarm.id] != nil,
-            showsFirstAlarmFollowup: firstAlarmFollowupAlarmID == alarm.id,
             spotlight: spotlightStore.controller(for: alarm.id),
             spotlightFocus: $spotlightFocusedAlarmID,
             untilRingNotice: untilRingNotice,
@@ -1111,16 +1144,12 @@ struct ContentView: View {
             pausedEntryDelay: pausedEntryDelay,
             onPausedTap: { showingSkipAll = true },
             onFixSilentSound: {
-                ignoreFirstAlarmFollowupIfNeeded()
                 fixingSilentAlarm = alarm
             },
-            onFirstAlarmFollowup: { action in
-                applyFirstAlarmFollowup(action, to: alarm)
+            onStackNoticeAction: {
+                handleStackNoticeAction(for: alarm.id)
             },
             onToggle: {
-                if firstAlarmFollowupAlarmID == alarm.id {
-                    ignoreFirstAlarmFollowupIfNeeded()
-                }
                 let turningOn = !alarm.isEnabled
                 alarmStore.toggleEnabled(alarm)
                 AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
@@ -1132,7 +1161,6 @@ struct ContentView: View {
                 }
             },
             onTap: {
-                ignoreFirstAlarmFollowupIfNeeded()
                 editScreenVisible = true
                 selectedAlarm = alarm
             }
@@ -1154,9 +1182,13 @@ struct ContentView: View {
     private func handleAlarmSaved(
         _ alarm: AlarmEntry,
         shouldSpotlight: Bool,
-        shouldAnnounce: Bool
+        shouldAnnounce: Bool,
+        stackOffer: StackOffer?
     ) {
         pendingUntilRing = nil
+        pendingStackOffer = stackOffer
+        activeStackOffer = nil
+        addedStackAlarmIDs = []
         if shouldAnnounce,
            let message = NextRingAnnouncement.message(for: alarm) {
             pendingUntilRing = PendingUntilRing(
@@ -1189,11 +1221,13 @@ struct ContentView: View {
     private func startPendingSpotlight() {
         let untilRing = pendingUntilRing
         pendingUntilRing = nil
+        let stackOffer = pendingStackOffer
+        pendingStackOffer = nil
 
         guard !pendingSpotlightAlarmIDs.isEmpty else {
             // 行を光らせない保存（曜日・休みだけ変えたとき）でも1文は出す（#289）
             if let untilRing {
-                untilRingNotice.show(untilRing.message, for: untilRing.alarmID)
+                presentUntilRingNotice(untilRing, stackOffer: stackOffer)
             }
             return
         }
@@ -1275,8 +1309,146 @@ struct ContentView: View {
             startOffset: startOffset,
             insertAfterScroll: insertAfterScroll,
             revealInPlace: revealInPlace,
-            untilRing: untilRing
+            untilRing: untilRing,
+            stackOffer: stackOffer,
+            scrollAnchorAlarmID: nil
         )
+    }
+
+    /// 次に鳴るまでの1文と、連続アラームの提案を出す（#289 / #198）。
+    private func presentUntilRingNotice(
+        _ untilRing: PendingUntilRing,
+        stackOffer: StackOffer?
+    ) {
+        if let stackOffer {
+            activeStackOffer = stackOffer
+            addedStackAlarmIDs = []
+            AnalyticsService.shared.capture(.stackOfferShown(
+                interval: stackOffer.intervalMinutes,
+                count: stackOffer.count
+            ))
+        }
+        untilRingNotice.show(
+            untilRing.message,
+            for: untilRing.alarmID,
+            stackAction: stackOffer.map {
+                .offer(intervalMinutes: $0.intervalMinutes, count: $0.count)
+            }
+        )
+    }
+
+    /// 行の下に出ている提案のボタンを押した（#198）。
+    private func handleStackNoticeAction(for alarmID: UUID) {
+        guard untilRingNotice.alarmID == alarmID,
+              let action = untilRingNotice.stackAction else { return }
+        switch action {
+        case .offer:
+            acceptStackOffer()
+        case .undo:
+            undoStackOffer()
+        }
+    }
+
+    private func acceptStackOffer() {
+        guard let offer = activeStackOffer,
+              let saved = alarmStore.alarms.first(where: { $0.id == offer.savedAlarmID })
+        else {
+            untilRingNotice.hide()
+            activeStackOffer = nil
+            return
+        }
+        let listBefore = alarmStore.alarms
+        let entries = StackOfferLogic.entries(for: saved, offer: offer)
+        guard !entries.isEmpty else {
+            untilRingNotice.hide()
+            activeStackOffer = nil
+            return
+        }
+
+        for (index, entry) in entries.enumerated() {
+            alarmStore.add(entry)
+            var context = AlarmHistoryLogic.context(for: entry)
+            context.list = AlarmHistoryLogic.listSnapshot(listBefore)
+            AnalyticsService.shared.capture(
+                AlarmSaveAnalytics.createdEvent(
+                    entry: entry,
+                    context: context,
+                    source: .stackOffer,
+                    batchID: offer.batchID,
+                    batchIndex: index + 1
+                ),
+                properties: AlarmSaveAnalytics.hoursUntilProperties(for: entry)
+            )
+        }
+        let addedIDs = entries.map(\.id)
+        addedStackAlarmIDs = addedIDs
+        AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+
+        // 足した行は、保存したときと同じ「すき間が開いて光る」入り方にする（#336）。
+        // 前の演出（保存した行）が残っていたら、その行は出し切ってから次へ。
+        if !pendingRevealAlarmIDs.isEmpty {
+            revealedAlarmIDs.formUnion(pendingRevealAlarmIDs)
+            shownRevealAlarmIDs.formUnion(pendingRevealAlarmIDs)
+            pendingRevealAlarmIDs.removeAll()
+        }
+        addedIDs.forEach { measuredRevealHeights.removeValue(forKey: $0) }
+        shownRevealAlarmIDs.subtract(addedIDs)
+        revealedAlarmIDs.subtract(addedIDs)
+        pendingRevealAlarmIDs.formUnion(addedIDs)
+        syncDisplayedAlarms()
+
+        AnalyticsService.shared.capture(.stackOfferAccepted(
+            interval: offer.intervalMinutes,
+            count: offer.count
+        ))
+
+        let text = String(
+            format: String(localized: "stack_offer_added_fmt"),
+            offer.count
+        )
+        untilRingNotice.show(
+            text,
+            for: saved.id,
+            stackAction: .undo
+        )
+
+        // 保存した行から足した最後の行までを、スクロールしてから開いて光らせる（#336）
+        spotlightRequest = AlarmSpotlightRequest(
+            alarmIDs: addedIDs,
+            startOffset: listScrollView?.contentOffset.y ?? 0,
+            insertAfterScroll: false,
+            revealInPlace: true,
+            untilRing: nil,
+            stackOffer: nil,
+            scrollAnchorAlarmID: saved.id
+        )
+    }
+
+    private func undoStackOffer() {
+        // 足した行の演出中なら止める。取り消しではスクロールしない（#336）
+        spotlightRequest = nil
+        let ids = Set(addedStackAlarmIDs)
+        pendingRevealAlarmIDs.subtract(ids)
+        revealedAlarmIDs.subtract(ids)
+        shownRevealAlarmIDs.subtract(ids)
+        let entries = StackOfferLogic.entriesToRemove(
+            from: alarmStore.alarms,
+            ids: ids
+        )
+        if !entries.isEmpty {
+            alarmStore.remove(entries)
+            AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+            syncDisplayedAlarms()
+        }
+        if let offer = activeStackOffer {
+            AnalyticsService.shared.capture(.stackOfferUndone(
+                interval: offer.intervalMinutes,
+                count: offer.count
+            ))
+        }
+        addedStackAlarmIDs = []
+        activeStackOffer = nil
+        untilRingNotice.hide()
     }
 
     /// スクロールが止まったあとで、上・中に入る行を collapsed で足す（#282 レビュー）。
@@ -1501,6 +1673,128 @@ struct ContentView: View {
         return SpotlightScrollTarget(from: from, to: clamped, isVisible: isVisible)
     }
 
+    /// #282 のスクロールを1回行う。見えているなら動かさず、距離に応じた時間で送る。
+    private func scrollForSpotlight(
+        _ scrollView: UIScrollView,
+        target: SpotlightScrollTarget
+    ) async {
+        guard !target.isVisible, abs(target.to - target.from) >= 0.5 else { return }
+        if reduceMotion {
+            scrollView.setContentOffset(
+                CGPoint(x: scrollView.contentOffset.x, y: target.to),
+                animated: false
+            )
+        } else {
+            let duration = RowSpotlightTiming.scrollDuration(
+                for: abs(target.to - target.from)
+            )
+            await withTaskCancellationHandler {
+                await scrollAnimator.animate(
+                    scrollView: scrollView,
+                    from: target.from,
+                    to: target.to,
+                    duration: duration
+                )
+            } onCancel: {
+                Task { @MainActor in
+                    scrollAnimator.stop()
+                }
+            }
+        }
+    }
+
+    /// 「あと2本」で足した行を、保存した行から最後の行まで見せるための位置（#336）。
+    ///
+    /// 足した行は高さ0ですき間を開ける前なので、測った自然な高さから
+    /// 開いたあとの下端を出す。範囲は保存した行と足した行の、いちばん上といちばん下。
+    private func stackOfferScrollTarget(
+        anchorID: UUID,
+        addedIDs: [UUID],
+        scrollView: UIScrollView
+    ) -> SpotlightScrollTarget? {
+        guard spotlightViewport.height > 0,
+              let collectionView = scrollView as? UICollectionView,
+              !addedIDs.isEmpty
+        else { return nil }
+
+        let offsetBeforeLayout = scrollView.contentOffset.y
+        collectionView.collectionViewLayout.invalidateLayout()
+        collectionView.layoutIfNeeded()
+        scrollView.setContentOffset(
+            CGPoint(x: scrollView.contentOffset.x, y: offsetBeforeLayout),
+            animated: false
+        )
+
+        let leadingRows = (permissionBannerStatus != nil ? 1 : 0)
+            + (activeGlobalSkip != nil ? 1 : 0)
+        func indexOf(_ id: UUID) -> Int? {
+            displayedAlarms.firstIndex(where: { $0.id == id })
+        }
+        func attributes(at index: Int) -> UICollectionViewLayoutAttributes? {
+            let indexPath = IndexPath(row: leadingRows + index, section: 0)
+            return collectionView.layoutAttributesForItem(at: indexPath)
+                ?? collectionView.collectionViewLayout.layoutAttributesForItem(at: indexPath)
+        }
+
+        guard let anchorIndex = indexOf(anchorID) else { return nil }
+        let indices = [anchorIndex] + addedIDs.compactMap(indexOf)
+        guard let minIndex = indices.min(),
+              let maxIndex = indices.max(),
+              let minAttributes = attributes(at: minIndex),
+              let maxAttributes = attributes(at: maxIndex),
+              let anchorAttributes = attributes(at: anchorIndex)
+        else { return nil }
+
+        // 行の高さのうち、中身の外側（List の行の余白）。足した行の高さは
+        // 測った中身の高さ + この余白で見積もる。
+        let anchorContentHeight = alarmFrameStore.frame(for: anchorID)?.height ?? 0
+        let rowGap = max(0, anchorAttributes.frame.height - anchorContentHeight)
+        let fallbackRowHeight = anchorAttributes.frame.height
+
+        var extraHeight: CGFloat = 0
+        for id in addedIDs {
+            guard let index = indexOf(id), let attributes = attributes(at: index) else {
+                continue
+            }
+            let naturalHeight = measuredRevealHeights[id] ?? 0
+            let finalHeight = naturalHeight > 0
+                ? naturalHeight + rowGap
+                : fallbackRowHeight
+            extraHeight += max(0, finalHeight - attributes.frame.height)
+        }
+
+        let target = StackOfferScrollLogic.target(
+            rangeTop: minAttributes.frame.minY,
+            rangeBottom: maxAttributes.frame.maxY + extraHeight,
+            anchorTop: anchorAttributes.frame.minY,
+            currentOffset: scrollView.contentOffset.y,
+            boundsHeight: scrollView.bounds.height,
+            adjustedTop: scrollView.adjustedContentInset.top,
+            adjustedBottom: scrollView.adjustedContentInset.bottom,
+            contentHeight: collectionView.contentSize.height + extraHeight,
+            inset: RowSpotlightTiming.minimumVisibleInset
+        )
+        #if DEBUG
+        NSLog(
+            "%@",
+            String(
+                format: "[SpotlightScroll] stack from=%.1f to=%.1f range=%.1f...%.1f extra=%.1f visible=%d",
+                Double(scrollView.contentOffset.y),
+                Double(target.offset),
+                Double(minAttributes.frame.minY),
+                Double(maxAttributes.frame.maxY + extraHeight),
+                Double(extraHeight),
+                target.isVisible ? 1 : 0
+            )
+        )
+        #endif
+        return SpotlightScrollTarget(
+            from: scrollView.contentOffset.y,
+            to: target.offset,
+            isVisible: target.isVisible
+        )
+    }
+
     /// 開く行の中身の自然な高さが測れるまで待つ（#282 レビュー）。
     /// 測れる前に `revealed` にすると、高さ0から自然な高さへ跳んでしまう。
     private func waitForRevealMeasurement(
@@ -1554,42 +1848,38 @@ struct ContentView: View {
         // UIScrollView を CADisplayLink で自分で動かす（#282 レビュー）
         var handledByCustomScroll = false
         if let scrollView = listScrollView {
-            // シートが閉じた直後はバーの余白がまだ確定していないことがある。
-            // 止まった位置でもう一度確かめ、ずれていたら合わせ直す（最大2回）。
-            for pass in 0..<2 {
-                guard let target = spotlightScrollTarget(
-                    for: first,
-                    scrollView: scrollView,
-                    startOffset: pass == 0
-                        ? request.startOffset
-                        : scrollView.contentOffset.y,
-                    rowIsInserted: !request.insertAfterScroll
-                ) else { break }
-                handledByCustomScroll = true
-                // 見えているなら送らない。送る場合も「見えるところまで」の最小距離だけ
-                guard !target.isVisible, abs(target.to - target.from) >= 0.5 else {
-                    break
+            if let anchorID = request.scrollAnchorAlarmID {
+                // 「あと2本」で足した行。自然な高さを測ってから、
+                // 保存した行から最後の行までのスクロール先を決める（#336）
+                await waitForRevealMeasurement(ids)
+                guard !Task.isCancelled else { return }
+                if let target = stackOfferScrollTarget(
+                    anchorID: anchorID,
+                    addedIDs: ids,
+                    scrollView: scrollView
+                ) {
+                    handledByCustomScroll = true
+                    await scrollForSpotlight(scrollView, target: target)
+                    guard !Task.isCancelled else { return }
                 }
-                let distance = abs(target.to - target.from)
-                if reduceMotion {
-                    scrollView.setContentOffset(
-                        CGPoint(x: scrollView.contentOffset.x, y: target.to),
-                        animated: false
-                    )
-                } else {
-                    let duration = RowSpotlightTiming.scrollDuration(for: distance)
-                    await withTaskCancellationHandler {
-                        await scrollAnimator.animate(
-                            scrollView: scrollView,
-                            from: target.from,
-                            to: target.to,
-                            duration: duration
-                        )
-                    } onCancel: {
-                        Task { @MainActor in
-                            scrollAnimator.stop()
-                        }
+            } else {
+                // シートが閉じた直後はバーの余白がまだ確定していないことがある。
+                // 止まった位置でもう一度確かめ、ずれていたら合わせ直す（最大2回）。
+                for pass in 0..<2 {
+                    guard let target = spotlightScrollTarget(
+                        for: first,
+                        scrollView: scrollView,
+                        startOffset: pass == 0
+                            ? request.startOffset
+                            : scrollView.contentOffset.y,
+                        rowIsInserted: !request.insertAfterScroll
+                    ) else { break }
+                    handledByCustomScroll = true
+                    // 見えているなら送らない。送る場合も「見えるところまで」の最小距離だけ
+                    guard !target.isVisible, abs(target.to - target.from) >= 0.5 else {
+                        break
                     }
+                    await scrollForSpotlight(scrollView, target: target)
                     guard !Task.isCancelled else { return }
                 }
             }
@@ -1663,7 +1953,20 @@ struct ContentView: View {
 
         // 光るのと同じタイミングで、その行の2行目に次に鳴るまでの1文を出す（#289）
         if let untilRing = request.untilRing {
-            untilRingNotice.show(untilRing.message, for: untilRing.alarmID)
+            presentUntilRingNotice(untilRing, stackOffer: request.stackOffer)
+        }
+
+        // 連続アラームの提案では、行の下に出るボタンまで見えるように下端へ寄せる（#198）
+        if request.stackOffer != nil, dynamicTypeSize.isAccessibilitySize {
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            withAnimation(
+                reduceMotion
+                    ? .easeInOut(duration: 0.2)
+                    : .easeInOut(duration: 0.25)
+            ) {
+                proxy.scrollTo(first, anchor: .bottom)
+            }
         }
 
         if let first = ids.first, UIAccessibility.isVoiceOverRunning {
@@ -1811,95 +2114,6 @@ struct ContentView: View {
         fixingSilentAlarm = nil
     }
 
-    // MARK: - First alarm follow-up (#247)
-
-    /// 起動時に一度だけ、初めての1回きりアラームの提案を出すか決める。
-    /// 許可の行 → プレイリストの解放 → この提案、の順で1つだけ出す。
-    private func evaluateFirstAlarmFollowup() {
-        guard !AppGroup.firstAlarmFollowupHandled else { return }
-
-        // 前回の起動で表示したまま閉じられた（強制終了を含む）＝無視。
-        if AppGroup.firstAlarmFollowupShown {
-            AppGroup.firstAlarmFollowupHandled = true
-            AppGroup.firstAlarmFollowupShown = false
-            AnalyticsService.shared.capture(.firstAlarmFollowupAction(action: .ignored))
-            return
-        }
-
-        let unlockWouldShow = PlaylistUnlockLogic.trigger(
-            hasPending: soundStore.hasPendingPlaylistUnlock,
-            customSoundCount: soundStore.customSoundCount,
-            playlistCount: PlaylistStore.shared.playlists.count,
-            hasShown: AppGroup.playlistUnlockShown
-        ) != nil
-        guard FirstAlarmFollowupLogic.shouldShow(
-            hasPermissionBanner: permissionBannerStatus != nil,
-            unlockWouldShow: unlockWouldShow
-        ) else { return }
-        guard !addScreenVisible,
-              !editScreenVisible,
-              !showingSettings,
-              !showingOnboarding,
-              shareImportItem == nil,
-              updateChecker.prompt == nil else { return }
-
-        // 履歴（1.8.3 以降）が入れたときから揃っている人だけ（#247 レビュー）
-        guard FirstAlarmFollowupLogic.isFirstInstallVersionEligible(
-            AppGroup.firstInstallVersion
-        ) else { return }
-
-        let history = AlarmLocalHistoryStore.recentLines(
-            limit: AlarmLocalHistoryStore.maxLines
-        )
-        let candidate = FirstAlarmFollowupLogic.candidate(
-            historyLines: history,
-            alarms: alarmStore.alarms,
-            uidForAlarm: { AlarmUIDStore.uid(for: $0) }
-        )
-        switch FirstAlarmFollowupLogic.eligibility(
-            candidate: candidate,
-            alarms: alarmStore.alarms
-        ) {
-        case let .offer(alarmID):
-            firstAlarmFollowupAlarmID = alarmID
-            AppGroup.firstAlarmFollowupShown = true
-            AnalyticsService.shared.capture(.firstAlarmFollowupShown)
-        case .changedOrRemoved, .tooOld:
-            // 自分でオン・繰り返しにした／古すぎる。提案は出さず、以後も出さない。
-            // ユーザーの操作を「無視」として送らない。
-            AppGroup.firstAlarmFollowupHandled = true
-        case .none:
-            break
-        }
-    }
-
-    private func applyFirstAlarmFollowup(
-        _ action: FirstAlarmFollowupAction,
-        to alarm: AlarmEntry
-    ) {
-        guard var updated = alarmStore.alarms.first(where: { $0.id == alarm.id }),
-              let changed = FirstAlarmFollowupLogic.updatedAlarm(updated, for: action)
-        else { return }
-        updated = changed
-        alarmStore.update(updated)
-        AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
-        refreshGlobalSkip()
-
-        firstAlarmFollowupAlarmID = nil
-        AppGroup.firstAlarmFollowupHandled = true
-        AppGroup.firstAlarmFollowupShown = false
-        AnalyticsService.shared.capture(.firstAlarmFollowupAction(action: action))
-    }
-
-    /// 押さずに一覧を離れたとき（設定・追加・編集・バックグラウンド）。
-    private func ignoreFirstAlarmFollowupIfNeeded() {
-        guard firstAlarmFollowupAlarmID != nil else { return }
-        firstAlarmFollowupAlarmID = nil
-        AppGroup.firstAlarmFollowupHandled = true
-        AppGroup.firstAlarmFollowupShown = false
-        AnalyticsService.shared.capture(.firstAlarmFollowupAction(action: .ignored))
-    }
-
     private func reportPermissionBannerIfNeeded() {
         guard let status = permissionBannerStatus else {
             reportedPermissionBannerStatus = nil
@@ -2027,7 +2241,6 @@ struct AlarmRow: View {
     let soundName: String
     let sound: AlarmSound?
     let hasSilentSound: Bool
-    let showsFirstAlarmFollowup: Bool
     /// 作った・時刻を変えた行を一度だけ光らせる（#282）
     let spotlight: RowSpotlightController
     /// VoiceOver のフォーカスを移す（#282）
@@ -2043,7 +2256,7 @@ struct AlarmRow: View {
     /// 層をタップしたときに「しばらく鳴らさない」を開く（#296）。
     let onPausedTap: () -> Void
     let onFixSilentSound: () -> Void
-    let onFirstAlarmFollowup: (FirstAlarmFollowupAction) -> Void
+    let onStackNoticeAction: () -> Void
     let onToggle: () -> Void
     let onTap: () -> Void
 
@@ -2067,9 +2280,16 @@ struct AlarmRow: View {
             .accessibilityIdentifier("alarm.row")
             .accessibilityFocused(spotlightFocus, equals: alarm.id)
 
-            // 初めての1回きりアラームのあとの提案（#247）。押すまで何も変えない。
-            if showsFirstAlarmFollowup {
-                followupButtons
+            // 保存直後の連続アラームの提案（#198）。行のタップとは別のボタン。
+            if let stackAction = activeStackAction {
+                stackNoticeButton(stackAction)
+                    .transition(.opacity)
+                    .animation(
+                        reduceMotion
+                            ? .easeInOut(duration: 0.2)
+                            : .timingCurve(0.05, 0.7, 0.1, 1, duration: 0.25),
+                        value: stackAction
+                    )
             }
         }
         // 止まっている行は、カードと同じ形の層をかぶせる。行の高さは変えない（#296）。
@@ -2104,45 +2324,43 @@ struct AlarmRow: View {
         return "\(lead) \(rest)"
     }
 
-    // MARK: - First alarm follow-up (#247)
+    // MARK: - Stack offer (#198)
 
-    @ViewBuilder
-    private var followupButtons: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(spacing: 8) {
-                followupButton(.tomorrow)
-                followupButton(.weekdays)
-                followupButton(.everyday)
-            }
-        } else {
-            HStack(spacing: 8) {
-                followupButton(.tomorrow)
-                followupButton(.weekdays)
-                followupButton(.everyday)
-            }
-        }
+    private var activeStackAction: StackNoticeAction? {
+        guard showsUntilRing, untilRingNotice.alarmID == alarm.id else { return nil }
+        return untilRingNotice.stackAction
     }
 
-    private func followupButton(_ action: FirstAlarmFollowupAction) -> some View {
+    private func stackNoticeButton(_ action: StackNoticeAction) -> some View {
         Button {
-            onFirstAlarmFollowup(action)
+            onStackNoticeAction()
         } label: {
-            Text(followupTitle(action))
+            stackNoticeLabel(action)
                 .font(.subheadline.weight(.medium))
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.bordered)
         .tint(Color.actionText)
-        .accessibilityIdentifier("alarm.followup.\(action.rawValue)")
+        .accessibilityIdentifier(stackNoticeIdentifier(action))
     }
 
-    private func followupTitle(_ action: FirstAlarmFollowupAction) -> LocalizedStringKey {
+    private func stackNoticeIdentifier(_ action: StackNoticeAction) -> String {
+        if case .offer = action { return "alarm.stackOffer" }
+        return "alarm.stackUndo"
+    }
+
+    @ViewBuilder
+    private func stackNoticeLabel(_ action: StackNoticeAction) -> some View {
         switch action {
-        case .tomorrow: "followup_tomorrow"
-        case .weekdays: "followup_weekdays"
-        case .everyday: "followup_everyday"
-        case .ignored: "followup_tomorrow"
+        case let .offer(interval, count):
+            Text(String(
+                format: String(localized: "stack_offer_button_fmt"),
+                interval,
+                count
+            ))
+        case .undo:
+            Text("stack_offer_undo")
         }
     }
 
@@ -2389,18 +2607,6 @@ struct AlarmRow: View {
     }
 
     private var repeatSummary: String {
-        let labels = [
-            String(localized: "day_sun"), String(localized: "day_mon"),
-            String(localized: "day_tue"), String(localized: "day_wed"),
-            String(localized: "day_thu"), String(localized: "day_fri"),
-            String(localized: "day_sat")
-        ]
-        let days = alarm.repeatWeekdays.sorted()
-        if days.count == 7 { return String(localized: "every_day") }
-        if days == [2, 3, 4, 5, 6] { return String(localized: "weekdays") }
-        if days == [1, 7] { return String(localized: "weekends") }
-        return days.compactMap { d in
-            (1...7).contains(d) ? labels[d - 1] : nil
-        }.joined(separator: " ")
+        AlarmRepeatSummary.text(for: alarm.repeatWeekdays)
     }
 }

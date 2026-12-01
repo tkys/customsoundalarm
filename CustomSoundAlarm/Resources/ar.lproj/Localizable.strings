@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "إيقاف المنبهات مؤقتًا";
 "skip_all_title" = "إيقاف المنبهات مؤقتًا";
-"skip_all_24h" = "24 ساعة";
-"skip_all_3d" = "3 أيام";
-"skip_all_7d" = "7 أيام";
-"skip_all_row_fmt" = "حتى %@ · %d مرات";
+"skip_all_24h" = "إيقاف 24 ساعة";
+"skip_all_7d" = "إيقاف 7 أيام";
+"skip_all_row_fmt" = "حتى %@";
+"skip_all_until" = "لا منبهات حتى ذلك الحين";
 "skip_all_custom" = "اختيار التواريخ";
-"skip_all_active_fmt" = "إيقاف مؤقت حتى %1$@ · %2$d";
 "skip_row_paused_a11y_fmt" = "لا يرن حتى %@.";
 "skip_row_skip_fmt" = "إيقاف مؤقت في %@";
 "skip_row_undo" = "إلغاء الإيقاف المؤقت";
@@ -388,6 +387,13 @@
 "playlist_unlock_title" = "كورس بعد كورس";
 "playlist_unlock_create" = "إنشاء قائمة تشغيل";
 "playlist_unlock_later" = "لاحقًا";
+"playlist_unlock_summary_fmt" = "%1$d مقاطع · %2$@";
+"playlist_apply_title" = "اختيار المنبهات";
+"playlist_apply_later" = "لاحقًا";
+"playlist_apply_apply" = "استخدام";
+"stack_offer_button_fmt" = "%2$d إضافيان كل %1$d دقائق";
+"stack_offer_added_fmt" = "تمت إضافة %d منبهات";
+"stack_offer_undo" = "تراجع";
 "volume_notice" = "رفعنا مستوى الصوت ليسهل سماعه.";
 "permission_banner_title" = "إذن المنبهات غير مفعّل";
 "permission_banner_allow" = "تفعيل";
@@ -406,9 +412,6 @@
 "silent_sound_whole_file_message" = "هذا الملف الصوتي لا يحتوي على صوت. اختر صوتًا آخر.";
 "settings_mail_diagnostics_notice" = "لمساعدتنا في التحقيق، تم إرفاق حالة التطبيق (لا يتضمن عناوين الأغاني أو ملفات الصوت). يمكنك إزالة المرفق قبل الإرسال.\n";
 "settings_support_page" = "صفحة الدعم";
-"followup_tomorrow" = "غدًا";
-"followup_weekdays" = "أيام الأسبوع";
-"followup_everyday" = "كل يوم";
 "add_from_music" = "إضافة من الموسيقى";
 "music_library_unavailable" = "لا يمكن استيراد هذه الأغنية.";
 "music_library_permission_denied" = "اسمح بالوصول إلى الموسيقى في الإعدادات.";

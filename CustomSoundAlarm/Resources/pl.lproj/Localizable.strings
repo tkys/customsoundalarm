@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "Wstrzymaj budziki";
 "skip_all_title" = "Wstrzymaj budziki";
-"skip_all_24h" = "24 godziny";
-"skip_all_3d" = "3 dni";
-"skip_all_7d" = "7 dni";
-"skip_all_row_fmt" = "do %@ · %d razy";
+"skip_all_24h" = "Wstrzymaj na 24 godziny";
+"skip_all_7d" = "Wstrzymaj na 7 dni";
+"skip_all_row_fmt" = "do %@";
+"skip_all_until" = "bez alarmów do tego czasu";
 "skip_all_custom" = "Wybierz daty";
-"skip_all_active_fmt" = "Wstrzymane do %1$@ · %2$d";
 "skip_row_paused_a11y_fmt" = "Nie zadzwoni do %@.";
 "skip_row_skip_fmt" = "Wstrzymaj %@";
 "skip_row_undo" = "Anuluj wstrzymanie";
@@ -388,6 +387,13 @@
 "playlist_unlock_title" = "Refren za refrenem";
 "playlist_unlock_create" = "Utwórz playlistę";
 "playlist_unlock_later" = "Nie teraz";
+"playlist_unlock_summary_fmt" = "%1$d utworów · %2$@";
+"playlist_apply_title" = "Wybierz budziki";
+"playlist_apply_later" = "Nie teraz";
+"playlist_apply_apply" = "Użyj";
+"stack_offer_button_fmt" = "Jeszcze %2$d, co %1$d min";
+"stack_offer_added_fmt" = "Dodano %d budzików";
+"stack_offer_undo" = "Cofnij";
 "volume_notice" = "Zwiększyliśmy głośność, żeby było lepiej słychać.";
 "permission_banner_title" = "Uprawnienie do alarmów jest wyłączone";
 "permission_banner_allow" = "Włącz";
@@ -406,9 +412,6 @@
 "silent_sound_whole_file_message" = "Ten plik audio nie zawiera dźwięku. Wybierz inny dźwięk.";
 "settings_mail_diagnostics_notice" = "Aby pomóc nam w diagnozie, dołączono stan aplikacji (bez tytułów utworów i plików dźwiękowych). Załącznik możesz usunąć przed wysłaniem.\n";
 "settings_support_page" = "Strona pomocy";
-"followup_tomorrow" = "Jutro";
-"followup_weekdays" = "Dni robocze";
-"followup_everyday" = "Codziennie";
 "add_from_music" = "Dodaj z Muzyki";
 "music_library_unavailable" = "Nie można zaimportować tego utworu.";
 "music_library_permission_denied" = "Zezwól na dostęp do Muzyki w Ustawieniach.";

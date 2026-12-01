@@ -63,6 +63,7 @@ struct AnalyticsEventTests {
         #expect(AnalyticsEvent.alarmSkipSet(scope: .day, days: 1, alarmCount: 3).name == "alarm_skip_set")
         #expect(AnalyticsEvent.alarmSkipUndone.name == "alarm_skip_undone")
         #expect(AnalyticsEvent.skipAllSet(preset: "24h", alarmCount: 3).name == "skip_all_set")
+        #expect(AnalyticsEvent.skipAllSheetOpened.name == "skip_all_sheet_opened")
         #expect(AnalyticsEvent.skipAllUndone.name == "skip_all_undone")
         #expect(AnalyticsEvent.holidaySkipToggled(enabled: true).name == "holiday_skip_toggled")
         #expect(AnalyticsEvent.holidayRingOverride.name == "holiday_ring_override")
@@ -139,11 +140,17 @@ struct AnalyticsEventTests {
         ).name == "playlist_created")
         #expect(AnalyticsEvent.playlistSuggestionShown.name == "playlist_suggestion_shown")
         #expect(AnalyticsEvent.featureUnlockShown(
-            feature: .playlist, trigger: .secondImport
+            feature: .playlist, trigger: .secondImport, firedBefore: true
         ).name == "feature_unlock_shown")
         #expect(AnalyticsEvent.featureUnlockAction(
             feature: .playlist, action: .later, trigger: .existingUser
         ).name == "feature_unlock_action")
+        #expect(AnalyticsEvent.playlistApplyShown(
+            source: .unlock, alarmCountBucket: .twoToThree
+        ).name == "playlist_apply_shown")
+        #expect(AnalyticsEvent.playlistApplyAction(
+            action: .apply, selectedCount: 2
+        ).name == "playlist_apply_action")
         #expect(AnalyticsEvent.playlistEmptyViewed(
             source: .library,
             hasOwnSounds: false
@@ -236,6 +243,36 @@ struct AnalyticsEventTests {
     }
 
     @Test
+    func soundAnalyzedProperties_areTyped() {
+        let props = AnalyticsEvent.soundAnalyzed(
+            contentKind: .cat,
+            bpmBucket: "none",
+            trigger: .backfill
+        ).properties
+
+        #expect(props.count == 3)
+        #expect(props["content_kind"] as? String == "cat")
+        #expect(props["bpm_bucket"] as? String == "none")
+        #expect(props["trigger"] as? String == "backfill")
+    }
+
+    @Test
+    func soundAnalyzedProperties_importIncludesSource() {
+        let props = AnalyticsEvent.soundAnalyzed(
+            contentKind: .singing,
+            bpmBucket: "100-120",
+            trigger: .imported,
+            source: .audio
+        ).properties
+
+        #expect(props.count == 4)
+        #expect(props["content_kind"] as? String == "singing")
+        #expect(props["bpm_bucket"] as? String == "100-120")
+        #expect(props["trigger"] as? String == "import")
+        #expect(props["source"] as? String == "audio")
+    }
+
+    @Test
     func customSoundImportedProperties_shareMedia() {
         let props = AnalyticsEvent.customSoundImported(
             source: .share,
@@ -260,11 +297,12 @@ struct AnalyticsEventTests {
     @Test
     func featureUnlockProperties_areTyped() {
         let shown = AnalyticsEvent.featureUnlockShown(
-            feature: .playlist, trigger: .existingUser
+            feature: .playlist, trigger: .existingUser, firedBefore: true
         ).properties
-        #expect(shown.count == 2)
+        #expect(shown.count == 3)
         #expect(shown["feature"] as? String == "playlist")
         #expect(shown["trigger"] as? String == "existing_user")
+        #expect(shown["fired_before"] as? Bool == true)
 
         let created = AnalyticsEvent.featureUnlockAction(
             feature: .playlist, action: .create, trigger: .secondImport
@@ -279,6 +317,25 @@ struct AnalyticsEventTests {
         ).properties
         #expect(later["action"] as? String == "later")
         #expect(later["trigger"] as? String == "existing_user")
+    }
+
+    @Test
+    func playlistApplyProperties_areTyped() {
+        let shown = AnalyticsEvent.playlistApplyShown(
+            source: .suggestion,
+            alarmCountBucket: .fourToNine
+        ).properties
+        #expect(shown.count == 2)
+        #expect(shown["source"] as? String == "suggestion")
+        #expect(shown["alarm_count_bucket"] as? String == "4-9")
+
+        let applied = AnalyticsEvent.playlistApplyAction(
+            action: .apply,
+            selectedCount: 3
+        ).properties
+        #expect(applied.count == 2)
+        #expect(applied["action"] as? String == "apply")
+        #expect(applied["selected_count"] as? Int == 3)
     }
 
     @Test
@@ -394,6 +451,31 @@ struct AnalyticsEventTests {
             source: .emptyQuick
         ).properties
         #expect(props["source"] as? String == "empty_quick")
+    }
+
+    @Test
+    func stackOfferAlarmCreatedCarriesBatch() {
+        let batchID = UUID()
+        let props = AnalyticsEvent.alarmCreated(
+            hasCustomSound: false,
+            isRepeating: false,
+            snoozeMinutes: 9,
+            source: .stackOffer,
+            batchID: batchID,
+            batchIndex: 2
+        ).properties
+        #expect(props["source"] as? String == "stack_offer")
+        #expect(props["batch_id"] as? String == batchID.uuidString)
+        #expect(props["batch_index"] as? Int == 2)
+    }
+
+    @Test
+    func stackOfferEventsCarryIntervalAndCount() {
+        let shown = AnalyticsEvent.stackOfferShown(interval: 5, count: 2).properties
+        #expect(shown["interval"] as? Int == 5)
+        #expect(shown["count"] as? Int == 2)
+        #expect(AnalyticsEvent.stackOfferAccepted(interval: 5, count: 2).properties["interval"] as? Int == 5)
+        #expect(AnalyticsEvent.stackOfferUndone(interval: 5, count: 2).properties["count"] as? Int == 2)
     }
 
     // MARK: test_ring_scheduled / test_ring_stopped (#109)
@@ -703,10 +785,15 @@ struct AnalyticsEventTests {
             .alarmCreated(hasCustomSound: true, isRepeating: true, snoozeMinutes: 0),
             .customSoundImported(source: .video),
             .customSoundImported(source: .audio),
+            .soundAnalyzed(contentKind: .cat, bpmBucket: "none", trigger: .backfill),
+            .stackOfferShown(interval: 5, count: 2),
+            .stackOfferAccepted(interval: 5, count: 2),
+            .stackOfferUndone(interval: 5, count: 2),
             .soundPreviewPlayed(source: .selectTap),
             .alarmSkipSet(scope: .day, days: 1, alarmCount: 1),
             .alarmSkipUndone,
             .skipAllSet(preset: "7d", alarmCount: 2),
+            .skipAllSheetOpened,
             .skipAllUndone,
             .holidaySkipToggled(enabled: false),
             .holidayRingOverride,
@@ -758,9 +845,9 @@ struct AnalyticsEventTests {
         let edited = AnalyticsEvent.alarmEdited(hasCustomSound: true, isRepeating: false, snoozeMinutes: 9).properties
         let created = AnalyticsEvent.alarmCreated(hasCustomSound: true, isRepeating: false, snoozeMinutes: 9).properties
 
-        #expect(edited.count == 7)
+        #expect(edited.count == 9)
         #expect(
-            Set(edited.keys).subtracting(["was_enabled"])
+            Set(edited.keys).subtracting(["was_enabled", "sound_changed", "via"])
                 == Set(created.keys).subtracting(["time_suggestion_used", "carried_over"])
         )
         #expect(edited["has_custom_sound"] as? Bool == true)
@@ -768,6 +855,22 @@ struct AnalyticsEventTests {
         #expect(edited["snooze_minutes"] as? Int == 9)
         #expect(edited["backup_minutes"] as? Int == 0)
         #expect(edited["was_enabled"] as? Bool == true)
+        #expect(edited["sound_changed"] as? Bool == false)
+        #expect(edited["via"] as? String == "editor")
+    }
+
+    @Test
+    func alarmEditedProperties_soundChanged() {
+        let props = AnalyticsEvent.alarmEdited(
+            hasCustomSound: true,
+            isRepeating: false,
+            snoozeMinutes: 9,
+            soundChanged: true,
+            via: .playlistApply
+        ).properties
+
+        #expect(props["sound_changed"] as? Bool == true)
+        #expect(props["via"] as? String == "playlist_apply")
     }
 
     @Test
@@ -995,6 +1098,11 @@ struct AnalyticsEventTests {
     }
 
     // MARK: playlist (#151)
+
+    @Test
+    func skipAllSheetOpenedProperties() {
+        #expect(AnalyticsEvent.skipAllSheetOpened.properties.isEmpty)
+    }
 
     @Test
     func skipAllSetProperties() {
@@ -1656,6 +1764,51 @@ struct AnalyticsThrottleTests {
         #expect(AnalyticsThrottle.shouldSendPermissionStatus(current: .denied, lastSent: .authorized) == true)
         #expect(AnalyticsThrottle.shouldSendPermissionStatus(current: .authorized, lastSent: .notDetermined) == true)
         #expect(AnalyticsThrottle.shouldSendPermissionStatus(current: nil, lastSent: .authorized) == true)
+    }
+}
+
+
+// MARK: - alarm_edited from the apply sheet (#324)
+
+@MainActor
+struct AlarmSaveAnalyticsTests {
+    @Test
+    func playlistApplyEditedEventUsesPlaylistModeAndVia() {
+        let entry = AlarmEntry(
+            hour: 7,
+            minute: 0,
+            isEnabled: false,
+            soundFileName: "",
+            playlistID: UUID()
+        )
+        let context = AlarmEventContext(
+            alarmUID: "uid-1",
+            alarmTime: "07:00",
+            repeatDays: "",
+            localTime: "12:00",
+            localWeekday: 1,
+            tzOffsetMin: 540,
+            list: nil,
+            suggestionIndex: nil,
+            secondsToSave: nil,
+            prevAlarmTime: nil
+        )
+
+        let event = AlarmSaveAnalytics.editedEvent(
+            entry: entry,
+            wasEnabled: false,
+            soundChanged: true,
+            via: .playlistApply,
+            context: context
+        )
+        let props = event.properties
+
+        #expect(event.name == "alarm_edited")
+        #expect((props["sound_mode"] as? String)?.hasPrefix("playlist_") == true)
+        #expect(props["sound_changed"] as? Bool == true)
+        #expect(props["via"] as? String == "playlist_apply")
+        #expect(props["was_enabled"] as? Bool == false)
+        #expect(props["has_custom_sound"] as? Bool == false)
     }
 }
 

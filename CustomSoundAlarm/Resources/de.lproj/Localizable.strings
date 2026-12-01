@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "Wecker pausieren";
 "skip_all_title" = "Wecker pausieren";
-"skip_all_24h" = "24 Stunden";
-"skip_all_3d" = "3 Tage";
-"skip_all_7d" = "7 Tage";
-"skip_all_row_fmt" = "bis %@ · %d Mal";
+"skip_all_24h" = "24 Stunden pausieren";
+"skip_all_7d" = "7 Tage pausieren";
+"skip_all_row_fmt" = "bis %@";
+"skip_all_until" = "bis dahin kein Alarm";
 "skip_all_custom" = "Daten wählen";
-"skip_all_active_fmt" = "Pause bis %1$@ · %2$d";
 "skip_row_paused_a11y_fmt" = "Kein Klingeln bis %@.";
 "skip_row_skip_fmt" = "Am %@ pausieren";
 "skip_row_undo" = "Pause beenden";
@@ -388,6 +387,13 @@
 "playlist_unlock_title" = "Refrain um Refrain";
 "playlist_unlock_create" = "Playlist erstellen";
 "playlist_unlock_later" = "Später";
+"playlist_unlock_summary_fmt" = "%1$d Titel · %2$@";
+"playlist_apply_title" = "Wecker auswählen";
+"playlist_apply_later" = "Später";
+"playlist_apply_apply" = "Verwenden";
+"stack_offer_button_fmt" = "Noch %2$d, alle %1$d Min.";
+"stack_offer_added_fmt" = "%d Wecker hinzugefügt";
+"stack_offer_undo" = "Rückgängig";
 "volume_notice" = "Lauter gemacht, damit du es gut hörst.";
 "permission_banner_title" = "Alarm-Berechtigung ist aus";
 "permission_banner_allow" = "Einschalten";
@@ -406,9 +412,6 @@
 "silent_sound_whole_file_message" = "Diese Audiodatei enthält keinen Ton. Wähle einen anderen Ton.";
 "settings_mail_diagnostics_notice" = "Zur Untersuchung ist der App-Status beigefügt (keine Songtitel oder Audiodateien enthalten). Du kannst den Anhang vor dem Senden entfernen.\n";
 "settings_support_page" = "Support-Seite";
-"followup_tomorrow" = "Morgen";
-"followup_weekdays" = "Werktags";
-"followup_everyday" = "Jeden Tag";
 "add_from_music" = "Aus Musik hinzufügen";
 "music_library_unavailable" = "Dieser Titel kann nicht importiert werden.";
 "music_library_permission_denied" = "Erlaube den Zugriff auf Musik in den Einstellungen.";

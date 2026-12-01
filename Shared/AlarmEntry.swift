@@ -153,3 +153,22 @@ struct AlarmEntry: Identifiable, Codable, Hashable, Sendable {
         )
     }
 }
+
+/// 繰り返し曜日の表示（#338。一覧・選ぶ画面で同じ文言にする）。
+enum AlarmRepeatSummary {
+    static func text(for weekdays: [Int]) -> String {
+        let labels = [
+            String(localized: "day_sun"), String(localized: "day_mon"),
+            String(localized: "day_tue"), String(localized: "day_wed"),
+            String(localized: "day_thu"), String(localized: "day_fri"),
+            String(localized: "day_sat")
+        ]
+        let days = weekdays.sorted()
+        if days.count == 7 { return String(localized: "every_day") }
+        if days == [2, 3, 4, 5, 6] { return String(localized: "weekdays") }
+        if days == [1, 7] { return String(localized: "weekends") }
+        return days.compactMap { day in
+            (1...7).contains(day) ? labels[day - 1] : nil
+        }.joined(separator: " ")
+    }
+}

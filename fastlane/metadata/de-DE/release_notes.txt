@@ -1,17 +1,11 @@
-■ „Klingelton testen“ ist klarer
-Ein einziger Button zeigt „Klingelt gleich“, solange du wartest, und „Klingelt jetzt“, während es klingelt. Du kannst auch ganz unten in „So machst du Wecker lauter“ testen.
+■ „Noch 2“ auf einmal hinzufügen
+Wenn du einen zweiten Wecker kurz nach einem anderen speicherst, erscheint ein Button, um zwei weitere im selben Abstand hinzuzufügen. Ein Tippen reiht sie ein, und du kannst es rückgängig machen.
 
-■ Weckerliste
-• Nach dem Speichern oder Einschalten eines Weckers wird kurz die Zeit bis zum Klingeln angezeigt.
-• Uhrzeiten folgen der 12- oder 24-Stunden-Einstellung deines Geräts und werden größer angezeigt.
-• Während „Wecker pausieren“ siehst du auf einen Blick, welche Wecker nicht klingeln. Einmalige Wecker bleiben eingeschaltet.
-• Die Liste springt zum gerade hinzugefügten Wecker, damit du ihn sofort siehst.
+■ Playlists
+• Nach dem Erstellen einer Playlist kannst du sofort wählen, welche Wecker sie verwenden.
 
-■ Korrekturen
-• Behoben: Wecker mit „Sanfter Start“ spielten manchmal einen anderen Ton, und Töne über 10 Minuten wurden nicht allmählich lauter.
-• Behoben: „Testen“ beim Verschlafschutz brauchte manchmal einige Minuten bis zum Klingeln.
-• Behoben: Die Griffe zum Zuschneiden waren schwer zu fassen, wenn der Bereich die ganze Breite einnahm.
-• Beim Schließen des Editors wird nur noch nachgefragt, wenn du etwas geändert hast.
-• Behoben: In seltenen Fällen konnte sich die App direkt nach dem Hinzufügen eines Tons aus einem Video schließen.
+■ Weitere Änderungen
+• Während „Wecker pausieren“ sind die Aktionen jetzt Buttons, die leichter zu tippen sind.
+• Nur die Wecker, die du änderst, werden neu geplant, sodass Speichern und Wechseln leichter sind.
 
 Danke, dass du My Sound Alarm nutzt.

@@ -25,6 +25,17 @@ struct CustomSoundAlarmApp: App {
                         AlarmStore.shared.resetForUITest()
                     }
 
+                    // UIテスト用: 鳴った記録の有無を作る（#324）
+                    if AppGroup.isUITestClearAlarmHistory || AppGroup.isUITestSeedAlarmFired {
+                        try? FileManager.default.removeItem(at: AlarmLocalHistoryStore.fileURL)
+                    }
+                    if AppGroup.isUITestSeedAlarmFired {
+                        AlarmLocalHistoryStore.append(
+                            event: "alarm_fired",
+                            properties: ["alarm_uid": "uitest-fired"]
+                        )
+                    }
+
                     // UIテスト用: 共有の staging を分離する（#222）
                     if AppGroup.isUITestRun
                         && !AppGroup.isUITestSeedShareImportAudio
@@ -362,11 +373,48 @@ struct CustomSoundAlarmApp: App {
                         }
                     }
 
+                    // UIテスト用: 5分前のオンのアラームを置く（#198 / #336）
+                    if AppGroup.isUITestSeedStackOffer
+                        || AppGroup.isUITestSeedStackOfferSoon
+                        || AppGroup.isUITestSeedStackOfferLong {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        PlaylistStore.shared.resetForUITest()
+                        SoundStore.shared.resetForUITest()
+                        SoundStore.shared.resetPresetNamesForUITest()
+                        AppGroup.dismissedPresetFileNames = []
+                        AppGroup.playlistUnlockShown = true
+
+                        let offset = AppGroup.uitestAddAlarmTimeOffsetMinutes
+                            ?? (AppGroup.isUITestSeedStackOfferSoon ? 10 : 120)
+                        // 長い一覧では、保存した行がいちばん下に来るように前の時刻へ8本置く
+                        let count = AppGroup.isUITestSeedStackOfferLong ? 8 : 1
+                        for index in 1...count {
+                            guard let date = Calendar.current.date(
+                                byAdding: .minute,
+                                value: offset - 5 * index,
+                                to: Date()
+                            ) else { continue }
+                            let components = Calendar.current.dateComponents(
+                                [.hour, .minute],
+                                from: date
+                            )
+                            AlarmStore.shared.add(AlarmEntry(
+                                hour: components.hour ?? 9,
+                                minute: components.minute ?? 0,
+                                isEnabled: true,
+                                label: "Existing",
+                                soundFileName: "PresetBell.caf"
+                            ))
+                        }
+                    }
+
                     // UIテスト用: 1.8.5 より前から2つ以上の音を取り込んでいた状態（#280）
                     if AppGroup.isUITestSeedExistingUnlock
                         || AppGroup.isUITestSeedExistingUnlockOneSound
                         || AppGroup.isUITestSeedExistingUnlockPlaylist
-                        || AppGroup.isUITestSeedExistingUnlockShown {
+                        || AppGroup.isUITestSeedExistingUnlockShown
+                        || AppGroup.isUITestSeedExistingUnlockAlarm {
                         AppGroup.hasCompletedOnboarding = true
                         AlarmStore.shared.resetForUITest()
                         PlaylistStore.shared.resetForUITest()
@@ -377,10 +425,10 @@ struct CustomSoundAlarmApp: App {
 
                         let soundCount = AppGroup.isUITestSeedExistingUnlockOneSound ? 1 : 2
                         let presets = [
-                            ("PresetBell", "ExistingFirst.caf"),
-                            ("PresetMarimba", "ExistingSecond.caf")
+                            ("PresetBell", "ExistingFirst.caf", "First Sound"),
+                            ("PresetMarimba", "ExistingSecond.caf", "Second Sound")
                         ]
-                        for (preset, fileName) in presets.prefix(soundCount) {
+                        for (preset, fileName, displayName) in presets.prefix(soundCount) {
                             let url = AudioConverter.shared.soundsDirectory
                                 .appendingPathComponent(fileName)
                             try? FileManager.default.removeItem(at: url)
@@ -390,7 +438,7 @@ struct CustomSoundAlarmApp: App {
                             ) {
                                 try? FileManager.default.copyItem(at: source, to: url)
                                 SoundStore.shared.add(AlarmSound(
-                                    name: fileName,
+                                    name: displayName,
                                     fileName: fileName,
                                     isPreset: false
                                 ))
@@ -404,50 +452,17 @@ struct CustomSoundAlarmApp: App {
                                 transition: .short
                             )
                         }
+                        if AppGroup.isUITestSeedExistingUnlockAlarm {
+                            AlarmStore.shared.add(AlarmEntry(
+                                hour: 6,
+                                minute: 30,
+                                isEnabled: false,
+                                label: "Existing Alarm",
+                                soundFileName: "ExistingFirst.caf"
+                            ))
+                        }
                         // 2曲目の取り込みトリガーと二重にならないよう、待ち状態は消す。
                         SoundStore.shared.clearPendingPlaylistUnlock()
-                    }
-
-                    // UIテスト用: 初めての1回きりアラームが鳴って止まった状態（#247）
-                    if AppGroup.isUITestSeedFirstAlarmFollowup {
-                        AppGroup.hasCompletedOnboarding = true
-                        AlarmStore.shared.resetForUITest()
-                        SoundStore.shared.resetForUITest()
-                        SoundStore.shared.resetPresetNamesForUITest()
-                        AppGroup.firstAlarmFollowupHandled = false
-                        AppGroup.firstAlarmFollowupShown = false
-                        AppGroup.firstInstallVersion = "1.8.4"
-                        AppGroup.playlistUnlockShown = true
-                        SoundStore.shared.clearPendingPlaylistUnlock()
-
-                        let alarm = AlarmEntry(
-                            hour: 7,
-                            minute: 0,
-                            isEnabled: false,
-                            repeatWeekdays: [],
-                            soundFileName: "PresetMarimba.caf"
-                        )
-                        AlarmStore.shared.add(alarm)
-
-                        let uid = AlarmUIDStore.uid(for: alarm.id)
-                        try? FileManager.default.removeItem(at: AlarmLocalHistoryStore.fileURL)
-                        AlarmLocalHistoryStore.append(
-                            event: "alarm_fired",
-                            properties: [
-                                "alarm_uid": uid,
-                                "alarm_time": "07:00",
-                                "repeat_days": "",
-                                "is_repeating": false
-                            ]
-                        )
-                        AlarmLocalHistoryStore.append(
-                            event: "alarm_stopped",
-                            properties: [
-                                "alarm_uid": uid,
-                                "alarm_time": "07:00",
-                                "repeat_days": ""
-                            ]
-                        )
                     }
 
                     // UIテスト用: 無音の音を使ったアラーム（#256）
@@ -607,6 +622,14 @@ struct CustomSoundAlarmApp: App {
                     AnalyticsService.shared.configure()
                     setUserProperties()
 
+                    // 判定前に取り込まれた音を、前面にいる間に1本ずつ判定する（#202）。
+                    // 起動直後の処理を重ねないよう、少し待ってから始める。
+                    Task {
+                        try? await Task.sleep(for: .seconds(2))
+                        SoundKindAnalysisService.shared.enqueueBackfillIfNeeded()
+                        SoundKindAnalysisService.shared.resumeIfNeeded()
+                    }
+
                     // プレイリスト書き出しの計測フックと、起動時のシャッフル順更新（#151）
                     PlaylistRenderService.shared.beginNewSession()
                     PlaylistRenderService.shared.onRenderFailed = { failure in
@@ -697,6 +720,9 @@ struct CustomSoundAlarmApp: App {
                             AlarmStore.shared.alarms,
                             trigger: .foreground
                         )
+                        // 判定前に取り込まれた音の続きを、前面にいる間に進める（#202）
+                        SoundKindAnalysisService.shared.enqueueBackfillIfNeeded()
+                        SoundKindAnalysisService.shared.resumeIfNeeded()
                     }
                 }
         }
@@ -762,6 +788,9 @@ private func userPropertiesPayload(firstInstallBuild: Int? = nil) -> [String: An
         "playlist_count": PlaylistStore.shared.playlists.count,
         "playlist_early_access": AppGroup.playlistEarlyAccessGranted
     ]
+    payload.merge(
+        AnalyticsUserProperties.soundKindProperties(sounds: SoundStore.shared.sounds)
+    ) { _, new in new }
     if let firstInstallBuild {
         payload["first_install_build"] = firstInstallBuild
     }

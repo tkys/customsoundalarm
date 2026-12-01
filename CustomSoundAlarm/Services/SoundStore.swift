@@ -19,6 +19,7 @@ final class SoundStore {
     private init() {
         migrateFromStandard()
         load()
+        hasPendingPlaylistUnlock = AppGroup.hasPendingPlaylistUnlock
         registerPresets()
     }
 
@@ -41,13 +42,15 @@ final class SoundStore {
             )
             if shouldPend {
                 hasPendingPlaylistUnlock = true
+                AppGroup.hasPendingPlaylistUnlock = true
             }
         }
     }
 
-    /// 解放の待ち状態を消す（表示したとき・#216）。
+    /// 解放の待ち状態を消す（表示したとき・#216 / #324）。
     func clearPendingPlaylistUnlock() {
         hasPendingPlaylistUnlock = false
+        AppGroup.hasPendingPlaylistUnlock = false
     }
 
     /// 取り込んだ音（プリセットを除く）の数（#280）。
@@ -86,6 +89,22 @@ final class SoundStore {
     /// カスタム音源のうち秒数が未記録のものがあるか（バックフィル要否判定）
     func hasMissingDurations() -> Bool {
         sounds.contains { !$0.isPreset && $0.durationSeconds == nil }
+    }
+
+    /// 端末内の判定結果を保存する（#202）。
+    func updateAnalysis(
+        soundID: UUID,
+        contentKind: SoundContentKind,
+        bpm: Int?,
+        vocalStartSeconds: Double?,
+        analysisVersion: Int
+    ) {
+        guard let index = sounds.firstIndex(where: { $0.id == soundID }) else { return }
+        sounds[index].contentKind = contentKind
+        sounds[index].bpm = bpm
+        sounds[index].vocalStartSeconds = vocalStartSeconds
+        sounds[index].analysisVersion = analysisVersion
+        save()
     }
 
     func rename(_ sound: AlarmSound, to newName: String) {
@@ -134,6 +153,7 @@ final class SoundStore {
     func resetForUITest() {
         sounds = sounds.filter(\.isPreset)
         hasPendingPlaylistUnlock = false
+        AppGroup.hasPendingPlaylistUnlock = false
         save()
     }
 

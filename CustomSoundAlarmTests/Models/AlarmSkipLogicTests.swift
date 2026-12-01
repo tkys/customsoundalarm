@@ -446,11 +446,121 @@ extension AlarmSkipLogicTests {
         let now = date(2026, 11, 13, 12)
         #expect(AlarmSkipLogic.presetInterval(.hours24, from: now, calendar: calendar)?.end
             == date(2026, 11, 14, 12))
-        #expect(AlarmSkipLogic.presetInterval(.days3, from: now, calendar: calendar)?.end
-            == date(2026, 11, 16, 12))
         #expect(AlarmSkipLogic.presetInterval(.days7, from: now, calendar: calendar)?.end
             == date(2026, 11, 20, 12))
         #expect(AlarmSkipLogic.presetInterval(.custom, from: now, calendar: calendar) == nil)
+        #expect(
+            AlarmSkipLogic.GlobalSkipPreset.allCases == [.hours24, .days7, .custom],
+            "3日間は 1.8.6 で廃止（#332）"
+        )
+    }
+
+    @Test
+    func storedThreeDayRestKeepsItsSavedEnd() {
+        // 1.8.5 までに3日間で休んだ人は、保存された終わりまでそのまま続く（#332）。
+        let now = date(2026, 11, 13, 12)
+        let end = date(2026, 11, 16, 12)
+        let entry = repeating([1, 2, 3, 4, 5, 6, 7])
+        let skip = GlobalSkip(start: now, end: end, entryIDs: [entry.id])
+
+        #expect(AlarmSkipLogic.globalSkipRowEnd(for: entry, now: now, globalSkip: skip) == end)
+        #expect(AlarmSkipLogic.nextFireDate(
+            for: entry,
+            after: date(2026, 11, 14, 12),
+            calendar: calendar,
+            globalSkip: skip
+        ) == date(2026, 11, 17, 7))
+    }
+
+    @Test
+    func silencedPreviewShowsFourTimesAndTheRestAsACount() {
+        let now = date(2026, 11, 13, 12)
+        let interval = AlarmSkipLogic.presetInterval(
+            .hours24, from: now, calendar: calendar
+        )!
+        let entries = [6, 7, 8, 9, 10].map { repeating([1, 2, 3, 4, 5, 6, 7], hour: $0) }
+
+        let preview = AlarmSkipLogic.silencedPreview(
+            entries: entries, in: interval, calendar: calendar
+        )
+        #expect(preview.times == [
+            date(2026, 11, 14, 6),
+            date(2026, 11, 14, 7),
+            date(2026, 11, 14, 8),
+            date(2026, 11, 14, 9)
+        ])
+        #expect(preview.remaining == 1)
+    }
+
+    @Test
+    func silencedPreviewShowsOneTimeForAlarmsAtTheSameTime() {
+        let now = date(2026, 11, 13, 12)
+        let interval = AlarmSkipLogic.presetInterval(
+            .hours24, from: now, calendar: calendar
+        )!
+        let entries = [
+            repeating([1, 2, 3, 4, 5, 6, 7], hour: 7),
+            repeating([1, 2, 3, 4, 5, 6, 7], hour: 7)
+        ]
+
+        let preview = AlarmSkipLogic.silencedPreview(
+            entries: entries, in: interval, calendar: calendar
+        )
+        #expect(preview.times == [date(2026, 11, 14, 7)])
+        #expect(preview.remaining == 0)
+    }
+
+    @Test
+    func silencedPreviewCountsUniqueTimesForTheRest() {
+        let now = date(2026, 11, 13, 12)
+        let interval = AlarmSkipLogic.presetInterval(
+            .hours24, from: now, calendar: calendar
+        )!
+        // 7:00 が2本。時刻としては5つなので、4つ見せて残り1つ。
+        let entries = [6, 7, 7, 8, 9, 10].map {
+            repeating([1, 2, 3, 4, 5, 6, 7], hour: $0)
+        }
+
+        let preview = AlarmSkipLogic.silencedPreview(
+            entries: entries, in: interval, calendar: calendar
+        )
+        #expect(preview.times == [
+            date(2026, 11, 14, 6),
+            date(2026, 11, 14, 7),
+            date(2026, 11, 14, 8),
+            date(2026, 11, 14, 9)
+        ])
+        #expect(preview.remaining == 1)
+    }
+
+    @Test
+    func silencedPreviewKeepsEverythingUpToFour() {
+        let now = date(2026, 11, 13, 12)
+        let interval = AlarmSkipLogic.presetInterval(
+            .hours24, from: now, calendar: calendar
+        )!
+        let entries = [8, 6].map { repeating([1, 2, 3, 4, 5, 6, 7], hour: $0) }
+
+        let preview = AlarmSkipLogic.silencedPreview(
+            entries: entries, in: interval, calendar: calendar
+        )
+        #expect(preview.times == [date(2026, 11, 14, 6), date(2026, 11, 14, 8)])
+        #expect(preview.remaining == 0)
+    }
+
+    @Test
+    func silencedPreviewUsesTheFirstRingActuallyInsideTheWindow() {
+        // いま（12:00）より前の時刻しかないアラームは、翌日の同じ時刻に鳴る。
+        let now = date(2026, 11, 13, 12)
+        let interval = AlarmSkipLogic.presetInterval(
+            .hours24, from: now, calendar: calendar
+        )!
+        let morning = repeating([1, 2, 3, 4, 5, 6, 7], hour: 6)
+
+        let preview = AlarmSkipLogic.silencedPreview(
+            entries: [morning], in: interval, calendar: calendar
+        )
+        #expect(preview.times == [date(2026, 11, 14, 6)])
     }
 
     @Test
@@ -560,7 +670,6 @@ extension AlarmSkipLogicTests {
 
         for (preset, expected) in [
             (AlarmSkipLogic.GlobalSkipPreset.hours24, 1),
-            (.days3, 3),
             (.days7, 7)
         ] {
             let interval = AlarmSkipLogic.presetInterval(
@@ -625,37 +734,6 @@ extension AlarmSkipLogicTests {
         } else {
             Issue.record("one-time global skip key should exist")
         }
-    }
-
-    @Test
-    func globalSkipAlarmCountIncludesDisabledOneTimeAlarms() {
-        let entry = AlarmEntry(hour: 7, minute: 0, repeatWeekdays: [])
-        var disabled = entry
-        disabled.isEnabled = false
-        disabled.skipDisabledDate = "2026-11-14"
-        let now = date(2026, 11, 13, 12)
-        let skip = GlobalSkip(
-            start: now,
-            end: calendar.date(byAdding: .day, value: 1, to: now)!,
-            entryIDs: [entry.id],
-            disabledOneTimeIDs: [entry.id]
-        )
-        #expect(AlarmSkipLogic.globalSkipAlarmCount(
-            skip: skip, entries: [disabled]
-        ) == 1)
-    }
-
-    @Test
-    func globalSkipAlarmCountDoesNotCountOccurrences() {
-        let entry = repeating([1, 2, 3, 4, 5, 6, 7])
-        let now = date(2026, 11, 13, 12)
-        let skip = GlobalSkip(
-            start: now,
-            end: calendar.date(byAdding: .day, value: 7, to: now)!,
-            entryIDs: [entry.id]
-        )
-        // 7日間で7回鳴っても、一覧上部はアラーム1本。
-        #expect(AlarmSkipLogic.globalSkipAlarmCount(skip: skip, entries: [entry]) == 1)
     }
 
     @Test

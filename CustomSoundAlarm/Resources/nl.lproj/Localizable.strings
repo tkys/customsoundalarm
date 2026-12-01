@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "Wekkers pauzeren";
 "skip_all_title" = "Wekkers pauzeren";
-"skip_all_24h" = "24 uur";
-"skip_all_3d" = "3 dagen";
-"skip_all_7d" = "7 dagen";
-"skip_all_row_fmt" = "tot %@ · %d keer";
+"skip_all_24h" = "24 uur pauzeren";
+"skip_all_7d" = "7 dagen pauzeren";
+"skip_all_row_fmt" = "tot %@";
+"skip_all_until" = "geen alarm tot dan";
 "skip_all_custom" = "Kies datums";
-"skip_all_active_fmt" = "Gepauzeerd tot %1$@ · %2$d";
 "skip_row_paused_a11y_fmt" = "Gaat niet af tot %@.";
 "skip_row_skip_fmt" = "Pauzeer op %@";
 "skip_row_undo" = "Pauze ongedaan maken";
@@ -388,6 +387,13 @@
 "playlist_unlock_title" = "Refrein na refrein";
 "playlist_unlock_create" = "Playlist maken";
 "playlist_unlock_later" = "Niet nu";
+"playlist_unlock_summary_fmt" = "%1$d nummers · %2$@";
+"playlist_apply_title" = "Wekkers kiezen";
+"playlist_apply_later" = "Niet nu";
+"playlist_apply_apply" = "Gebruiken";
+"stack_offer_button_fmt" = "Nog %2$d, elke %1$d min";
+"stack_offer_added_fmt" = "%d wekkers toegevoegd";
+"stack_offer_undo" = "Ongedaan maken";
 "volume_notice" = "Volume verhoogd zodat je het beter hoort.";
 "permission_banner_title" = "Alarmtoestemming staat uit";
 "permission_banner_allow" = "Aanzetten";
@@ -406,9 +412,6 @@
 "silent_sound_whole_file_message" = "Deze audio bevat geen geluid. Kies een ander geluid.";
 "settings_mail_diagnostics_notice" = "Om ons te helpen onderzoeken is de status van de app bijgevoegd (geen songtitels of audiobestanden). Je kunt de bijlage verwijderen voordat je verzendt.\n";
 "settings_support_page" = "Supportpagina";
-"followup_tomorrow" = "Morgen";
-"followup_weekdays" = "Werkdagen";
-"followup_everyday" = "Elke dag";
 "add_from_music" = "Toevoegen uit Muziek";
 "music_library_unavailable" = "Dit nummer kan niet worden geïmporteerd.";
 "music_library_permission_denied" = "Sta toegang tot Muziek toe in Instellingen.";

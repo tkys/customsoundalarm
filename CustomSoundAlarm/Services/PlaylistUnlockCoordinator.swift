@@ -11,7 +11,9 @@ final class PlaylistUnlockCoordinator {
 
     /// シートを表示中か。
     var isPresented = false
-    /// 「作る」で作ったプレイリスト。詳細を開くために一度だけ取り出す。
+    /// カードに並べる音と、作るときの中身（#338）。
+    private(set) var suggestionPlan: PlaylistSuggestionPlan?
+    /// 「作る」で作ったプレイリスト。同じシートの選ぶ段階で使う。
     private(set) var createdPlaylistID: UUID?
     /// この表示のきっかけ。行動の計測に付ける（#280）。
     private var trigger: PlaylistUnlockTrigger = .secondImport
@@ -27,14 +29,20 @@ final class PlaylistUnlockCoordinator {
         isNightMode: Bool,
         hasAnotherSheet: Bool = false
     ) -> Bool {
-        guard !isPresented else { return false }
+        guard !isPresented, !AppGroup.playlistUnlockShown else { return false }
         #if DEBUG
         // UIテストでは、解放の確認をするテストだけ有効にする（#216 / #280）
         guard !AppGroup.isUITestRun || AppGroup.isUITestPlaylistUnlock else { return false }
         #endif
 
+        let hasFiredAlarm = FirstAlarmFollowupLogic.hasFiredAlarm(
+            historyLines: AlarmLocalHistoryStore.recentLines(
+                limit: AlarmLocalHistoryStore.maxLines
+            )
+        )
         let trigger = PlaylistUnlockLogic.trigger(
             hasPending: SoundStore.shared.hasPendingPlaylistUnlock,
+            hasFiredAlarm: hasFiredAlarm,
             customSoundCount: SoundStore.shared.customSoundCount,
             playlistCount: PlaylistStore.shared.playlists.count,
             hasShown: AppGroup.playlistUnlockShown
@@ -51,8 +59,13 @@ final class PlaylistUnlockCoordinator {
         SoundStore.shared.clearPendingPlaylistUnlock()
         didRecordAction = false
         createdPlaylistID = nil
+        suggestionPlan = PlaylistSuggestionService.plan()
         self.trigger = trigger
-        AnalyticsService.shared.capture(.featureUnlockShown(feature: .playlist, trigger: trigger))
+        AnalyticsService.shared.capture(.featureUnlockShown(
+            feature: .playlist,
+            trigger: trigger,
+            firedBefore: hasFiredAlarm
+        ))
         isPresented = true
         logger.info("Playlist unlock presented (trigger: \(trigger.rawValue, privacy: .public))")
         return true
@@ -65,12 +78,16 @@ final class PlaylistUnlockCoordinator {
         SoundStore.shared.clearPendingPlaylistUnlock()
         didRecordAction = false
         createdPlaylistID = nil
+        suggestionPlan = PlaylistSuggestionService.plan()
         trigger = .existingUser
         isPresented = true
     }
     #endif
 
-    /// 「この2つでプレイリストを作る」。
+    /// 「この音でプレイリストを作る」。
+    ///
+    /// 作ったあとは同じシートのまま、使うアラームを選ぶ段階へ移る（#338）。
+    /// アラームが0本なら、今までどおり追加画面を開く。
     func create() {
         didRecordAction = true
         AnalyticsService.shared.capture(.featureUnlockAction(
@@ -78,8 +95,22 @@ final class PlaylistUnlockCoordinator {
             action: .create,
             trigger: trigger
         ))
-        createdPlaylistID = PlaylistSuggestionService.create(source: .unlock)?.id
-        isPresented = false
+        guard let playlist = PlaylistSuggestionService.create(
+            source: .unlock,
+            using: suggestionPlan
+        ) else {
+            isPresented = false
+            return
+        }
+        suggestionPlan = nil
+        if AlarmStore.shared.alarms.isEmpty {
+            createdPlaylistID = nil
+            PlaylistApplyCoordinator.shared.offer(playlist: playlist, source: .unlock)
+            isPresented = false
+        } else {
+            createdPlaylistID = playlist.id
+            PlaylistApplyCoordinator.shared.recordShown(source: .unlock)
+        }
     }
 
     /// 「あとで」。
@@ -103,12 +134,8 @@ final class PlaylistUnlockCoordinator {
             ))
         }
         didRecordAction = false
-    }
-
-    /// 作成したプレイリストの ID を一度だけ返す。
-    func takeCreatedPlaylistID() -> UUID? {
-        defer { createdPlaylistID = nil }
-        return createdPlaylistID
+        createdPlaylistID = nil
+        suggestionPlan = nil
     }
 }
 

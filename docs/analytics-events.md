@@ -12,8 +12,11 @@
 
 | イベント名 | プロパティ（型） | 送るタイミング | 答えたい問い | App closed? | 追加版 |
 | --- | --- | --- | --- | --- | --- |
-| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick・任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率 | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4） |
-| `alarm_edited` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `was_enabled` bool, `sound_mode` string, `fade_in` string, `hours_until` int（任意） | アラーム編集保存時 | 編集で自動オンにした割合・プレイリスト設定 | アプリ動作中のみ | 既存（`sound_mode` は1.8.2） |
+| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick/stack_offer・任意）, `batch_id` string（任意）, `batch_index` int（任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率・連続アラーム | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4、`source=stack_offer`/`batch_id`/`batch_index` は1.8.6） |
+| `stack_offer_shown` | `interval` int（分）, `count` int | 2本目の保存直後に連続アラームの提案を出した | 提案の到達と間隔 | アプリ動作中のみ | 1.8.6 |
+| `stack_offer_accepted` | `interval` int（分）, `count` int | 連続アラームの提案を押して足した | 提案からの作成率 | アプリ動作中のみ | 1.8.6 |
+| `stack_offer_undone` | `interval` int（分）, `count` int | 足した連続アラームを取り消した | 取り消し率 | アプリ動作中のみ | 1.8.6 |
+| `alarm_edited` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `was_enabled` bool, `sound_mode` string, `fade_in` string, `sound_changed` bool（音またはプレイリストが変わった）, `via` string（editor/playlist_apply）, `hours_until` int（任意） | アラーム編集保存時 | 編集で自動オンにした割合・プレイリスト設定・音の変更・設定した入口 | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`sound_changed` は1.8.6、`via` は1.8.6） |
 | `alarm_deleted` | — | アラーム削除時 | 離脱・整理行動 | アプリ動作中のみ | 既存 |
 | `alarm_duplicated` | — | アラーム複製時 | 複製の利用 | アプリ動作中のみ | 既存 |
 | `alarm_permission` | `status` string（authorized/denied/not_determined/request_failed/unknown） | 権限状態が変わったとき（永続化比較） | 許可率・拒否の影響 | アプリ動作中のみ | 既存 |
@@ -44,8 +47,10 @@
 | `sound_selected` | `kind` string（imported/preset/default）, `rank_bucket` string（1/2-3/4-10/11+） | サウンド選択で音を選んだ | 音の種類・並び順の影響 | アプリ動作中のみ | 1.8.0 |
 | `playlist_created` | `track_count` int, `total_seconds_bucket` string（under_1min/1_5min/5_10min/10min）, `play_order` string（in_order/shuffle/one_random）, `transition` string（off/short/long/crossfade）, `source` string（library/sound_choice/suggestion/unlock） | プレイリストを新規作成 | プレイリスト作成者の割合・規模・再生設定・作成導線 | アプリ動作中のみ | 1.8.2（`play_order`/`transition` は1.8.1、`source` は1.8.1） |
 | `playlist_suggestion_shown` | — | プレイリストの「作る1行」を出した | 提案の表示回数 | アプリ動作中のみ | 1.8.2 |
-| `feature_unlock_shown` | `feature` string（playlist）, `trigger` string（second_import/existing_user） | 機能の解放シートを出した | 解放の表示回数・きっかけ別の到達 | アプリ動作中のみ | 1.8.3（`trigger` は1.8.5。`existing_user` は 1.8.5 では出さない・#322） |
+| `feature_unlock_shown` | `feature` string（playlist）, `trigger` string（second_import/existing_user）, `fired_before` bool | 機能の解放シートを出した | 解放の表示回数・きっかけ別の到達 | アプリ動作中のみ | 1.8.3（`trigger` は1.8.5、`fired_before` は1.8.6） |
 | `feature_unlock_action` | `feature` string（playlist）, `action` string（create/later）, `trigger` string（second_import/existing_user） | 解放シートで選んだ行動 | 解放からの作成率・きっかけ別の成果 | アプリ動作中のみ | 1.8.3（`trigger` は1.8.5） |
+| `playlist_apply_shown` | `source` string（unlock/suggestion）, `alarm_count_bucket` string（0/1/2-3/4-9/10+） | プレイリストを作ったあとの「使うアラームを選ぶ」を出した（0本で追加画面へ進むときも含む） | 作成後の設定導線の到達 | アプリ動作中のみ | 1.8.6 |
+| `playlist_apply_action` | `action` string（apply/later/dismissed）, `selected_count` int | 「使うアラームを選ぶ」で選んだ行動 | 作成後の設定率・選んだ本数 | アプリ動作中のみ | 1.8.6 |
 | `playlist_empty_viewed` | `source` string（library/sound_choice/suggestion）, `has_own_sounds` bool | 空のプレイリスト状態が表示されたとき（起動ごと・source ごと1回） | 空状態の到達と作成転換 | アプリ動作中のみ | 1.8.1 |
 | `playlist_edited` | `play_order` string, `transition` string | プレイリストを編集 | 編集の利用・再生設定 | アプリ動作中のみ | 1.8.2（`play_order`/`transition` は1.8.1） |
 | `playlist_render_failed` | `reason` string（no_tracks/too_long/render_failed/write_failed/missing_playlist） | プレイリストの書き出し失敗 | 失敗原因 | アプリ動作中のみ | 1.8.2 |
@@ -57,8 +62,8 @@
 | `settings_opened` | — | 設定画面を開いた | 設定の利用 | アプリ動作中のみ | 1.8.2 |
 | `support_contact_opened` | `method` string（mail/share/web）, `diagnostics_attached` bool | 問い合わせを開いた | 連絡手段の使われ方 | アプリ動作中のみ | 1.8.2 |
 | `review_link_opened` | — | レビューを書くリンクを開いた | レビュー導線の利用 | アプリ動作中のみ | 1.8.2 |
-| `first_alarm_followup_shown` | — | 初めての1回きりアラームのあとの提案を表示した | 提案の利用率 | アプリ動作中のみ | 1.8.4 |
-| `first_alarm_followup_action` | `action` string（tomorrow/weekdays/everyday/ignored） | 提案を押した／無視した | 提案の効果測定 | アプリ動作中のみ | 1.8.4 |
+| `first_alarm_followup_shown` | — | **1.8.6 で廃止**（過去データのみ）。初めての1回きりアラームのあとの提案を表示した | 提案の利用率 | — | 1.8.4（1.8.6 で廃止） |
+| `first_alarm_followup_action` | `action` string（tomorrow/weekdays/everyday/ignored） | **1.8.6 で廃止**（過去データのみ）。提案を押した／無視した | 提案の効果測定 | — | 1.8.4（1.8.6 で廃止） |
 | `ad_slot_eligible` | `slot` string（banner_sounds/banner_import/banner_alarm_list/interstitial_import_saved）, `allowed` bool, `reason` string（eligible/existing_user/version_unavailable/pro/first_week/quiet_hours/frequency_cap/forbidden_context/wrong_context）, `region` string（standard/limited） | 広告枠の判定時（`AdsConfig.isEnabled = false` でも送る） | 1.9.0 前に実際の表示機会を測る | アプリ動作中のみ | 1.9.0 |
 | `sound_preview_played` | `source` string（select_tap/play_button/library） | サウンドの試聴（行タップ・再生ボタン・ライブラリ） | 試聴の入口ごとの使われ方 | アプリ動作中のみ | 既存（`source` は1.8.2） |
 | `music_library_unavailable` | — | ミュージックライブラリで曲を選んだが取り込めなかった | 取り込めない曲の頻度 | アプリ動作中のみ | 1.8.4 |
@@ -66,11 +71,13 @@
 | `alarm_editor_more_opened` | — | アラーム編集画面の「その他」を開いた | まとめた設定（スヌーズ・ラベル・やさしく鳴り始める）の利用 | アプリ動作中のみ | 1.8.4 |
 | `alarm_skip_set` | `scope` string（day/selected/range）, `days` int, `alarm_count` int | 日付でアラームを休んだ（休みを付けたアラーム数） | 休みの使われ方（日・選択・期間） | アプリ動作中のみ | 1.8.2 |
 | `alarm_skip_undone` | — | 休みを取り消した | 取り消しの頻度 | アプリ動作中のみ | 1.8.2 |
-| `skip_all_set` | `preset` string（24h/3d/7d/custom）, `alarm_count` int | すべてのアラームを休んだ | 全体の休みの使われ方 | アプリ動作中のみ | 1.8.2 |
+| `skip_all_set` | `preset` string（24h/7d/custom）, `alarm_count` int | すべてのアラームを休んだ（3d は 1.8.6 で廃止・#332） | 全体の休みの使われ方 | アプリ動作中のみ | 1.8.2 |
+| `skip_all_sheet_opened` | — | 「しばらく鳴らさない」のシートを開いた（#332） | 開いた人のうち設定した割合 | アプリ動作中のみ | 1.8.6 |
 | `skip_all_undone` | — | 全体の休みを取り消した | 取り消しの頻度 | アプリ動作中のみ | 1.8.2 |
 | `holiday_skip_toggled` | `enabled` bool | 「祝日は鳴らさない」を切り替えた | 祝日スキップの利用率 | アプリ動作中のみ | 1.8.2 |
 | `holiday_ring_override` | — | 「この祝日は鳴らす」を切り替えた | 祝日に出勤する人の利用 | アプリ動作中のみ | 1.8.2 |
 | `custom_sound_imported` | `source` string（video/audio/share/music_library）, `peak_db_bucket` string, `gain_db_bucket` string, `lufs_bucket` string（取り込み前のLUFS区分）, `share_media` string（audio/video・共有経路のみ）, `volume_notice_shown` bool（+3dB以上上げたか） | カスタムサウンド取り込み成功 | 取り込み経路・音量 | アプリ動作中のみ | 既存（`lufs_bucket` は1.8.0、`volume_notice_shown` は1.8.3、`source=share` と `share_media` は1.8.3） |
+| `sound_analyzed` | `content_kind` string（singing/instrumental/voice/cat/dog/bird/nature/other/unknown）, `bpm_bucket` string（<80/80-100/100-120/120-140/140+/none）, `trigger` string（import/backfill）, `source` string（video/audio/share/music_library・import のみ） | 取り込んだ音を端末内で判定した（既存の音は後から） | 音の種類・テンポ・取り込み経路 | アプリ動作中のみ | 1.8.6 |
 | `video_import_started` | `source` string（photo_library/file） | 動画取り込み開始 | 動画経路 | アプリ動作中のみ | 既存 |
 | `video_import_failed` | `reason` string（安定識別子） | 動画取り込み失敗 | 失敗原因 | アプリ動作中のみ | 既存 |
 | `sound_picker_recent_used` | — | **送られなくなった**（#123 で「最近使った」を削除） | （過去データのみ） | — | 既存・1.8.0で停止 |
@@ -122,6 +129,9 @@
 | `backup_early_access` | bool | 先行公開の権利を持っているか | 1.8.0 |
 | `playlist_count` | int | 作成したプレイリストの数 | 1.8.2 |
 | `playlist_early_access` | bool | プレイリスト先行公開の権利を持っているか | 1.8.2 |
+| `has_music_sound` | bool | 歌（singing）か歌の無い曲（instrumental）の音がある | 1.8.6 |
+| `has_voice_sound` | bool | 声（voice）の音がある | 1.8.6 |
+| `has_animal_sound` | bool | 猫・犬・鳥のいずれかの音がある | 1.8.6 |
 | `first_install_build` | int（取れなければ送らない） | 最初にインストールしたビルド番号（`CFBundleVersion`） | 1.8.0 |
 | `is_internal` | bool | DEBUG opt-in の内部利用（PostHog 側で除外） | 既存 |
 | `build_type` | string（debug） | DEBUG ビルドの super property | 既存 |

@@ -58,11 +58,8 @@ enum AlarmSkipService {
         }
         guard !affected.isEmpty else { return 0 }
         AlarmStore.shared.replaceAll(alarms)
-        AlarmScheduler.shared.syncAlarms(
-            alarms,
-            forceRescheduleEntryIDs: affected,
-            trigger: trigger
-        )
+        // 休みの設定は署名（skipDates / effectiveWeekdays / isEnabled）に入る（#342）。
+        AlarmScheduler.shared.syncAlarms(alarms, trigger: trigger)
         AnalyticsService.shared.capture(.alarmSkipSet(
             scope: scope,
             days: dateKeys.count,
@@ -132,11 +129,7 @@ enum AlarmSkipService {
         }
         guard !affected.isEmpty else { return }
         AlarmStore.shared.replaceAll(alarms)
-        AlarmScheduler.shared.syncAlarms(
-            alarms,
-            forceRescheduleEntryIDs: affected,
-            trigger: .edit
-        )
+        AlarmScheduler.shared.syncAlarms(alarms, trigger: .edit)
         AnalyticsService.shared.capture(.alarmSkipSet(
             scope: .range,
             days: dayCount,
@@ -170,11 +163,7 @@ enum AlarmSkipService {
         }
         guard !affected.isEmpty else { return }
         AlarmStore.shared.replaceAll(alarms)
-        AlarmScheduler.shared.syncAlarms(
-            alarms,
-            forceRescheduleEntryIDs: affected,
-            trigger: .edit
-        )
+        AlarmScheduler.shared.syncAlarms(alarms, trigger: .edit)
         AnalyticsService.shared.capture(.alarmSkipUndone)
     }
 
@@ -243,11 +232,7 @@ enum AlarmSkipService {
             disabledOneTimeIDs: []
         )
         AlarmStore.shared.replaceAll(alarms)
-        AlarmScheduler.shared.syncAlarms(
-            alarms,
-            forceRescheduleEntryIDs: targetIDs,
-            trigger: .edit
-        )
+        AlarmScheduler.shared.syncAlarms(alarms, trigger: .edit)
         AnalyticsService.shared.capture(.skipAllSet(
             preset: preset,
             alarmCount: silencedIDs.count
@@ -303,7 +288,6 @@ enum AlarmSkipService {
         }
         let disabled = Set(skip.disabledOneTimeIDs)
         let todayKey = AlarmSkipLogic.dateKey(now)
-        var affected = skippedEntryIDs(in: alarms, skip: skip)
         for index in alarms.indices where disabled.contains(alarms[index].id) {
             guard !alarms[index].isEnabled,
                   let marker = alarms[index].skipDisabledDate else { continue }
@@ -311,23 +295,11 @@ enum AlarmSkipService {
                 alarms[index].isEnabled = true
             }
             alarms[index].skipDisabledDate = nil
-            affected.insert(alarms[index].id)
         }
         AppGroup.globalSkip = nil
         AlarmStore.shared.replaceAll(alarms)
-        AlarmScheduler.shared.syncAlarms(
-            alarms,
-            forceRescheduleEntryIDs: affected.union(skip.entryIDs),
-            trigger: .edit
-        )
+        AlarmScheduler.shared.syncAlarms(alarms, trigger: .edit)
         AnalyticsService.shared.capture(.skipAllUndone)
-    }
-
-    private static func skippedEntryIDs(
-        in alarms: [AlarmEntry],
-        skip: GlobalSkip
-    ) -> Set<UUID> {
-        Set(alarms.map(\.id)).intersection(skip.entryIDs)
     }
 
     // MARK: - 1本だけ次の1回を休む

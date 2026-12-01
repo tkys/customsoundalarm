@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "しばらく鳴らさない";
 "skip_all_title" = "しばらく鳴らさない";
-"skip_all_24h" = "24時間";
-"skip_all_3d" = "3日間";
-"skip_all_7d" = "7日間";
-"skip_all_row_fmt" = "%@ まで・%d回";
+"skip_all_24h" = "24時間 鳴らさない";
+"skip_all_7d" = "7日間 鳴らさない";
+"skip_all_row_fmt" = "%@ まで";
+"skip_all_until" = "まで鳴りません";
 "skip_all_custom" = "日付を選ぶ";
-"skip_all_active_fmt" = "%1$@ まで鳴りません・%2$d本";
 "skip_row_paused_a11y_fmt" = "鳴りません、%@ まで。";
 "skip_row_skip_fmt" = "%@ は鳴らさない";
 "skip_row_undo" = "元に戻す";
@@ -388,6 +387,13 @@
 "playlist_unlock_title" = "好きなサビがつぎつぎに";
 "playlist_unlock_create" = "プレイリストを作る";
 "playlist_unlock_later" = "あとで";
+"playlist_unlock_summary_fmt" = "%1$d曲 %2$@";
+"playlist_apply_title" = "使うアラームを選ぶ";
+"playlist_apply_later" = "あとで";
+"playlist_apply_apply" = "使う";
+"stack_offer_button_fmt" = "%1$d分おきにあと%2$d本";
+"stack_offer_added_fmt" = "%d本追加しました";
+"stack_offer_undo" = "取り消す";
 "volume_notice" = "音量を上げて、聞こえやすくしました";
 "permission_banner_title" = "アラームの許可がオフです";
 "permission_banner_allow" = "オンにする";
@@ -406,9 +412,6 @@
 "silent_sound_whole_file_message" = "この音声には音が入っていません。別の音を選んでください";
 "settings_mail_diagnostics_notice" = "調査のため、アプリの状態を添付しています（曲名・音のファイルは含みません）。不要なら添付を消して送れます\n";
 "settings_support_page" = "サポートページ";
-"followup_tomorrow" = "明日も";
-"followup_weekdays" = "平日";
-"followup_everyday" = "毎日";
 "add_from_music" = "ミュージックから追加";
 "music_library_unavailable" = "この曲は取り込めません";
 "music_library_permission_denied" = "設定アプリでミュージックへのアクセスを許可してください";

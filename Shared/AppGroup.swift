@@ -223,15 +223,6 @@ enum AppGroup {
     #endif
     }
 
-    /// UIテスト用: 初めての1回きりアラームが鳴って止まった状態を作る（#247）
-    static var isUITestSeedFirstAlarmFollowup: Bool {
-    #if DEBUG
-        CommandLine.arguments.contains("-uitest-seed-first-followup")
-    #else
-        false
-    #endif
-    }
-
     /// UIテスト用: 無音の音を使ったアラームを1本入れる（#256）
     static var isUITestSeedSilentAlarm: Bool {
     #if DEBUG
@@ -446,6 +437,19 @@ enum AppGroup {
 #endif
     }
 
+    /// UIテスト用: 追加画面の初期時刻を「今からN分後」にする（DEBUGのみ・#198）。
+    /// 例: `-uitest-add-time-offset=120`
+    static var uitestAddAlarmTimeOffsetMinutes: Int? {
+#if DEBUG
+        guard let argument = CommandLine.arguments.first(where: {
+            $0.hasPrefix("-uitest-add-time-offset=")
+        }) else { return nil }
+        return Int(argument.dropFirst("-uitest-add-time-offset=".count))
+#else
+        return nil
+#endif
+    }
+
     /// UIテスト用: 共有シートの受け取りを1件 staging に置く（DEBUGのみ・#222）
     static var isUITestSeedShareImportAudio: Bool {
     #if DEBUG
@@ -565,16 +569,11 @@ enum AppGroup {
         set { userDefaults.set(newValue, forKey: "playlistUnlockShown") }
     }
 
-    /// 初めての1回きりアラームの提案を出し終えたか（#247）。
-    static var firstAlarmFollowupHandled: Bool {
-        get { userDefaults.bool(forKey: "firstAlarmFollowupHandled") }
-        set { userDefaults.set(newValue, forKey: "firstAlarmFollowupHandled") }
-    }
-
-    /// 提案を一度でも表示したか（強制終了で「無視」を取りこぼさないため・#247）。
-    static var firstAlarmFollowupShown: Bool {
-        get { userDefaults.bool(forKey: "firstAlarmFollowupShown") }
-        set { userDefaults.set(newValue, forKey: "firstAlarmFollowupShown") }
+    /// 2つ目の取り込みの解放カードを待っているか（#216 / #324）。
+    /// アラームが鳴るまで待つため、起動をまたいで残す。
+    static var hasPendingPlaylistUnlock: Bool {
+        get { userDefaults.bool(forKey: "hasPendingPlaylistUnlock") }
+        set { userDefaults.set(newValue, forKey: "hasPendingPlaylistUnlock") }
     }
 
     /// UIテスト用: プレイリストの解放条件を有効にする（DEBUGのみ・#216）
@@ -635,6 +634,69 @@ enum AppGroup {
     static var isUITestSeedExistingUnlockShown: Bool {
     #if DEBUG
         CommandLine.arguments.contains("-uitest-seed-existing-unlock-shown")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 既存の人の状態に、音を設定したアラームを1本足す（#324）
+    static var isUITestSeedExistingUnlockAlarm: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-existing-unlock-alarm")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 端末内の履歴に「鳴った」記録を1件入れる（#324）
+    static var isUITestSeedAlarmFired: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-alarm-fired")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 端末内の履歴を空にする（#324）
+    static var isUITestClearAlarmHistory: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-clear-alarm-history")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 音の種類の判定を有効にする（#202）
+    static var isUITestSoundKindAnalysis: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-sound-kind-analysis")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 5分前のオンのアラームを1本置く（#198）
+    static var isUITestSeedStackOffer: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-stack-offer")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 保存した行がいちばん下に来る長い一覧を作る（#336）
+    static var isUITestSeedStackOfferLong: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-stack-offer-long")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト用: 1時間以内に鳴る状態を作る（#198）
+    static var isUITestSeedStackOfferSoon: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-stack-offer-soon")
     #else
         false
     #endif

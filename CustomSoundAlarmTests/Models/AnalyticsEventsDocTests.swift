@@ -45,12 +45,19 @@ struct AnalyticsEventsDocTests {
         "alarm_skip_set",
         "alarm_skip_undone",
         "skip_all_set",
+        "skip_all_sheet_opened",
         "skip_all_undone",
         "holiday_skip_toggled",
         "holiday_ring_override",
         "custom_sound_imported",
+        "sound_analyzed",
+        "stack_offer_shown",
+        "stack_offer_accepted",
+        "stack_offer_undone",
         "feature_unlock_shown",
         "feature_unlock_action",
+        "playlist_apply_shown",
+        "playlist_apply_action",
         "video_import_started",
         "video_import_failed",
         "sound_picker_recent_used",
@@ -93,6 +100,102 @@ struct AnalyticsEventsDocTests {
         )
         #expect(row.contains("time_suggestion_used"))
         #expect(row.contains("carried_over"))
+    }
+
+    @Test
+    func alarmEditedSoundChangedIsDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let row = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `alarm_edited` |") }
+        )
+        #expect(row.contains("sound_changed"))
+        #expect(row.contains("via"))
+    }
+
+    @Test
+    func featureUnlockFiredBeforeIsDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let row = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `feature_unlock_shown` |") }
+        )
+        #expect(row.contains("fired_before"))
+    }
+
+    @Test
+    func playlistApplyPropertiesAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let shown = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `playlist_apply_shown` |") }
+        )
+        #expect(shown.contains("source"))
+        #expect(shown.contains("alarm_count_bucket"))
+        let action = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `playlist_apply_action` |") }
+        )
+        #expect(action.contains("selected_count"))
+    }
+
+    @Test
+    func firstAlarmFollowupEventsAreDocumentedAsDeprecated() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        for name in ["first_alarm_followup_shown", "first_alarm_followup_action"] {
+            let row = try #require(
+                doc.split(separator: "\n").first { $0.hasPrefix("| `\(name)` |") }
+            )
+            #expect(row.contains("1.8.6 で廃止"))
+        }
+    }
+
+    @Test
+    func skipAllPresetsAndSheetOpenedAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let opened = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `skip_all_sheet_opened` |") }
+        )
+        #expect(opened.contains("1.8.6"))
+        let set = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `skip_all_set` |") }
+        )
+        #expect(set.contains("24h/7d/custom"))
+        #expect(!set.contains("3d/"), "3日間は 1.8.6 で廃止（#332）")
+    }
+
+    @Test
+    func soundKindAnalyticsAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let imported = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `custom_sound_imported` |") }
+        )
+        #expect(!imported.contains("content_kind"))
+        #expect(!imported.contains("bpm_bucket"))
+        let analyzed = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `sound_analyzed` |") }
+        )
+        #expect(analyzed.contains("content_kind"))
+        #expect(analyzed.contains("bpm_bucket"))
+        #expect(analyzed.contains("trigger"))
+        #expect(analyzed.contains("source"))
+        for key in ["has_music_sound", "has_voice_sound", "has_animal_sound"] {
+            #expect(doc.contains("| `\(key)` |"))
+        }
+    }
+
+    @Test
+    func stackOfferAnalyticsAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let created = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `alarm_created` |") }
+        )
+        #expect(created.contains("stack_offer"))
+        #expect(created.contains("batch_id"))
+        #expect(created.contains("batch_index"))
+        for name in ["stack_offer_shown", "stack_offer_accepted", "stack_offer_undone"] {
+            let row = try #require(
+                doc.split(separator: "\n").first { $0.hasPrefix("| `\(name)` |") }
+            )
+            #expect(row.contains("interval"))
+            #expect(row.contains("count"))
+        }
     }
 
     @Test

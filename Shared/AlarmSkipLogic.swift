@@ -523,9 +523,11 @@ enum AlarmSkipLogic {
     // MARK: - 全体の休み（#197 画面作り直し）
 
     /// 全体の休みのプリセット。
+    ///
+    /// 1.8.6 で3日間をやめた。すでに3日間で休んでいる人は、
+    /// `GlobalSkip.end` に保存された終わりまでそのまま続く（#332）。
     enum GlobalSkipPreset: String, CaseIterable, Sendable {
         case hours24 = "24h"
-        case days3 = "3d"
         case days7 = "7d"
         case custom
     }
@@ -542,7 +544,6 @@ enum AlarmSkipLogic {
         let days: Int
         switch preset {
         case .hours24: days = 1
-        case .days3: days = 3
         case .days7: days = 7
         case .custom: return nil
         }
@@ -676,6 +677,47 @@ enum AlarmSkipLogic {
         }
     }
 
+    /// シートの上に出す「鳴らなくなる時刻」（#332）。
+    ///
+    /// 区間内で最初に鳴るはずだった日時を時刻順に並べ、上限を超えた分は数だけ返す。
+    /// 同じ時刻のアラームは1つにまとめる（#332 レビュー）。
+    struct SilencedPreview: Equatable, Sendable {
+        var times: [Date]
+        var remaining: Int
+    }
+
+    /// 上に並べる時刻の数。5つ以上は4つと「ほかN本」（#332）。
+    static let silencedPreviewLimit = 4
+
+    static func silencedPreview(
+        entries: [AlarmEntry],
+        in interval: DateInterval,
+        limit: Int = silencedPreviewLimit,
+        calendar: Calendar = .current
+    ) -> SilencedPreview {
+        let firstTimes = entries
+            .compactMap {
+                occurrences(of: $0, in: interval, calendar: calendar).first
+            }
+            .sorted()
+
+        var seenMinutes = Set<Int>()
+        var times: [Date] = []
+        for time in firstTimes {
+            let components = calendar.dateComponents([.hour, .minute], from: time)
+            let minutes = (components.hour ?? 0) * 60 + (components.minute ?? 0)
+            if seenMinutes.insert(minutes).inserted {
+                times.append(time)
+            }
+        }
+
+        let shown = Array(times.prefix(max(0, limit)))
+        return SilencedPreview(
+            times: shown,
+            remaining: max(0, times.count - shown.count)
+        )
+    }
+
     /// 次に休む日（個別の休みだけ。全体の休みは含めない）。
     static func nextIndividualSkipDate(
         for entry: AlarmEntry,
@@ -724,16 +766,6 @@ enum AlarmSkipLogic {
             .compactMap { nextFireDate(for: $0, after: now, calendar: calendar) }
             .min()
         return calendar.startOfDay(for: next ?? now)
-    }
-
-    /// 一覧上部に出す「何本」。鳴る回数ではなく、対象のアラーム数。
-    ///
-    /// 全体の休みで止めた1回きりのアラームも1本として数える。
-    static func globalSkipAlarmCount(
-        skip: GlobalSkip,
-        entries: [AlarmEntry]
-    ) -> Int {
-        entries.filter { skip.entryIDs.contains($0.id) }.count
     }
 
     /// 行の時刻の下に出す「11/14（土）22:55 まで休み」の終わり。

@@ -25,9 +25,16 @@ enum UnlockAction: String, Sendable, CaseIterable {
     case later
 }
 
+/// alarm_edited を保存した入口（#324）。
+enum AlarmEditedVia: String, Sendable, CaseIterable {
+    case editor
+    case playlistApply = "playlist_apply"
+}
+
 /// アラーム作成の入口（#231）
 enum AlarmCreatedSource: String, Sendable, CaseIterable {
     case emptyQuick = "empty_quick"
+    case stackOffer = "stack_offer"
 }
 
 /// 許可バナーの行動の段階（#239）
@@ -58,8 +65,19 @@ enum AnalyticsEvent: Sendable {
         timeSuggestionUsed: Bool = false,
         carriedOver: Bool = false,
         context: AlarmEventContext? = nil,
-        source: AlarmCreatedSource? = nil
+        source: AlarmCreatedSource? = nil,
+        batchID: UUID? = nil,
+        batchIndex: Int? = nil
     )
+
+    /// 連続アラームの提案を出した（#198）
+    case stackOfferShown(interval: Int, count: Int)
+
+    /// 連続アラームの提案を押して足した（#198）
+    case stackOfferAccepted(interval: Int, count: Int)
+
+    /// 足した連続アラームを取り消した（#198）
+    case stackOfferUndone(interval: Int, count: Int)
 
     /// カスタムサウンドのインポート成功
     /// - source: "video" または "audio"
@@ -71,6 +89,14 @@ enum AnalyticsEvent: Sendable {
         lufsBucket: String? = nil,
         shareMedia: ShareImportMedia? = nil,
         volumeNoticeShown: Bool = false
+    )
+
+    /// 取り込んだ音を端末内で判定した（#202）
+    case soundAnalyzed(
+        contentKind: SoundContentKind,
+        bpmBucket: String,
+        trigger: SoundAnalysisTrigger,
+        source: SoundImportSource? = nil
     )
 
     /// サウンドプレビュー再生
@@ -99,6 +125,8 @@ enum AnalyticsEvent: Sendable {
         wasEnabled: Bool = true,
         soundMode: PlaylistSoundMode = .single,
         fadeIn: PlaylistFadeIn = .off,
+        soundChanged: Bool = false,
+        via: AlarmEditedVia = .editor,
         context: AlarmEventContext? = nil
     )
 
@@ -237,8 +265,10 @@ enum AnalyticsEvent: Sendable {
     case alarmSkipSet(scope: AlarmSkipScope, days: Int, alarmCount: Int)
     case alarmSkipUndone
     /// すべてのアラームを休んだ（#197 画面作り直し）
-    /// - preset: 24h / 3d / 7d / custom
+    /// - preset: 24h / 7d / custom（3d は 1.8.6 で廃止・#332）
     case skipAllSet(preset: String, alarmCount: Int)
+    /// 「しばらく鳴らさない」のシートを開いた（#332）
+    case skipAllSheetOpened
     case skipAllUndone
     case holidaySkipToggled(enabled: Bool)
     case holidayRingOverride
@@ -257,8 +287,12 @@ enum AnalyticsEvent: Sendable {
     /// プレイリストの「作る1行」を出した（#207）
     case playlistSuggestionShown
 
-    /// 機能の解放シートを出した（#216 / #280）
-    case featureUnlockShown(feature: UnlockFeature, trigger: PlaylistUnlockTrigger)
+    /// 機能の解放シートを出した（#216 / #280 / #324）
+    case featureUnlockShown(
+        feature: UnlockFeature,
+        trigger: PlaylistUnlockTrigger,
+        firedBefore: Bool
+    )
 
     /// 機能の解放シートで選んだ行動（#216 / #280）
     case featureUnlockAction(
@@ -266,6 +300,15 @@ enum AnalyticsEvent: Sendable {
         action: UnlockAction,
         trigger: PlaylistUnlockTrigger
     )
+
+    /// プレイリストを作ったあとの「使うアラームを選ぶ」を出した（#324）
+    case playlistApplyShown(
+        source: PlaylistApplySource,
+        alarmCountBucket: PlaylistApplyAlarmCountBucket
+    )
+
+    /// 「使うアラームを選ぶ」で選んだ行動（#324）
+    case playlistApplyAction(action: PlaylistApplyAction, selectedCount: Int)
 
     /// プレイリストが空の状態を見た（#183）
     /// 起動ごと・source ごとに1回だけ送る（PlaylistEmptyViewTracker が制御）。
@@ -375,12 +418,6 @@ enum AnalyticsEvent: Sendable {
     /// レビューを書くリンクを開いた
     case reviewLinkOpened
 
-    /// 初めての1回きりアラームのあとに、行の中の提案を表示した（#247）
-    case firstAlarmFollowupShown
-
-    /// 初めての1回きりアラームの提案を押した／無視した（#247）
-    case firstAlarmFollowupAction(action: FirstAlarmFollowupAction)
-
     // MARK: オンボーディング（#98）
 
     /// オンボの場面が表示された
@@ -410,7 +447,11 @@ enum AnalyticsEvent: Sendable {
     var name: String {
         switch self {
         case .alarmCreated: return "alarm_created"
+        case .stackOfferShown: return "stack_offer_shown"
+        case .stackOfferAccepted: return "stack_offer_accepted"
+        case .stackOfferUndone: return "stack_offer_undone"
         case .customSoundImported: return "custom_sound_imported"
+        case .soundAnalyzed: return "sound_analyzed"
         case .soundPreviewPlayed: return "sound_preview_played"
         case .musicLibraryUnavailable: return "music_library_unavailable"
         case .alarmEditorMoreOpened: return "alarm_editor_more_opened"
@@ -446,6 +487,7 @@ enum AnalyticsEvent: Sendable {
         case .alarmSkipSet: return "alarm_skip_set"
         case .alarmSkipUndone: return "alarm_skip_undone"
         case .skipAllSet: return "skip_all_set"
+        case .skipAllSheetOpened: return "skip_all_sheet_opened"
         case .skipAllUndone: return "skip_all_undone"
         case .holidaySkipToggled: return "holiday_skip_toggled"
         case .holidayRingOverride: return "holiday_ring_override"
@@ -453,6 +495,8 @@ enum AnalyticsEvent: Sendable {
         case .playlistSuggestionShown: return "playlist_suggestion_shown"
         case .featureUnlockShown: return "feature_unlock_shown"
         case .featureUnlockAction: return "feature_unlock_action"
+        case .playlistApplyShown: return "playlist_apply_shown"
+        case .playlistApplyAction: return "playlist_apply_action"
         case .playlistEmptyViewed: return "playlist_empty_viewed"
         case .playlistEdited: return "playlist_edited"
         case .playlistRenderFailed: return "playlist_render_failed"
@@ -472,8 +516,6 @@ enum AnalyticsEvent: Sendable {
         case .settingsOpened: return "settings_opened"
         case .supportContactOpened: return "support_contact_opened"
         case .reviewLinkOpened: return "review_link_opened"
-        case .firstAlarmFollowupShown: return "first_alarm_followup_shown"
-        case .firstAlarmFollowupAction: return "first_alarm_followup_action"
         case .bedsideExited: return "bedside_exited"
         case .bedsideSettingChanged: return "bedside_setting_changed"
         case .onboardingStepViewed: return "onboarding_step_viewed"
@@ -510,7 +552,9 @@ enum AnalyticsEvent: Sendable {
             timeSuggestionUsed,
             carriedOver,
             context,
-            source
+            source,
+            batchID,
+            batchIndex
         ):
             var d: [String: Any] = [
                 "has_custom_sound": hasCustomSound,
@@ -524,7 +568,13 @@ enum AnalyticsEvent: Sendable {
             ]
             if let context { d.merge(context.properties) { _, new in new } }
             if let source { d["source"] = source.rawValue }
+            if let batchID { d["batch_id"] = batchID.uuidString }
+            if let batchIndex { d["batch_index"] = batchIndex }
             return d
+        case let .stackOfferShown(interval, count),
+             let .stackOfferAccepted(interval, count),
+             let .stackOfferUndone(interval, count):
+            return ["interval": interval, "count": count]
         case let .customSoundImported(
             source,
             peakDbBucket,
@@ -542,6 +592,14 @@ enum AnalyticsEvent: Sendable {
             if let lufsBucket { d["lufs_bucket"] = lufsBucket }
             if let shareMedia { d["share_media"] = shareMedia.rawValue }
             return d
+        case let .soundAnalyzed(contentKind, bpmBucket, trigger, source):
+            var d: [String: Any] = [
+                "content_kind": contentKind.rawValue,
+                "bpm_bucket": bpmBucket,
+                "trigger": trigger.rawValue
+            ]
+            if let source { d["source"] = source.rawValue }
+            return d
         case let .soundPreviewPlayed(source):
             return ["source": source.rawValue]
         case .musicLibraryUnavailable:
@@ -558,6 +616,8 @@ enum AnalyticsEvent: Sendable {
             wasEnabled,
             soundMode,
             fadeIn,
+            soundChanged,
+            via,
             context
         ):
             var d: [String: Any] = [
@@ -567,7 +627,9 @@ enum AnalyticsEvent: Sendable {
                 "backup_minutes": backupMinutes,
                 "was_enabled": wasEnabled,
                 "sound_mode": soundMode.analyticsValue,
-                "fade_in": fadeIn.analyticsValue
+                "fade_in": fadeIn.analyticsValue,
+                "sound_changed": soundChanged,
+                "via": via.rawValue
             ]
             if let context { d.merge(context.properties) { _, new in new } }
             return d
@@ -679,13 +741,27 @@ enum AnalyticsEvent: Sendable {
             ]
         case .playlistSuggestionShown:
             return [:]
-        case let .featureUnlockShown(feature, trigger):
-            return ["feature": feature.rawValue, "trigger": trigger.rawValue]
+        case let .featureUnlockShown(feature, trigger, firedBefore):
+            return [
+                "feature": feature.rawValue,
+                "trigger": trigger.rawValue,
+                "fired_before": firedBefore
+            ]
         case let .featureUnlockAction(feature, action, trigger):
             return [
                 "feature": feature.rawValue,
                 "action": action.rawValue,
                 "trigger": trigger.rawValue
+            ]
+        case let .playlistApplyShown(source, alarmCountBucket):
+            return [
+                "source": source.rawValue,
+                "alarm_count_bucket": alarmCountBucket.rawValue
+            ]
+        case let .playlistApplyAction(action, selectedCount):
+            return [
+                "action": action.rawValue,
+                "selected_count": selectedCount
             ]
         case let .alarmSkipSet(scope, days, alarmCount):
             return [
@@ -698,7 +774,7 @@ enum AnalyticsEvent: Sendable {
                 "preset": preset,
                 "alarm_count": alarmCount
             ]
-        case .alarmSkipUndone, .skipAllUndone, .holidayRingOverride:
+        case .alarmSkipUndone, .skipAllSheetOpened, .skipAllUndone, .holidayRingOverride:
             return [:]
         case let .holidaySkipToggled(enabled):
             return ["enabled": enabled]
@@ -801,10 +877,6 @@ enum AnalyticsEvent: Sendable {
                 "method": method.rawValue,
                 "diagnostics_attached": diagnosticsAttached
             ]
-        case .firstAlarmFollowupShown:
-            return [:]
-        case let .firstAlarmFollowupAction(action):
-            return ["action": action.rawValue]
         case let .bedsideExited(durationBucket, exitMethod):
             return [
                 "duration_bucket": durationBucket,
@@ -947,6 +1019,12 @@ enum SoundImportSource: String, Sendable, CaseIterable {
 enum ShareImportMedia: String, Sendable, CaseIterable {
     case audio
     case video
+}
+
+/// 音の種類を判定したきっかけ（#202）
+enum SoundAnalysisTrigger: String, Sendable, CaseIterable {
+    case imported = "import"
+    case backfill
 }
 
 // MARK: - SoundPreviewSource
@@ -1323,6 +1401,68 @@ final class AnalyticsService: @unchecked Sendable {
             )
         }
         logger.info("Flushed \(events.count) pending alarm events")
+    }
+}
+
+// MARK: - alarm_edited の組み立て（#324）
+
+/// エディタ保存と「使うアラームを選ぶ」で共通の alarm_edited を作る。
+@MainActor
+enum AlarmSaveAnalytics {
+    static func editedEvent(
+        entry: AlarmEntry,
+        wasEnabled: Bool,
+        soundChanged: Bool,
+        via: AlarmEditedVia,
+        context: AlarmEventContext
+    ) -> AnalyticsEvent {
+        .alarmEdited(
+            hasCustomSound: hasCustomSound(entry),
+            isRepeating: !entry.repeatWeekdays.isEmpty,
+            snoozeMinutes: entry.snoozeMinutes,
+            backupMinutes: entry.backupMinutes ?? 0,
+            wasEnabled: wasEnabled,
+            soundMode: AlarmSoundModeResolver.soundMode(for: entry),
+            fadeIn: entry.fadeIn,
+            soundChanged: soundChanged,
+            via: via,
+            context: context
+        )
+    }
+
+    /// 連続アラームで足した1本の alarm_created を作る（#198）。
+    static func createdEvent(
+        entry: AlarmEntry,
+        context: AlarmEventContext,
+        source: AlarmCreatedSource? = nil,
+        batchID: UUID? = nil,
+        batchIndex: Int? = nil
+    ) -> AnalyticsEvent {
+        .alarmCreated(
+            hasCustomSound: hasCustomSound(entry),
+            isRepeating: !entry.repeatWeekdays.isEmpty,
+            snoozeMinutes: entry.snoozeMinutes,
+            backupMinutes: entry.backupMinutes ?? 0,
+            soundMode: AlarmSoundModeResolver.soundMode(for: entry),
+            fadeIn: entry.fadeIn,
+            context: context,
+            source: source,
+            batchID: batchID,
+            batchIndex: batchIndex
+        )
+    }
+
+    /// 次回発火までの時間（整数時間）。無効・計算不能なら付けない。
+    static func hoursUntilProperties(for entry: AlarmEntry) -> [String: Any]? {
+        guard entry.isEnabled, let fire = entry.nextFireDate(from: Date()) else { return nil }
+        return ["hours_until": AlarmCountdown.hoursUntil(from: Date(), to: fire)]
+    }
+
+    private static func hasCustomSound(_ entry: AlarmEntry) -> Bool {
+        guard entry.playlistID == nil else { return false }
+        return SoundStore.shared.sounds
+            .first { $0.fileName == entry.soundFileName }?
+            .isPreset == false
     }
 }
 

@@ -62,22 +62,35 @@ struct LocalizationCopyTests {
         return try #require(NSDictionary(contentsOfFile: path) as? [String: String])
     }
 
+    private func stringsDict(for language: String) throws -> [String: Any] {
+        let path = try #require(
+            Bundle.main.path(
+                forResource: "Localizable",
+                ofType: "stringsdict",
+                inDirectory: nil,
+                forLocalization: language
+            ),
+            "Localizable.stringsdict for \(language)"
+        )
+        return try #require(NSDictionary(contentsOfFile: path) as? [String: Any])
+    }
+
     @Test
-    func skipOccurrenceCountsUseTimesInEveryLanguage() throws {
+    func skipAllEndTimeUsesOneArgumentInEveryLanguage() throws {
         let expected = [
-            "en": "until %@ · %d times",
-            "ja": "%@ まで・%d回",
-            "fr": "jusqu’à %@ · %d fois",
-            "de": "bis %@ · %d Mal",
-            "es": "hasta el %@ · %d veces",
-            "pt-BR": "até %@ · %d vezes",
-            "it": "fino a %@ · %d volte",
-            "nl": "tot %@ · %d keer",
-            "ko": "%@ 까지 · %d회",
-            "zh-Hans": "至 %@ · %d次",
-            "ar": "حتى %@ · %d مرات",
-            "pl": "do %@ · %d razy",
-            "cs": "do %@ · %d krát",
+            "en": "until %@",
+            "ja": "%@ まで",
+            "fr": "jusqu’à %@",
+            "de": "bis %@",
+            "es": "hasta el %@",
+            "pt-BR": "até %@",
+            "it": "fino a %@",
+            "nl": "tot %@",
+            "ko": "%@ 까지",
+            "zh-Hans": "至 %@",
+            "ar": "حتى %@",
+            "pl": "do %@",
+            "cs": "do %@",
         ]
         for language in Self.languages {
             let strings = try strings(for: language)
@@ -89,14 +102,150 @@ struct LocalizationCopyTests {
     }
 
     @Test
-    func restSheetKeepsAlarmCountInJapanese() throws {
-        let strings = try strings(for: "ja")
-        let row = try #require(strings["skip_all_row_fmt"])
-        let top = try #require(strings["skip_all_active_fmt"])
-        #expect(row.contains("回"))
-        #expect(!row.contains("本"))
-        #expect(top.contains("本"))
-        #expect(!top.contains("回"))
+    func skipAllButtonsSayWhatHappensInEveryLanguage() throws {
+        // 押すと何が起きるかを言う（#332）。長さだけの名前に戻さない。
+        let expected = [
+            "en": ("Rest for 24 hours", "Rest for 7 days"),
+            "ja": ("24時間 鳴らさない", "7日間 鳴らさない"),
+            "fr": ("Suspendre 24 h", "Suspendre 7 jours"),
+            "de": ("24 Stunden pausieren", "7 Tage pausieren"),
+            "es": ("Pausar 24 horas", "Pausar 7 días"),
+            "pt-BR": ("Pausar 24 horas", "Pausar 7 dias"),
+            "it": ("Sospendi 24 ore", "Sospendi 7 giorni"),
+            "nl": ("24 uur pauzeren", "7 dagen pauzeren"),
+            "ko": ("24시간 울리지 않기", "7일 울리지 않기"),
+            "zh-Hans": ("24小时不响", "7天不响"),
+            "ar": ("إيقاف 24 ساعة", "إيقاف 7 أيام"),
+            "pl": ("Wstrzymaj na 24 godziny", "Wstrzymaj na 7 dni"),
+            "cs": ("Pozastavit na 24 hodin", "Pozastavit na 7 dní"),
+        ]
+        let until = [
+            "en": "no alarms until then",
+            "ja": "まで鳴りません",
+            "fr": "aucune alarme d’ici là",
+            "de": "bis dahin kein Alarm",
+            "es": "sin alarmas hasta entonces",
+            "pt-BR": "sem alarmes até lá",
+            "it": "nessuna sveglia fino ad allora",
+            "nl": "geen alarm tot dan",
+            "ko": "그때까지 울리지 않습니다",
+            "zh-Hans": "在此之前不会响",
+            "ar": "لا منبهات حتى ذلك الحين",
+            "pl": "bez alarmów do tego czasu",
+            "cs": "žádný budík do té doby",
+        ]
+        for language in Self.languages {
+            let strings = try strings(for: language)
+            let expectedButtons = try #require(expected[language])
+            #expect(
+                strings["skip_all_24h"] == expectedButtons.0,
+                "\(language): \(strings["skip_all_24h"] ?? "nil")"
+            )
+            #expect(
+                strings["skip_all_7d"] == expectedButtons.1,
+                "\(language): \(strings["skip_all_7d"] ?? "nil")"
+            )
+            #expect(
+                strings["skip_all_until"] == until[language],
+                "\(language): \(strings["skip_all_until"] ?? "nil")"
+            )
+            #expect(strings["skip_all_3d"] == nil, "\(language): 3日間は廃止（#332）")
+            #expect(strings["skip_all_active_fmt"] == nil, "\(language): 本数付きの帯は廃止（#332）")
+        }
+    }
+
+    @Test
+    func englishPlaylistApplyConfirmChangesForOneAndTwoAlarms() throws {
+        let enPath = try #require(
+            Bundle.main.path(forResource: "en", ofType: "lproj")
+        )
+        let enBundle = try #require(Bundle(path: enPath))
+        let format = enBundle.localizedString(
+            forKey: "playlist_apply_confirm_fmt",
+            value: nil,
+            table: nil
+        )
+        let one = String(
+            format: format,
+            locale: Locale(identifier: "en"),
+            arguments: [1]
+        )
+        let two = String(
+            format: format,
+            locale: Locale(identifier: "en"),
+            arguments: [2]
+        )
+        #expect(one == "Ring on 1 alarm")
+        #expect(two == "Ring on 2 alarms")
+        #expect(one != two)
+    }
+
+    @Test
+    func playlistApplyConfirmHasThePluralCategoriesOfEachLanguage() throws {
+        let required: [String: [String]] = [
+            "en": ["one", "other"],
+            "ja": ["other"],
+            "fr": ["one", "other"],
+            "de": ["one", "other"],
+            "es": ["one", "other"],
+            "pt-BR": ["one", "other"],
+            "it": ["one", "other"],
+            "nl": ["one", "other"],
+            "ko": ["other"],
+            "zh-Hans": ["other"],
+            "ar": ["zero", "one", "two", "few", "many", "other"],
+            "pl": ["one", "few", "many", "other"],
+            "cs": ["one", "few", "many", "other"],
+        ]
+        for language in Self.languages {
+            let dict = try stringsDict(for: language)
+            let entry = try #require(
+                dict["playlist_apply_confirm_fmt"] as? [String: Any],
+                "\(language): missing playlist_apply_confirm_fmt"
+            )
+            #expect(
+                entry["NSStringLocalizedFormatKey"] as? String == "%#@alarms@",
+                "\(language)"
+            )
+            let variants = try #require(entry["alarms"] as? [String: Any], "\(language): alarms")
+            #expect(
+                variants["NSStringFormatSpecTypeKey"] as? String == "NSStringPluralRuleType",
+                "\(language)"
+            )
+            #expect(variants["NSStringFormatValueTypeKey"] as? String == "d", "\(language)")
+            for category in required[language] ?? ["other"] {
+                #expect(
+                    variants[category] is String,
+                    "\(language): missing \(category)"
+                )
+            }
+        }
+    }
+
+    @Test
+    func playlistUnlockSummaryHasCountAndDurationInEveryLanguage() throws {
+        let expected = [
+            "en": "%1$d tracks · %2$@",
+            "ja": "%1$d曲 %2$@",
+            "fr": "%1$d pistes · %2$@",
+            "de": "%1$d Titel · %2$@",
+            "es": "%1$d pistas · %2$@",
+            "pt-BR": "%1$d faixas · %2$@",
+            "it": "%1$d brani · %2$@",
+            "nl": "%1$d nummers · %2$@",
+            "ko": "%1$d곡 · %2$@",
+            "zh-Hans": "%1$d 首 · %2$@",
+            "ar": "%1$d مقاطع · %2$@",
+            "pl": "%1$d utworów · %2$@",
+            "cs": "%1$d skladeb · %2$@",
+        ]
+        for language in Self.languages {
+            let strings = try strings(for: language)
+            #expect(
+                strings["playlist_unlock_summary_fmt"] == expected[language],
+                "\(language): \(strings["playlist_unlock_summary_fmt"] ?? "nil")"
+            )
+        }
     }
 
     @Test
@@ -167,7 +316,11 @@ struct LocalizationCopyTests {
         #expect(strings["skip_all_title"] == "しばらく鳴らさない")
         #expect(strings["skip_alarms_intent"] == "しばらく鳴らさない")
         #expect(strings["skip_apply"] == "鳴らさない")
-        #expect(strings["skip_all_active_fmt"] == "%1$@ まで鳴りません・%2$d本")
+        #expect(strings["skip_all_24h"] == "24時間 鳴らさない")
+        #expect(strings["skip_all_7d"] == "7日間 鳴らさない")
+        #expect(strings["skip_all_row_fmt"] == "%@ まで")
+        #expect(strings["skip_all_until"] == "まで鳴りません")
+        #expect(strings["skip_all_more_fmt"] == "ほか%d本")
         #expect(strings["skip_resume"] == "再開")
         #expect(strings["skip_row_paused_a11y_fmt"] == "鳴りません、%@ まで。")
         #expect(strings["skip_row_skip_fmt"] == "%@ は鳴らさない")

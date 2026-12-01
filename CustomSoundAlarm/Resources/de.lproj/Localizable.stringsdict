@@ -18,5 +18,21 @@
         <string>%d Wecker verwenden diese Playlist. Wenn du sie löschst, klingeln sie mit dem ersten Titel der Playlist.</string>
         </dict>
     </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Auf %d Wecker klingeln</string>
+            <key>other</key>
+            <string>Auf %d Weckern klingeln</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

@@ -342,12 +342,11 @@
 // #197 skip redesign
 "skip_all_button" = "Mettre les alarmes en pause";
 "skip_all_title" = "Mettre les alarmes en pause";
-"skip_all_24h" = "24 heures";
-"skip_all_3d" = "3 jours";
-"skip_all_7d" = "7 jours";
-"skip_all_row_fmt" = "jusqu’à %@ · %d fois";
+"skip_all_24h" = "Suspendre 24 h";
+"skip_all_7d" = "Suspendre 7 jours";
+"skip_all_row_fmt" = "jusqu’à %@";
+"skip_all_until" = "aucune alarme d’ici là";
 "skip_all_custom" = "Choisir des dates";
-"skip_all_active_fmt" = "En pause jusqu’à %1$@ · %2$d";
 "skip_row_paused_a11y_fmt" = "Aucune sonnerie avant %@.";
 "skip_row_skip_fmt" = "Mettre en pause le %@";
 "skip_row_undo" = "Annuler la pause";
@@ -388,6 +387,13 @@
 "playlist_unlock_title" = "Refrain après refrain";
 "playlist_unlock_create" = "Créer une playlist";
 "playlist_unlock_later" = "Plus tard";
+"playlist_unlock_summary_fmt" = "%1$d pistes · %2$@";
+"playlist_apply_title" = "Choisir les alarmes";
+"playlist_apply_later" = "Plus tard";
+"playlist_apply_apply" = "Utiliser";
+"stack_offer_button_fmt" = "Encore %2$d, toutes les %1$d min";
+"stack_offer_added_fmt" = "%d alarmes ajoutées";
+"stack_offer_undo" = "Annuler";
 "volume_notice" = "Volume augmenté pour mieux l’entendre.";
 "permission_banner_title" = "L’autorisation des alarmes est désactivée";
 "permission_banner_allow" = "Activer";
@@ -406,9 +412,6 @@
 "silent_sound_whole_file_message" = "Cet audio ne contient aucun son. Choisissez un autre son.";
 "settings_mail_diagnostics_notice" = "Pour nous aider à enquêter, l’état de l’application est joint (aucun titre de chanson ni fichier audio n’est inclus). Vous pouvez supprimer la pièce jointe avant l’envoi.\n";
 "settings_support_page" = "Page d’aide";
-"followup_tomorrow" = "Demain";
-"followup_weekdays" = "En semaine";
-"followup_everyday" = "Tous les jours";
 "add_from_music" = "Ajouter depuis Musique";
 "music_library_unavailable" = "Ce morceau ne peut pas être importé.";
 "music_library_permission_denied" = "Autorisez l’accès à Musique dans Réglages.";
