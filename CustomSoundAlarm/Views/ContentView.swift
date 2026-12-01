@@ -180,6 +180,8 @@ struct ContentView: View {
                 }
                 .navigationTitle(String(localized: "alarm_title"))
                 .toolbar(showingOnboarding ? .hidden : .visible, for: .tabBar)
+                // オンボーディング中は、押せる所をオンボーディングの中だけにする（#357）
+                .toolbar(showingOnboarding ? .hidden : .visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button {

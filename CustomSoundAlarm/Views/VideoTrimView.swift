@@ -283,8 +283,13 @@ struct VideoImportFlow: View {
                     // 補助: サムネイル（通常の動画では位置の手がかりになる）
                     FilmstripView(videoURL: url)
 
-                    // 再生 / 停止（選択範囲をくり返し鳴らす・#303）
-                    Button {
+                    // 再生 / 停止と長さ（選択範囲をくり返し鳴らす・#303 / #357）
+                    CropPlaybackRow(
+                        isPlaying: previewer.isPlaying,
+                        isEnabled: extractedAudioURL != nil,
+                        length: endTime - startTime,
+                        previewAccessibilityIdentifier: nil
+                    ) {
                         if previewer.isPlaying {
                             previewer.stop()
                         } else {
@@ -295,28 +300,11 @@ struct VideoImportFlow: View {
                                 from: previewer.resumeTime(in: range)
                             )
                         }
-                    } label: {
-                        Image(systemName: previewer.isPlaying ? "stop.fill" : "play.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .frame(width: 40, height: 40)
-                            .background(
-                                Circle().fill(Color.actionText.opacity(0.14))
-                            )
-                            .foregroundStyle(previewer.isPlaying ? Color.red : Color.actionText)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(extractedAudioURL == nil)
-                    .accessibilityLabel(previewer.isPlaying ? String(localized: "stop") : String(localized: "preview_selection"))
 
                     // 変換後サイズの見積りと警告（#79-8）
                     sizeEstimateRow
                         .padding(.horizontal, 20)
-
-                    Text("crop_hint_footer")
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
                 }
                 .padding(.top, 8)
                 .padding(.bottom, 12)

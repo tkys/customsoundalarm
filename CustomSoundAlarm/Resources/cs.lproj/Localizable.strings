@@ -58,11 +58,9 @@
 "waveform_loading" = "Vytváření průběhu zvuku…";
 "crop_and_save" = "Přidat výběr";
 "import_whole_audio" = "Přidat celý soubor";
-"crop_hint_footer" = "Tažením horního průběhu zvuku hrubě nastavíš pozici, dolním zvětšeným průběhem doladíš přesně.";
 "time_start" = "Začátek";
 "time_end" = "Konec";
 "time_length" = "Délka";
-"time_total" = "Celkem";
 
 /* Discard confirmation (#82) */
 "close" = "Zavřít";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Aby zvonil i v tichém režimu";
 "onb.continue" = "Pokračovat";
 "onb.source.title" = "Odkud je zvuk, který máš rád?";
-"onb.source.video" = "Z videa";
-"onb.source.audio" = "Ze zvukového souboru";
-"onb.source.preset" = "Vyzkoušet vestavěný zvuk";
+"onb.source.video" = "Videa ve Fotkách";
+"onb.source.audio" = "Zvuk v Souborech";
+"onb.source.preset" = "Vyzkoušet zvuk z aplikace";
 "onb.later" = "Později";
 
 /* Trial ring (#109) */

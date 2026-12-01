@@ -78,9 +78,9 @@ struct WaveformCropView: View {
     @ScaledMetric(relativeTo: .caption) private var rulerLabelWidth: CGFloat = 34
     @ScaledMetric(relativeTo: .caption) private var rulerHeight: CGFloat = 20
 
-    // 最大の文字サイズでは、下の目盛りと時刻の行に高さを譲る（#237）
-    private var overviewHeight: CGFloat { dynamicTypeSize.isAccessibilitySize ? 48 : 64 }
-    private var zoomHeight: CGFloat { dynamicTypeSize.isAccessibilitySize ? 100 : 140 }
+    // 最大の文字サイズでは、目盛りに高さを譲る（#237 / #357）
+    private var overviewHeight: CGFloat { dynamicTypeSize.isAccessibilitySize ? 48 : 72 }
+    private var zoomHeight: CGFloat { dynamicTypeSize.isAccessibilitySize ? 130 : 180 }
     /// つまみの見た目（#292）。枠の左右の辺そのもの。
     private let handleWidth: CGFloat = 16
     /// つまみの当たり判定。見た目 16pt の内側へ広げる（Apple の指針の最低 44pt）。
@@ -124,14 +124,10 @@ struct WaveformCropView: View {
 
     var body: some View {
         let range = currentRange
+        // 数字の行を減らし、空いた分を波形に回す（#357）
         VStack(spacing: 10) {
-            // テキスト行は横パディングあり（#81-3）。全画面幅にするのは波形のみ
-            bigTimeLabel(range: range)
-                .padding(.horizontal, 20)
             overviewBar(range: range)
             zoomBar(range: range)
-            timeLabels(range: range)
-                .padding(.horizontal, 20)
         }
         .task(id: audioURL) {
             await loadSamples()
@@ -163,24 +159,6 @@ struct WaveformCropView: View {
         case minimum
         case maxRange
         case audioEdge
-    }
-
-    // MARK: - 主役の現在時刻（#80-3）
-
-    /// 再生位置を1/100秒まで大きな数字で表示する。
-    /// 非再生時は再生開始位置（選択の先頭）を示す
-    private func bigTimeLabel(range: TrimRange) -> some View {
-        let displayTime: Double
-        if let previewer, previewer.isPlaying {
-            displayTime = previewer.currentTime
-        } else {
-            displayTime = range.start
-        }
-        return Text(WaveformCropMath.formatPreciseTime(displayTime))
-            .font(.system(size: 34, weight: .semibold, design: .rounded))
-            .monospacedDigit()
-            .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity)
     }
 
     // MARK: - Range / Window
@@ -950,6 +928,10 @@ struct WaveformCropView: View {
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(side == "start" ? "time_start" : "time_end"))
+        // 時刻の行を消したので、つまみで時刻を聞けるようにする（#357）
+        .accessibilityValue(Text(WaveformCropMath.formatTime(
+            side == "start" ? startTime : endTime
+        )))
         .accessibilityIdentifier("crop.handle.\(side).\(tier)")
     }
 
@@ -1054,55 +1036,48 @@ struct WaveformCropView: View {
         .foregroundStyle(color)
     }
 
-    /// 4つの値をラベル付きで明示（#79-6: どれが何か分からない状態を解消する）
-    @ViewBuilder
-    private func timeLabels(range: TrimRange) -> some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            // 最大の文字サイズでは2×2に分け、1列あたりの幅を確保する（#237）
-            Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 8) {
-                GridRow {
-                    labeledTime("time_start", value: range.start, identifier: "crop.time.start")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    labeledTime("time_end", value: range.end, identifier: "crop.time.end")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                GridRow {
-                    labeledTime("time_length", value: range.width, identifier: "crop.time.length")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    labeledTime("time_total", value: duration, identifier: "crop.time.total")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(spacing: 8) {
-                labeledTime("time_start", value: range.start, identifier: "crop.time.start")
-                Spacer(minLength: 0)
-                labeledTime("time_end", value: range.end, identifier: "crop.time.end")
-                Spacer(minLength: 0)
-                labeledTime("time_length", value: range.width, identifier: "crop.time.length")
-                Spacer(minLength: 0)
-                labeledTime("time_total", value: duration, identifier: "crop.time.total")
-            }
-        }
-    }
+}
 
-    private func labeledTime(
-        _ key: LocalizedStringKey,
-        value: Double,
-        identifier: String
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(key)
-                .font(.footnote)
-                .foregroundStyle(Color.textSecondary)
-            Text(WaveformCropMath.formatTime(value))
-                .font(.caption.weight(.medium))
+// MARK: - 再生と長さ（#357）
+
+/// 切り取り画面の［再生・長さ］。まとまりで中央に置く。
+///
+/// 大きな時刻と4つの数字を消した代わりに、いま選んでいる範囲の長さだけを
+/// 再生ボタンの右に出す。範囲を動かしている間も、その場で変わる。
+struct CropPlaybackRow: View {
+    let isPlaying: Bool
+    let isEnabled: Bool
+    /// 選んでいる範囲の長さ（秒）
+    let length: Double
+    let previewAccessibilityIdentifier: String?
+    let onToggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: onToggle) {
+                Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(width: 44, height: 44)
+                    .background(
+                        Circle().fill(Color.actionText.opacity(0.14))
+                    )
+                    .foregroundStyle(isPlaying ? Color.red : Color.actionText)
+            }
+            .buttonStyle(.plain)
+            .disabled(!isEnabled)
+            .accessibilityLabel(
+                isPlaying ? String(localized: "stop") : String(localized: "preview_selection")
+            )
+            .accessibilityIdentifier(previewAccessibilityIdentifier ?? "crop.preview")
+
+            Text(WaveformCropMath.formatTime(length))
+                .font(.subheadline)
                 .monospacedDigit()
+                .foregroundStyle(Color.textSecondary)
+                .accessibilityLabel(Text("time_length"))
+                .accessibilityValue(Text(WaveformCropMath.formatTime(length)))
+                .accessibilityIdentifier("crop.length")
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(identifier)
+        .frame(maxWidth: .infinity)
     }
-
 }

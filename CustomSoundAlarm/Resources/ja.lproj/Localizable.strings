@@ -58,11 +58,9 @@
 "waveform_loading" = "波形を生成中...";
 "crop_and_save" = "この範囲を追加";
 "import_whole_audio" = "全体を追加";
-"crop_hint_footer" = "上の波形で大まかに位置を決め、下の拡大波形で細かく調整できます。";
 "time_start" = "開始";
 "time_end" = "終了";
 "time_length" = "長さ";
-"time_total" = "元の長さ";
 
 /* Discard confirmation (#82) */
 "close" = "閉じる";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "消音モードでも鳴るように";
 "onb.continue" = "続ける";
 "onb.source.title" = "どこから音を持ってくる？";
-"onb.source.video" = "動画から";
-"onb.source.audio" = "音声ファイルから";
-"onb.source.preset" = "入っている音で試す";
+"onb.source.video" = "写真の動画から";
+"onb.source.audio" = "ファイルの音から";
+"onb.source.preset" = "アプリの音で試す";
 "onb.later" = "あとで";
 
 /* Trial ring (#109) */
