@@ -12,7 +12,7 @@ L’audio di un video
 Scegli un video dalla libreria foto o dall’app File e tieni solo l’audio. Un video di viaggio o la voce della tua famiglia o del tuo animale può diventare il suono della sveglia.
 
 Importa file audio
-MP3, AAC, WAV e M4A. Aggiungili dall’app File o inviali da un’altra app con il pulsante Condividi. Puoi importare anche i brani dell'app Musica se sono scaricati sull'iPhone, ad esempio brani importati da un CD o acquistati sull'iTunes Store.
+MP3, AAC, WAV e M4A. Aggiungili dall’app File o inviali da un’altra app con il pulsante Condividi. Puoi importare anche i brani dell’app Musica se sono scaricati sull’iPhone, ad esempio brani importati da un CD o acquistati sull’iTunes Store.
 
 Suona in modalità silenziosa
 My Sound Alarm programma le sue sveglie con AlarmKit, il sistema di sveglie introdotto da Apple in iOS 26. Compaiono sulla schermata di blocco come quelle dell’app Orologio integrata e suonano in modalità silenziosa e con una modalità Full Immersion attiva, anche con My Sound Alarm chiusa.
