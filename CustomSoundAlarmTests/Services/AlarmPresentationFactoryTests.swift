@@ -36,8 +36,8 @@ struct AlarmPresentationFactoryTests {
         let button = try #require(alert.secondaryButton)
         #expect(button.systemImageName == "zzz")
         #expect(AlarmPresentationFactory.snoozeSymbol == "zzz")
-        // ボタンの文字色もバーの色にそろえる（実機では tintColor に塗り替えられる）
-        #expect(button.textColor == AlarmTint.color)
+        // 地は tintColor なので、文字は白にする（シミュレーターでも読める・#358）
+        #expect(button.textColor == Color.white)
     }
 
     @Test

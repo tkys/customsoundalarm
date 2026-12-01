@@ -79,7 +79,9 @@ enum AlarmPresentationFactory {
     private static func snoozeButton() -> AlarmButton {
         AlarmButton(
             text: "snooze",
-            textColor: AlarmTint.color,
+            // シミュレーターでは textColor がそのまま使われる。地は tintColor なので、
+            // 同じ色にすると文字が読めない。実機の塗り替えも当てにせず白にする（#358）。
+            textColor: .white,
             systemImageName: snoozeSymbol
         )
     }
