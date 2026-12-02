@@ -392,6 +392,8 @@
 "stack_offer_button_fmt" = "%2$d إضافيان كل %1$d دقائق";
 "stack_offer_added_fmt" = "تمت إضافة %d منبهات";
 "stack_offer_undo" = "تراجع";
+"stack_menu_section_fmt" = "%d إضافيان";
+"stack_menu_item_fmt" = "كل %1$d دقائق · %2$@، %3$@";
 "volume_notice" = "رفعنا مستوى الصوت ليسهل سماعه.";
 "permission_banner_title" = "إذن المنبهات غير مفعّل";
 "permission_banner_allow" = "تفعيل";

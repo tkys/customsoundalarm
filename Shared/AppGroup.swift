@@ -713,6 +713,15 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト・スクショ用: 7:00 と 7:05 の並びを置く（#349）
+    static var isUITestSeedStackMenu: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-stack-menu")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト用: 1時間以内に鳴る状態を作る（#198）
     static var isUITestSeedStackOfferSoon: Bool {
     #if DEBUG

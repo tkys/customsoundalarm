@@ -392,6 +392,8 @@
 "stack_offer_button_fmt" = "Jeszcze %2$d, co %1$d min";
 "stack_offer_added_fmt" = "Dodano %d budzików";
 "stack_offer_undo" = "Cofnij";
+"stack_menu_section_fmt" = "Jeszcze %d";
+"stack_menu_item_fmt" = "Co %1$d min · %2$@, %3$@";
 "volume_notice" = "Zwiększyliśmy głośność, żeby było lepiej słychać.";
 "permission_banner_title" = "Uprawnienie do alarmów jest wyłączone";
 "permission_banner_allow" = "Włącz";

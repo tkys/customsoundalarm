@@ -392,6 +392,8 @@
 "stack_offer_button_fmt" = "Nog %2$d, elke %1$d min";
 "stack_offer_added_fmt" = "%d wekkers toegevoegd";
 "stack_offer_undo" = "Ongedaan maken";
+"stack_menu_section_fmt" = "Nog %d";
+"stack_menu_item_fmt" = "Elke %1$d min · %2$@, %3$@";
 "volume_notice" = "Volume verhoogd zodat je het beter hoort.";
 "permission_banner_title" = "Alarmtoestemming staat uit";
 "permission_banner_allow" = "Aanzetten";

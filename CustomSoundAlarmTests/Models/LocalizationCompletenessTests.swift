@@ -176,6 +176,29 @@ struct LocalizationCompletenessTests {
     }
 
     @Test
+    func stackMenuCopyHasTheSameSpecifiersInEveryLanguage() throws {
+        for language in Self.languages {
+            let localized = try strings(for: language)
+            let section = try #require(
+                localized["stack_menu_section_fmt"],
+                "\(language) stack_menu_section_fmt"
+            )
+            let item = try #require(
+                localized["stack_menu_item_fmt"],
+                "\(language) stack_menu_item_fmt"
+            )
+            #expect(
+                formatSpecifiers(in: section) == ["%d"],
+                "\(language) stack_menu_section_fmt: \(section)"
+            )
+            #expect(
+                formatSpecifiers(in: item).sorted() == ["%1$d", "%2$@", "%3$@"],
+                "\(language) stack_menu_item_fmt: \(item)"
+            )
+        }
+    }
+
+    @Test
     func infoPlistStringsExistInEveryLanguage() throws {
         for language in Self.languages {
             let info = try strings(for: language, resource: "InfoPlist")

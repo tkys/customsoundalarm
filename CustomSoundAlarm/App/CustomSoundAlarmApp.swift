@@ -409,6 +409,27 @@ struct CustomSoundAlarmApp: App {
                         }
                     }
 
+                    // UIテスト・スクショ用: 7:00 と 7:05 の並びを置く（#349）
+                    if AppGroup.isUITestSeedStackMenu {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        PlaylistStore.shared.resetForUITest()
+                        SoundStore.shared.resetForUITest()
+                        SoundStore.shared.resetPresetNamesForUITest()
+                        AppGroup.dismissedPresetFileNames = []
+                        AppGroup.playlistUnlockShown = true
+                        for (hour, minute) in [(7, 0), (7, 5)] {
+                            AlarmStore.shared.add(AlarmEntry(
+                                hour: hour,
+                                minute: minute,
+                                isEnabled: true,
+                                label: String(localized: "alarm_placeholder"),
+                                repeatWeekdays: [1, 2, 3, 4, 5, 6, 7],
+                                soundFileName: "PresetMarimba.caf"
+                            ))
+                        }
+                    }
+
                     // UIテスト用: 1.8.5 より前から2つ以上の音を取り込んでいた状態（#280）
                     if AppGroup.isUITestSeedExistingUnlock
                         || AppGroup.isUITestSeedExistingUnlockOneSound
