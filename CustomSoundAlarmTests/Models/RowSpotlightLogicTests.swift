@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 import CoreGraphics
 @testable import CustomSoundAlarm
 
@@ -125,6 +126,27 @@ struct RowSpotlightLogicTests {
             oldMinute: 24,
             newHour: 6,
             newMinute: 25
+        ))
+    }
+
+    // MARK: - 終わった要求の片付け（#349 レビュー）
+
+    @Test
+    func clearsOnlyTheFinishedRequest() {
+        let finished = UUID()
+        #expect(RowSpotlightLogic.shouldClearRequest(
+            requestToken: finished,
+            finishedToken: finished
+        ))
+        // 別の（新しい）要求は消さない
+        #expect(!RowSpotlightLogic.shouldClearRequest(
+            requestToken: UUID(),
+            finishedToken: finished
+        ))
+        // すでに片付いている
+        #expect(!RowSpotlightLogic.shouldClearRequest(
+            requestToken: nil,
+            finishedToken: finished
         ))
     }
 }

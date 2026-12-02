@@ -2080,6 +2080,19 @@ struct ContentView: View {
     ) async {
         let ids = request.alarmIDs
         guard let first = ids.first else { return }
+        // 終わったら（途中で画面を離れたときも）要求と行の状態を片付ける。
+        // 要求を残すと、タブを切り替えて戻ったとき同じ演出がまた走る（#349 レビュー）。
+        defer {
+            if RowSpotlightLogic.shouldClearRequest(
+                requestToken: spotlightRequest?.token,
+                finishedToken: request.token
+            ) {
+                spotlightRequest = nil
+            }
+            pendingRevealAlarmIDs.subtract(ids)
+            revealedAlarmIDs.subtract(ids)
+            shownRevealAlarmIDs.subtract(ids)
+        }
 
         // シートが閉じきった直後から動き出す（閉じる動きには重ねない）
         #if DEBUG
@@ -2239,10 +2252,6 @@ struct ContentView: View {
             + RowSpotlightTiming.hold
             + RowSpotlightTiming.fade
         try? await Task.sleep(for: .seconds(glowDuration + 0.1))
-        guard !Task.isCancelled else { return }
-        pendingRevealAlarmIDs.subtract(ids)
-        revealedAlarmIDs.subtract(ids)
-        shownRevealAlarmIDs.subtract(ids)
     }
 
     // MARK: - Permission Banner (#230)
@@ -2523,8 +2532,18 @@ struct AlarmRow: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// トグルの幅。当たり判定の帯を、トグルの左 12pt まで広げるのに使う（#349 レビュー）。
+    @State private var toggleWidth: CGFloat = 51
 
     var body: some View {
+        #if DEBUG
+        // UIテスト用: 光っている行を読み上げのラベルで読めるようにする（#349 レビュー）。
+        // isLit は0.75秒しか立たないため、UIテストからは読み取りにくい。
+        // isActive はフェードが終わるまで（約2.4秒）立つので、こちらを使う。
+        let spotlightSuffix = spotlight.isActive ? " spotlight" : ""
+        #else
+        let spotlightSuffix = ""
+        #endif
         VStack(alignment: .leading, spacing: 10) {
             Button(action: hasSilentSound ? onFixSilentSound : onTap) {
                 Group {
@@ -2535,9 +2554,19 @@ struct AlarmRow: View {
                     }
                 }
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 4)
+                // トグルの当たり判定を広げる（#349 レビュー）。
+                // 行の右端から、トグルの左 12pt まで。行の高さいっぱい。
+                // この帯は編集に行かず、トグルだけを切り替える。
+                .overlay(alignment: .trailing) {
+                    Color.clear
+                        .frame(width: toggleWidth + 12)
+                        .contentShape(Rectangle())
+                        .onTapGesture { onToggle() }
+                        .accessibilityHidden(true)
+                }
             }
             .foregroundStyle(.primary)
-            .accessibilityLabel(Text(rowAccessibilityLabel))
+            .accessibilityLabel(Text(rowAccessibilityLabel + spotlightSuffix))
             .accessibilityIdentifier("alarm.row")
             .accessibilityFocused(spotlightFocus, equals: alarm.id)
 
@@ -2821,6 +2850,9 @@ struct AlarmRow: View {
             label: alarm.label
         )))
         .accessibilityIdentifier("alarm.toggle")
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            toggleWidth = width
+        }
     }
 
     private var timeColor: Color {

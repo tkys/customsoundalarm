@@ -82,6 +82,12 @@ enum RowSpotlightLogic {
         position(rowFrame: rowFrame, viewport: viewport) != .fullyVisible
     }
 
+    /// 終わった演出の要求だけを片付ける（新しい要求を消さない・#198 / #349）。
+    /// 要求を残すと、タブを切り替えて戻ったとき `.task(id:)` が同じ演出をやり直す。
+    static func shouldClearRequest(requestToken: UUID?, finishedToken: UUID) -> Bool {
+        requestToken == finishedToken
+    }
+
     /// 行を 45% の位置へ送るために動かす距離（pt）。
     static func scrollDistance(rowFrame: CGRect?, viewport: CGRect) -> CGFloat {
         guard let rowFrame else { return 0 }
