@@ -648,4 +648,114 @@ struct PlaylistRenderServiceTests {
                 == .custom
         )
     }
+
+    // MARK: - 起動しただけでは曲順を変えない（#351）
+
+    /// キャッシュに保存されている曲 ID の順番。
+    private func cachedOrder(entryID: UUID) -> [UUID]? {
+        guard let data = AppGroup.playlistRenderCacheData,
+              let object = try? JSONSerialization.jsonObject(with: data)
+                as? [String: Any],
+              let entry = object["primary:\(entryID.uuidString)"]
+                as? [String: Any],
+              let ids = entry["orderTrackIDs"] as? [String]
+        else { return nil }
+        return ids.compactMap(UUID.init(uuidString:))
+    }
+
+    @Test
+    func shuffleKeepsTheSameFileAndOrderAfterRestart() async throws {
+        try await assertOrderSurvivesRestart(playOrder: .shuffle)
+    }
+
+    @Test
+    func oneRandomKeepsTheSameFileAndOrderAfterRestart() async throws {
+        try await assertOrderSurvivesRestart(playOrder: .oneRandom)
+    }
+
+    /// 同じ入力をもう一度 prepareSound しても、キャッシュを読み直した（起動し直し）あとも
+    /// ファイル名と順番が変わらない。forceNewOrder のときだけ変わる。
+    private func assertOrderSurvivesRestart(playOrder: PlaylistPlayOrder) async throws {
+        let playlist = PlaylistStore.shared.add(
+            name: "restart-\(UUID().uuidString)",
+            tracks: [
+                PlaylistTrack(soundFileName: "PresetMarimba.caf"),
+                PlaylistTrack(soundFileName: "PresetBell.caf"),
+                PlaylistTrack(soundFileName: "PresetCrescendo.caf"),
+                PlaylistTrack(soundFileName: "PresetBeep.caf")
+            ],
+            playOrder: playOrder
+        )
+        defer { PlaylistStore.shared.remove(id: playlist.id) }
+        let entryID = UUID()
+        defer { removeGeneratedFiles(entryID: entryID) }
+        let input = PlaylistRenderInput(
+            entryID: entryID,
+            playlistID: playlist.id,
+            fallbackFileName: "PresetMarimba.caf",
+            fadeIn: .off
+        )
+
+        let first = await PlaylistRenderService.shared.prepareSound(for: input)
+        let firstOrder = try #require(cachedOrder(entryID: entryID))
+        #expect(firstOrder.count == (playOrder == .oneRandom ? 1 : 4))
+
+        // 起動し直し: 保存済みのキャッシュを読み直しても同じ
+        PlaylistRenderService.shared.reloadCache()
+        let second = await PlaylistRenderService.shared.prepareSound(for: input)
+        #expect(second.fileName == first.fileName)
+        #expect(cachedOrder(entryID: entryID) == firstOrder)
+
+        // 止めたあとの作り直しは今までどおり変わる
+        let forced = await PlaylistRenderService.shared.prepareSound(
+            for: input,
+            forceNewOrder: true
+        )
+        #expect(forced.fileName != first.fileName)
+        if playOrder == .shuffle {
+            #expect(cachedOrder(entryID: entryID) != firstOrder)
+        }
+    }
+
+    @Test
+    func previousCacheWithSessionTokenStillLoads() async throws {
+        let playlist = PlaylistStore.shared.add(
+            name: "old-cache-\(UUID().uuidString)",
+            tracks: [
+                PlaylistTrack(soundFileName: "PresetMarimba.caf"),
+                PlaylistTrack(soundFileName: "PresetBell.caf")
+            ],
+            playOrder: .shuffle
+        )
+        defer { PlaylistStore.shared.remove(id: playlist.id) }
+        let entryID = UUID()
+        defer { removeGeneratedFiles(entryID: entryID) }
+        let input = PlaylistRenderInput(
+            entryID: entryID,
+            playlistID: playlist.id,
+            fallbackFileName: "PresetMarimba.caf",
+            fadeIn: .off
+        )
+
+        let first = await PlaylistRenderService.shared.prepareSound(for: input)
+        let data = try #require(AppGroup.playlistRenderCacheData)
+        let root = try #require(
+            try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        )
+        let key = "primary:\(entryID.uuidString)"
+        var entry = try #require(root[key] as? [String: Any])
+        // 1.8.6 以前のキャッシュにあったキー。読み飛ばせること。
+        entry["sessionToken"] = UUID().uuidString
+        var updated = root
+        updated[key] = entry
+        AppGroup.playlistRenderCacheData = try JSONSerialization.data(withJSONObject: updated)
+
+        PlaylistRenderService.shared.reloadCache()
+        #expect(PlaylistRenderService.shared.cachedSoundFileName(for: input) == first.fileName)
+
+        let again = await PlaylistRenderService.shared.prepareSound(for: input)
+        #expect(again.fileName == first.fileName)
+        // 版は上げない（上げると全員で書き出し直しになる）
+        #expect(PlaylistRenderService.renderVersion == 2)
+    }
 }
