@@ -30,14 +30,17 @@ enum TestRingLogic {
         var snoozeMinutes: Int { 0 }
     }
 
-    /// 5 秒後の一回限りの計画を作る。
+    /// 一回限りの計画を作る。
+    /// - Parameter fireAfter: 登録から鳴るまで（既定は今までどおり `delay`・#119 A）。
+    ///   試作（#349）の「無音で鳴らす」だけが 5 秒・30 秒を渡す。
     static func makePlan(
         now: Date,
         soundFileName: String,
-        kind: TestRingKind
+        kind: TestRingKind,
+        fireAfter: TimeInterval = delay
     ) -> Plan {
         Plan(
-            fireDate: now.addingTimeInterval(delay),
+            fireDate: now.addingTimeInterval(fireAfter),
             soundFileName: soundFileName,
             kind: kind
         )

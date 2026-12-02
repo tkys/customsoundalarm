@@ -22,6 +22,20 @@ struct TestRingLogicTests {
         #expect(TestRingLogic.delay == 1)
     }
 
+    /// 試作（#349）は待ち時間を渡せる。渡さなければ今までどおり1秒（#119 A）。
+    @Test
+    func makePlan_usesGivenFireAfter() {
+        let plan = TestRingLogic.makePlan(
+            now: base,
+            soundFileName: "debug-silent.caf",
+            kind: .own,
+            fireAfter: 30
+        )
+
+        #expect(plan.fireDate == base.addingTimeInterval(30))
+        #expect(plan.soundFileName == "debug-silent.caf")
+    }
+
     @Test
     func makePlan_isOneShotWithoutSnooze() {
         let plan = TestRingLogic.makePlan(now: base, soundFileName: "", kind: .backup)

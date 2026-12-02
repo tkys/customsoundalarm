@@ -1328,7 +1328,7 @@ final class AlarmScheduler {
 
     // MARK: - Test Ring (#109)
 
-    /// 選択中のサウンド（または最終アラーム用の音）で 5 秒後に一度だけ鳴らす。
+    /// 選択中のサウンド（または最終アラーム用の音）で 1 秒後に一度だけ鳴らす（#119 A）。
     /// AlarmStore には保存しない。成功したら ID を AppGroup に記録し、
     /// 停止・60 秒経過・次回起動時でキャンセルする。
     /// 失敗は理由を添えて返し、`test_ring_failed` を記録する（#150）。
@@ -1340,6 +1340,52 @@ final class AlarmScheduler {
         now: Date = Date(),
         pressedAt: Date? = nil,
         rendered: Bool = false
+    ) async -> TestRingResult {
+        await scheduleTestRingImpl(
+            soundFileName: soundFileName,
+            kind: kind,
+            fireAfter: TestRingLogic.delay,
+            hasBackup: hasBackup,
+            now: now,
+            pressedAt: pressedAt,
+            rendered: rendered
+        )
+    }
+
+    #if DEBUG
+    /// 試作（#349）: 待ち時間を指定して一度だけ鳴らす。既定は 5 秒。
+    /// 本番の呼び出しは上の `scheduleTestRing` のまま（1 秒・#119 A）。
+    @discardableResult
+    func scheduleTestRing(
+        soundFileName: String,
+        kind: TestRingKind,
+        fireAfter: TimeInterval = SilentVibrationPrototype.defaultDelay,
+        hasBackup: Bool = false,
+        now: Date = Date(),
+        pressedAt: Date? = nil,
+        rendered: Bool = false
+    ) async -> TestRingResult {
+        await scheduleTestRingImpl(
+            soundFileName: soundFileName,
+            kind: kind,
+            fireAfter: fireAfter,
+            hasBackup: hasBackup,
+            now: now,
+            pressedAt: pressedAt,
+            rendered: rendered
+        )
+    }
+    #endif
+
+    @discardableResult
+    private func scheduleTestRingImpl(
+        soundFileName: String,
+        kind: TestRingKind,
+        fireAfter: TimeInterval,
+        hasBackup: Bool,
+        now: Date,
+        pressedAt: Date?,
+        rendered: Bool
     ) async -> TestRingResult {
         refreshTestRingPermission()
         guard canScheduleTestRing else {
@@ -1362,7 +1408,12 @@ final class AlarmScheduler {
             return .failed(.simulator)
         }
         #endif
-        let plan = TestRingLogic.makePlan(now: now, soundFileName: soundFileName, kind: kind)
+        let plan = TestRingLogic.makePlan(
+            now: now,
+            soundFileName: soundFileName,
+            kind: kind,
+            fireAfter: fireAfter
+        )
         let alarmID = UUID()
         let config = makeTestRingConfiguration(for: plan, alarmID: alarmID)
 
@@ -1383,7 +1434,7 @@ final class AlarmScheduler {
             testRingActiveIDs.insert(alarmID)
             AnalyticsService.shared.capture(.testRingScheduled(kind: kind, hasBackup: hasBackup))
             scheduleTestRingCleanup(for: alarmID)
-            logger.info("Scheduled test ring in \(TestRingLogic.delay)s (kind=\(kind.rawValue))")
+            logger.info("Scheduled test ring in \(fireAfter)s (kind=\(kind.rawValue))")
             return .scheduled(id: alarmID)
         } catch {
             logger.error("Failed to schedule test ring: \(error.localizedDescription)")

@@ -403,6 +403,28 @@ final class LibraryUITests: XCTestCase {
         )
     }
 
+    /// 試作（#349）: 開発者向けに無音のボタンが並び、押すと結果が出る。
+    /// シミュレータでは AlarmKit を鳴らさないため、理由 simulator が返る。
+    func testSilentVibrationPrototypeButtons() {
+        let app = launch(["-uitest-open-library", "-uitest-seed-library"])
+        XCTAssertTrue(app.collectionViews["library.root"].waitForExistence(timeout: 15))
+
+        let button = app.buttons["library.silentTest5"]
+        for _ in 0..<8 where !button.exists {
+            app.collectionViews["library.root"].swipeUp()
+        }
+        XCTAssertTrue(button.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["library.silentTest30"].exists, app.debugDescription)
+        button.tap()
+
+        let result = app.staticTexts["library.silentTestResult"]
+        XCTAssertTrue(result.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(
+            result.label.contains("simulator"),
+            "シミュレータでは理由 simulator を出す: \(result.label)"
+        )
+    }
+
     func testPlaylistDeleteConfirmationUsesSingularInEnglish() {
         let app = launch(
             ["-uitest-seed-library", "-uitest-open-library"],

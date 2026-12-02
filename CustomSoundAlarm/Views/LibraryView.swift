@@ -23,6 +23,11 @@ struct LibraryView: View {
     @State private var listViewport: CGRect = .zero
     @State private var didRunLibraryLandingUITest = false
     @State private var musicLibrary = MusicLibraryImportController()
+    #if DEBUG
+    /// 試作: 無音で鳴らす結果の表示（#349）。
+    @State private var silentTestResult: String?
+    @State private var silentTestRunning = false
+    #endif
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// サウンド一覧のバナー枠（#266）。試聴中は出さない。
@@ -56,6 +61,24 @@ struct LibraryView: View {
                         Label("同期ログ", systemImage: "waveform.path.ecg")
                     }
                     .accessibilityIdentifier("library.syncLog")
+
+                    // 試作（#349）: AlarmKit を無音で鳴らしたときの震えを実機で確かめる。
+                    Button("無音で鳴らす（5秒後）") {
+                        scheduleSilentTest(delay: SilentVibrationPrototype.defaultDelay)
+                    }
+                    .disabled(silentTestRunning)
+                    .accessibilityIdentifier("library.silentTest5")
+                    Button("無音で鳴らす（30秒後）") {
+                        scheduleSilentTest(delay: SilentVibrationPrototype.longDelay)
+                    }
+                    .disabled(silentTestRunning)
+                    .accessibilityIdentifier("library.silentTest30")
+                    if let silentTestResult {
+                        Text(silentTestResult)
+                            .font(.caption)
+                            .foregroundStyle(Color.textSecondary)
+                            .accessibilityIdentifier("library.silentTestResult")
+                    }
                 } header: {
                     WarmSectionHeader(title: String(localized: "開発者向け"))
                 }
@@ -226,6 +249,34 @@ struct LibraryView: View {
         }
         pendingDelete = nil
     }
+
+    #if DEBUG
+    /// 試作（#349）: 無音の CAF を用意して、指定した秒数後に試しに鳴らす。
+    private func scheduleSilentTest(delay: TimeInterval) {
+        guard !silentTestRunning else { return }
+        silentTestRunning = true
+        silentTestResult = "予約しています…"
+        Task {
+            defer { silentTestRunning = false }
+            do {
+                let fileName = try SilentVibrationPrototype.ensureSilentFile()
+                let result = await scheduler.scheduleTestRing(
+                    soundFileName: fileName,
+                    kind: .own,
+                    fireAfter: delay
+                )
+                switch result {
+                case .scheduled:
+                    silentTestResult = "予約できました（\(Int(delay))秒後に鳴ります）"
+                case let .failed(reason):
+                    silentTestResult = "予約できませんでした: \(reason.rawValue)"
+                }
+            } catch {
+                silentTestResult = "音を作れませんでした: \(error.localizedDescription)"
+            }
+        }
+    }
+    #endif
 
     /// ライブラリから取り込みを保存したあとの着地先（#246）。
     private func handleLibraryImportSaved(_ sound: AlarmSound) {
