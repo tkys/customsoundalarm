@@ -305,6 +305,23 @@ enum WaveformCropMath {
         return String(format: "%02d:%02d.%02d", m, s, cs)
     }
 
+    // MARK: - 再生位置の線（#357 の残り）
+
+    /// 再生位置の線を出すか。
+    ///
+    /// - 鳴っている間は、範囲の始まりにいても出す（次にどこから鳴るかを示す）
+    /// - 止めていて、位置が範囲の始まりと同じときは出さない。
+    ///   始まりのつまみがその位置を示しているため（0:00 の左端で丸が半分に切れるのを避ける）
+    static func shouldShowPlayhead(
+        isPlaying: Bool,
+        currentTime: Double,
+        range: TrimRange,
+        tolerance: Double = 0.001
+    ) -> Bool {
+        if isPlaying { return true }
+        return currentTime > range.start + tolerance
+    }
+
     // MARK: - 時間目盛り（#80-5）
 
     /// 目盛りに使う刻み幅の候補（秒）
