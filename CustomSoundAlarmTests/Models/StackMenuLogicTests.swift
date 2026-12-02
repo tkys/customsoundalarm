@@ -224,6 +224,20 @@ struct StackMenuLogicTests {
         #expect(result == nil)
     }
 
+    // MARK: - 複製のサブメニュー
+
+    @Test
+    func usesDuplicateSubmenu_onlyWhenThereAreShiftedOptions() {
+        #expect(!StackMenuLogic.usesDuplicateSubmenu(nil))
+
+        let empty = StackMenu(anchorID: UUID(), options: [], isChained: false)
+        #expect(!StackMenuLogic.usesDuplicateSubmenu(empty))
+
+        let pressed = alarm(7, 0)
+        let result = menu(for: pressed, [pressed], now: date(6, 0))
+        #expect(StackMenuLogic.usesDuplicateSubmenu(result))
+    }
+
     // MARK: - 足すアラームの中身
 
     @Test

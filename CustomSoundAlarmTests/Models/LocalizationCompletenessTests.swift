@@ -178,41 +178,36 @@ struct LocalizationCompletenessTests {
     @Test
     func stackMenuCopyHasTheSameSpecifiersInEveryLanguage() throws {
         let english = try strings(for: "en")
-        let englishButton = try #require(english["stack_offer_button_fmt"])
-        let englishSpecifiers = formatSpecifiers(in: englishButton).sorted()
+        let keys = [
+            "stack_offer_button_fmt",
+            "duplicate_same_time",
+            "stack_menu_item_subtitle_fmt",
+            "stack_menu_times_fmt"
+        ]
+        let englishSpecifiers = try keys.map { key in
+            formatSpecifiers(in: try #require(
+                english[key],
+                "en \(key)"
+            )).sorted()
+        }
 
         for language in Self.languages {
             let localized = try strings(for: language)
-            let section = try #require(
-                localized["stack_menu_section"],
-                "\(language) stack_menu_section"
-            )
-            // 数字の入らない見出し。古いキーは残っていない。
+            for (index, key) in keys.enumerated() {
+                let value = try #require(localized[key], "\(language) \(key)")
+                #expect(
+                    formatSpecifiers(in: value).sorted() == englishSpecifiers[index],
+                    "\(language) \(key): \(value)"
+                )
+            }
+            // 使わなくなったキーは残っていない。
             #expect(
-                formatSpecifiers(in: section).isEmpty,
-                "\(language) stack_menu_section: \(section)"
-            )
-            #expect(
-                localized["stack_menu_section_fmt"] == nil,
-                "\(language) に古い stack_menu_section_fmt が残っている"
-            )
-
-            let item = try #require(
-                localized["stack_menu_item_fmt"],
-                "\(language) stack_menu_item_fmt"
+                localized["stack_menu_section"] == nil,
+                "\(language) に古い stack_menu_section が残っている"
             )
             #expect(
-                formatSpecifiers(in: item).sorted() == ["%1$d", "%2$@", "%3$@"],
-                "\(language) stack_menu_item_fmt: \(item)"
-            )
-
-            let button = try #require(
-                localized["stack_offer_button_fmt"],
-                "\(language) stack_offer_button_fmt"
-            )
-            #expect(
-                formatSpecifiers(in: button).sorted() == englishSpecifiers,
-                "\(language) stack_offer_button_fmt: \(button)"
+                localized["stack_menu_item_fmt"] == nil,
+                "\(language) に古い stack_menu_item_fmt が残っている"
             )
         }
     }

@@ -392,8 +392,9 @@
 "stack_offer_button_fmt" = "Zasypiasz ponownie? Dodaj %2$d, co %1$d min";
 "stack_offer_added_fmt" = "Dodano %d budzików";
 "stack_offer_undo" = "Cofnij";
-"stack_menu_section" = "Na wszelki wypadek dodaj po tym";
-"stack_menu_item_fmt" = "Co %1$d min · %2$@, %3$@";
+"duplicate_same_time" = "Ta sama godzina";
+"stack_menu_item_subtitle_fmt" = "Jeszcze %2$d, co %1$d min";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Zwiększyliśmy głośność, żeby było lepiej słychać.";
 "permission_banner_title" = "Uprawnienie do alarmów jest wyłączone";
 "permission_banner_allow" = "Włącz";

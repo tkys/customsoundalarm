@@ -392,8 +392,9 @@
 "stack_offer_button_fmt" = "Sleep through alarms? Add %2$d, every %1$d min";
 "stack_offer_added_fmt" = "%d alarms added";
 "stack_offer_undo" = "Undo";
-"stack_menu_section" = "Just in case, add after this";
-"stack_menu_item_fmt" = "Every %1$d min · %2$@, %3$@";
+"duplicate_same_time" = "Same time";
+"stack_menu_item_subtitle_fmt" = "%2$d more, %1$d min apart";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Made louder so it's easy to hear.";
 "permission_banner_title" = "Alarm permission is off";
 "permission_banner_allow" = "Turn On";

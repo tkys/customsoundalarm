@@ -392,8 +392,9 @@
 "stack_offer_button_fmt" = "تخشى العودة إلى النوم؟ أضف %2$d كل %1$d دقائق";
 "stack_offer_added_fmt" = "تمت إضافة %d منبهات";
 "stack_offer_undo" = "تراجع";
-"stack_menu_section" = "للاحتياط، أضف بعد هذا";
-"stack_menu_item_fmt" = "كل %1$d دقائق · %2$@، %3$@";
+"duplicate_same_time" = "نفس الوقت";
+"stack_menu_item_subtitle_fmt" = "%2$d إضافيان بفارق %1$d دقائق";
+"stack_menu_times_fmt" = "%1$@، %2$@";
 "volume_notice" = "رفعنا مستوى الصوت ليسهل سماعه.";
 "permission_banner_title" = "إذن المنبهات غير مفعّل";
 "permission_banner_allow" = "تفعيل";

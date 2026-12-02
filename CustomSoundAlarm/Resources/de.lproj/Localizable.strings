@@ -392,8 +392,9 @@
 "stack_offer_button_fmt" = "Verschläfst du oft? %2$d hinzufügen, alle %1$d Min.";
 "stack_offer_added_fmt" = "%d Wecker hinzugefügt";
 "stack_offer_undo" = "Rückgängig";
-"stack_menu_section" = "Sicherheitshalber danach hinzufügen";
-"stack_menu_item_fmt" = "Alle %1$d Min. · %2$@, %3$@";
+"duplicate_same_time" = "Gleiche Uhrzeit";
+"stack_menu_item_subtitle_fmt" = "%2$d weitere, %1$d Min. Abstand";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Lauter gemacht, damit du es gut hörst.";
 "permission_banner_title" = "Alarm-Berechtigung ist aus";
 "permission_banner_allow" = "Einschalten";

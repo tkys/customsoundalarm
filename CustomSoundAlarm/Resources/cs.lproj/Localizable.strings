@@ -392,8 +392,9 @@
 "stack_offer_button_fmt" = "Znovu usínáš? Přidat %2$d, každých %1$d min";
 "stack_offer_added_fmt" = "Přidány %d budíky";
 "stack_offer_undo" = "Zpět";
-"stack_menu_section" = "Pro jistotu přidat potom";
-"stack_menu_item_fmt" = "Každých %1$d min · %2$@, %3$@";
+"duplicate_same_time" = "Stejný čas";
+"stack_menu_item_subtitle_fmt" = "Další %2$d, po %1$d min";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Zvýšili jsme hlasitost, aby to bylo lépe slyšet.";
 "permission_banner_title" = "Oprávnění k budíkům je vypnuté";
 "permission_banner_allow" = "Zapnout";
