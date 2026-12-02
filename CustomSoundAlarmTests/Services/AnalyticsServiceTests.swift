@@ -1210,6 +1210,29 @@ struct AnalyticsEventTests {
     }
 
     @Test
+    func libraryOpened_nameAndProperties() {
+        let event = AnalyticsEvent.libraryOpened(
+            via: .tab,
+            ownSoundsBucket: "2-4",
+            hasPlaylists: true
+        )
+        #expect(event.name == "library_opened")
+        #expect(event.properties.count == 3)
+        #expect(event.properties["via"] as? String == "tab")
+        #expect(event.properties["own_sounds_bucket"] as? String == "2-4")
+        #expect(event.properties["has_playlists"] as? Bool == true)
+
+        let auto = AnalyticsEvent.libraryOpened(
+            via: .auto,
+            ownSoundsBucket: "0",
+            hasPlaylists: false
+        )
+        #expect(auto.properties["via"] as? String == "auto")
+        #expect(auto.properties["own_sounds_bucket"] as? String == "0")
+        #expect(auto.properties["has_playlists"] as? Bool == false)
+    }
+
+    @Test
     func playlistRescheduleFailedProperties() {
         let props = AnalyticsEvent.playlistRescheduleFailed(
             reason: "schedule_failed"

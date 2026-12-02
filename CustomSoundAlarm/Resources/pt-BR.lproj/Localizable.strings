@@ -58,11 +58,9 @@
 "waveform_loading" = "Gerando forma de onda…";
 "crop_and_save" = "Adicionar seleção";
 "import_whole_audio" = "Adicionar arquivo inteiro";
-"crop_hint_footer" = "Arraste a forma de onda de cima para um posicionamento aproximado e a de baixo, ampliada, para o ajuste fino.";
 "time_start" = "Início";
 "time_end" = "Fim";
 "time_length" = "Duração";
-"time_total" = "Total";
 
 /* Discard confirmation (#82) */
 "close" = "Fechar";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Para tocar mesmo no modo silencioso";
 "onb.continue" = "Continuar";
 "onb.source.title" = "De onde vem o som que você ama?";
-"onb.source.video" = "De um vídeo";
-"onb.source.audio" = "De um arquivo de áudio";
-"onb.source.preset" = "Experimentar um som incluído";
+"onb.source.video" = "Vídeos no Fotos";
+"onb.source.audio" = "Áudio no Arquivos";
+"onb.source.preset" = "Testar um som do app";
 "onb.later" = "Mais tarde";
 
 /* Trial ring (#109) */
@@ -391,9 +389,12 @@
 "playlist_apply_title" = "Escolher alarmes";
 "playlist_apply_later" = "Agora não";
 "playlist_apply_apply" = "Usar";
-"stack_offer_button_fmt" = "Mais %2$d, a cada %1$d min";
+"stack_offer_button_fmt" = "Volta a dormir? Adicione %2$d, a cada %1$d min";
 "stack_offer_added_fmt" = "%d alarmes adicionados";
 "stack_offer_undo" = "Desfazer";
+"duplicate_same_time" = "Mesmo horário";
+"stack_menu_item_subtitle_fmt" = "Mais %2$d, a cada %1$d min";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Aumentamos o volume para você ouvir melhor.";
 "permission_banner_title" = "A permissão de alarmes está desativada";
 "permission_banner_allow" = "Ativar";

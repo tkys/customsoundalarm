@@ -61,7 +61,9 @@ final class AlarmStore {
 
     /// アラームを複製する。新しい id・`isEnabled = true` で追加し、
     /// 元のアラームの設定（時刻/ラベル/繰り返し/サウンド）を引き継ぐ。
-    func duplicate(_ alarm: AlarmEntry) {
+    /// - Returns: 追加した複製（#349 で行を光らせるために返す）
+    @discardableResult
+    func duplicate(_ alarm: AlarmEntry) -> AlarmEntry {
         let copy = alarm.duplicated()
         AlarmUIDStore.recordCreation(copy.id)
         let context = AlarmHistoryLogic.context(for: copy)
@@ -69,6 +71,7 @@ final class AlarmStore {
         save()
 
         AnalyticsService.shared.capture(.alarmDuplicatedWithContext(context: context))
+        return copy
     }
 
     func toggleEnabled(_ alarm: AlarmEntry, recordEvent: Bool = true) {

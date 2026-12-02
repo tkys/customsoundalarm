@@ -852,6 +852,141 @@ struct WaveformCropMathTests {
         #expect(WaveformCropMath.rulerStep(forSpan: 0, barWidth: 390, labelWidth: 34) == 3600)
         #expect(WaveformCropMath.rulerStep(forSpan: 30, barWidth: -1, labelWidth: 34) == 3600)
     }
+
+    // MARK: - 再生位置の線（#357 の残り）
+
+    @Test
+    func shouldShowPlayhead_hidesOnlyWhenStoppedAtTheRangeStart() {
+        let range = TrimRange(start: 0, end: 30, duration: 60, maxRange: 60)
+        // 止めていて、範囲の始まり（0:00）にいるときは出さない
+        #expect(!WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 0,
+            range: range
+        ))
+        // わずかな誤差も始まり扱い
+        #expect(!WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 0.0005,
+            range: range
+        ))
+        // 途中で止めた位置は残す
+        #expect(WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 0.01,
+            range: range
+        ))
+        // 鳴っている間は、始まりにいても出す
+        #expect(WaveformCropMath.shouldShowPlayhead(
+            isPlaying: true,
+            currentTime: 0,
+            range: range
+        ))
+
+        // 範囲の始まりが 0 でなくても同じ
+        let later = TrimRange(start: 10, end: 30, duration: 60, maxRange: 60)
+        #expect(!WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 10,
+            range: later
+        ))
+        #expect(WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 12,
+            range: later
+        ))
+    }
+
+    // MARK: - 目盛りの線と数字（#357）
+
+    @Test
+    func rulerTickX_matchesTheSameTimeAsHandles() {
+        // つまみ・再生位置と同じ zoomX を使う（#357）
+        let window = CropWindow(start: 20, end: 40)
+        #expect(abs(WaveformCropMath.rulerTickX(for: 30, width: 300, window: window) - 150) < 0.0001)
+    }
+
+    @Test
+    func rulerLabelCenter_matchesTickInTheMiddle() {
+        let tick = WaveformCropMath.rulerTickX(
+            for: 10,
+            width: 390,
+            window: CropWindow(start: 0, end: 60)
+        )
+        #expect(abs(tick - 65) < 0.0001)
+        let center = WaveformCropMath.rulerLabelCenterX(
+            tickX: tick,
+            barWidth: 390,
+            labelWidth: 34
+        )
+        #expect(abs(center - tick) < 0.0001)
+    }
+
+    @Test
+    func rulerLabelCenter_edgesStayInside() {
+        let width = 390.0
+        let label = 34.0
+        // 左端: 数字の左が 0（中心は 17）。線は 0 のまま。
+        #expect(WaveformCropMath.rulerLabelLeadingX(tickX: 0, barWidth: width, labelWidth: label) == 0)
+        #expect(abs(WaveformCropMath.rulerLabelCenterX(tickX: 0, barWidth: width, labelWidth: label) - 17) < 0.0001)
+        // 右端: 数字の右が width（左は 356・中心は 373）。
+        #expect(abs(WaveformCropMath.rulerLabelLeadingX(tickX: width, barWidth: width, labelWidth: label) - 356) < 0.0001)
+        #expect(abs(WaveformCropMath.rulerLabelCenterX(tickX: width, barWidth: width, labelWidth: label) - 373) < 0.0001)
+    }
+
+    // MARK: - 拡大波形の高さ（#357）
+
+    @Test
+    func cropZoomFill_noRoom_keepsZero() {
+        #expect(CropZoomFill.extraHeight(
+            viewportHeight: 500,
+            contentHeight: 600,
+            currentExtraHeight: 0
+        ) == 0)
+    }
+
+    @Test
+    func cropZoomFill_someRoom_usesTheGapMinusThirtyTwo() {
+        // 500 - 400 - 32 = 68
+        #expect(CropZoomFill.extraHeight(
+            viewportHeight: 500,
+            contentHeight: 400,
+            currentExtraHeight: 0
+        ) == 68)
+    }
+
+    @Test
+    func cropZoomFill_lotsOfRoom_stopsAtOneHundredForty() {
+        #expect(CropZoomFill.extraHeight(
+            viewportHeight: 1200,
+            contentHeight: 400,
+            currentExtraHeight: 0
+        ) == CropZoomFill.maximumExtraHeight)
+    }
+
+    @Test
+    func cropZoomFill_subtractsTheAppliedExtraSoItDoesNotOscillate() {
+        // 中身 468 = 自然 400 + 足した 68 → 同じ 68 を返す
+        #expect(CropZoomFill.extraHeight(
+            viewportHeight: 500,
+            contentHeight: 468,
+            currentExtraHeight: 68
+        ) == 68)
+    }
+
+    @Test
+    func cropZoomFill_unmeasured_keepsCurrent() {
+        #expect(CropZoomFill.extraHeight(
+            viewportHeight: 0,
+            contentHeight: 400,
+            currentExtraHeight: 20
+        ) == 20)
+        #expect(CropZoomFill.extraHeight(
+            viewportHeight: 500,
+            contentHeight: 0,
+            currentExtraHeight: 20
+        ) == 20)
+    }
 }
 
 // MARK: - 上段の波形が枠内に収まること（#178）

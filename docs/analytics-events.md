@@ -12,10 +12,12 @@
 
 | イベント名 | プロパティ（型） | 送るタイミング | 答えたい問い | App closed? | 追加版 |
 | --- | --- | --- | --- | --- | --- |
-| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick/stack_offer・任意）, `batch_id` string（任意）, `batch_index` int（任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率・連続アラーム | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4、`source=stack_offer`/`batch_id`/`batch_index` は1.8.6） |
+| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick/stack_offer/stack_menu・任意）, `batch_id` string（任意）, `batch_index` int（任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率・連続アラーム | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4、`source=stack_offer`/`batch_id`/`batch_index` は1.8.6、`source=stack_menu` は1.8.7） |
 | `stack_offer_shown` | `interval` int（分）, `count` int | 2本目の保存直後に連続アラームの提案を出した | 提案の到達と間隔 | アプリ動作中のみ | 1.8.6 |
 | `stack_offer_accepted` | `interval` int（分）, `count` int | 連続アラームの提案を押して足した | 提案からの作成率 | アプリ動作中のみ | 1.8.6 |
 | `stack_offer_undone` | `interval` int（分）, `count` int | 足した連続アラームを取り消した | 取り消し率 | アプリ動作中のみ | 1.8.6 |
+| `stack_menu_added` | `interval` int（分）, `count` int, `chained` bool, `option_index` int（0〜2） | 長押しメニューの「あと2本」から足した | 複製からの移行・選ばれる間隔・並びの続きか | アプリ動作中のみ | 1.8.7 |
+| `stack_menu_undone` | `interval` int（分）, `count` int | 長押しメニューから足した「あと2本」を取り消した | 取り消し率 | アプリ動作中のみ | 1.8.7 |
 | `alarm_edited` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `was_enabled` bool, `sound_mode` string, `fade_in` string, `sound_changed` bool（音またはプレイリストが変わった）, `via` string（editor/playlist_apply）, `hours_until` int（任意） | アラーム編集保存時 | 編集で自動オンにした割合・プレイリスト設定・音の変更・設定した入口 | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`sound_changed` は1.8.6、`via` は1.8.6） |
 | `alarm_deleted` | — | アラーム削除時 | 離脱・整理行動 | アプリ動作中のみ | 既存 |
 | `alarm_duplicated` | — | アラーム複製時 | 複製の利用 | アプリ動作中のみ | 既存 |
@@ -52,6 +54,7 @@
 | `playlist_apply_shown` | `source` string（unlock/suggestion）, `alarm_count_bucket` string（0/1/2-3/4-9/10+） | プレイリストを作ったあとの「使うアラームを選ぶ」を出した（0本で追加画面へ進むときも含む） | 作成後の設定導線の到達 | アプリ動作中のみ | 1.8.6 |
 | `playlist_apply_action` | `action` string（apply/later/dismissed）, `selected_count` int | 「使うアラームを選ぶ」で選んだ行動 | 作成後の設定率・選んだ本数 | アプリ動作中のみ | 1.8.6 |
 | `playlist_empty_viewed` | `source` string（library/sound_choice/suggestion）, `has_own_sounds` bool | 空のプレイリスト状態が表示されたとき（起動ごと・source ごと1回） | 空状態の到達と作成転換 | アプリ動作中のみ | 1.8.1 |
+| `library_opened` | `via` string（tab/auto）, `own_sounds_bucket` string（0/1/2-4/5+）, `has_playlists` bool | ライブラリを前面にいる間に1回開いたとき | ライブラリを開いた人のうち取り込む人の割合・上の取り込みボタンの使われ方 | アプリ動作中のみ | 1.8.7 |
 | `playlist_edited` | `play_order` string, `transition` string | プレイリストを編集 | 編集の利用・再生設定 | アプリ動作中のみ | 1.8.2（`play_order`/`transition` は1.8.1） |
 | `playlist_render_failed` | `reason` string（no_tracks/too_long/render_failed/write_failed/missing_playlist） | プレイリストの書き出し失敗 | 失敗原因 | アプリ動作中のみ | 1.8.2 |
 | `playlist_render_fallback` | — | 書き出し失敗時に1曲目／既定音で鳴らした | フォールバックの頻度 | アプリ動作中のみ | 1.8.2 |
@@ -157,6 +160,12 @@
 - 「空の状態を見た人のうち作った人の割合」は、`playlist_empty_viewed.source` と `playlist_created.source` を同じ source で絞り、**ユニークユーザー（またはセッション）**で割ります。
   - 1回の起動で複数のプレイリストを作ると `playlist_created` は複数回送られるため、イベント数の単純な割り算ではなく、ユニーク数で見ます。
   - `has_own_sounds` で「自分の音がある人／ない人」に層別できます。
+
+## ライブラリを開く（#339 / 1.8.7）
+
+- `library_opened` は、**前面にいる間に1回**だけ送ります。アプリが裏に回ったらリセットし、次に前面でライブラリを開いたらまた1回です。タブを行き来するたびには送りません。
+- 見方: **ライブラリを開いた人のうち、同じ前面の間に `import_landed`（source=library）がある人の割合**で、上の取り込みボタンの使われ方を見ます。
+- `via` は `tab`（ユーザーがタブを押した）/ `auto`（アプリが切り替えた）です。`own_sounds_bucket` は取り込んだ自分の音の数（0 / 1 / 2-4 / 5+）です。
 
 ## プレイリスト先行公開（#151 / 1.8.2）
 

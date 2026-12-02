@@ -86,6 +86,8 @@ struct AlarmDetailView: View {
     @State private var videoCropTestURL: URL?
     /// 取り込みで音量を上げた音のファイル名（#224）
     @State private var volumeBoostedFileName: String?
+    /// 取り込みから戻ったときに音の行を1回だけ光らせる（#357）
+    @State private var soundSpotlight = RowSpotlightController()
 
     /// 試しに鳴らす（#109）。待ち状態は「試しに鳴らす」と「試す」で分ける（#297）
     @State private var testRingState: TestRingLogic.ButtonState = .idle
@@ -645,7 +647,13 @@ struct AlarmDetailView: View {
             AlarmSoundChoiceView(
                 playlistID: $playlistID,
                 selectedSound: $selectedSound,
-                volumeBoostedFileName: $volumeBoostedFileName
+                volumeBoostedFileName: $volumeBoostedFileName,
+                onImportedAndReturned: {
+                    // 戻る遷移が終わってから、ほかの行と同じ光り方で1回だけ（#357）
+                    soundSpotlight.play(
+                        startDelay: RowSpotlightTiming.glowDelayAfterReveal
+                    )
+                }
             )
         } label: {
             AdaptiveDetailRow {
@@ -680,6 +688,15 @@ struct AlarmDetailView: View {
             }
         }
         .accessibilityIdentifier("addAlarm.soundRow")
+        // 取り込みから戻ったときの1回だけの光り（#357）。
+        // 一覧のアラームの行と同じく、行の背景いっぱいに重ねる。
+        .listRowBackground(
+            Color(.secondarySystemGroupedBackground)
+                .overlay(
+                    RowSpotlightStyle.accent
+                        .opacity(soundSpotlight.isLit ? 1 : 0)
+                )
+        )
     }
 
     private var soundRowValue: String {

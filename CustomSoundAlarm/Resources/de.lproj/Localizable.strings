@@ -58,11 +58,9 @@
 "waveform_loading" = "Wellenform wird erzeugt…";
 "crop_and_save" = "Auswahl hinzufügen";
 "import_whole_audio" = "Ganze Datei hinzufügen";
-"crop_hint_footer" = "Zieh die obere Wellenform für die grobe Position, die untere vergrößerte für die Feinjustierung.";
 "time_start" = "Start";
 "time_end" = "Ende";
 "time_length" = "Länge";
-"time_total" = "Gesamt";
 
 /* Discard confirmation (#82) */
 "close" = "Schließen";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Damit er auch im Stummmodus klingelt";
 "onb.continue" = "Fortfahren";
 "onb.source.title" = "Woher kommt dein Lieblingston?";
-"onb.source.video" = "Aus einem Video";
-"onb.source.audio" = "Aus einer Audiodatei";
-"onb.source.preset" = "Eingebauten Ton testen";
+"onb.source.video" = "Videos in Fotos";
+"onb.source.audio" = "Audio in Dateien";
+"onb.source.preset" = "App-Sound testen";
 "onb.later" = "Später";
 
 /* Trial ring (#109) */
@@ -391,9 +389,12 @@
 "playlist_apply_title" = "Wecker auswählen";
 "playlist_apply_later" = "Später";
 "playlist_apply_apply" = "Verwenden";
-"stack_offer_button_fmt" = "Noch %2$d, alle %1$d Min.";
+"stack_offer_button_fmt" = "Verschläfst du oft? %2$d hinzufügen, alle %1$d Min.";
 "stack_offer_added_fmt" = "%d Wecker hinzugefügt";
 "stack_offer_undo" = "Rückgängig";
+"duplicate_same_time" = "Gleiche Uhrzeit";
+"stack_menu_item_subtitle_fmt" = "%2$d weitere, %1$d Min. Abstand";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Lauter gemacht, damit du es gut hörst.";
 "permission_banner_title" = "Alarm-Berechtigung ist aus";
 "permission_banner_allow" = "Einschalten";

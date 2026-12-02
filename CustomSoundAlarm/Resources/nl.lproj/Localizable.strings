@@ -58,11 +58,9 @@
 "waveform_loading" = "Golfvorm genereren…";
 "crop_and_save" = "Selectie toevoegen";
 "import_whole_audio" = "Heel bestand toevoegen";
-"crop_hint_footer" = "Sleep de bovenste golfvorm voor een ruwe positie en de onderste, vergrote golfvorm voor fijne afstelling.";
 "time_start" = "Begin";
 "time_end" = "Einde";
 "time_length" = "Duur";
-"time_total" = "Totaal";
 
 /* Discard confirmation (#82) */
 "close" = "Sluit";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Zo gaat hij af, ook in de stille modus";
 "onb.continue" = "Ga door";
 "onb.source.title" = "Waar komt het geluid vandaan?";
-"onb.source.video" = "Uit een video";
-"onb.source.audio" = "Uit een audiobestand";
-"onb.source.preset" = "Probeer een ingebouwd geluid";
+"onb.source.video" = "Video's in Foto's";
+"onb.source.audio" = "Audio in Bestanden";
+"onb.source.preset" = "Probeer een app-geluid";
 "onb.later" = "Later";
 
 /* Trial ring (#109) */
@@ -391,9 +389,12 @@
 "playlist_apply_title" = "Wekkers kiezen";
 "playlist_apply_later" = "Niet nu";
 "playlist_apply_apply" = "Gebruiken";
-"stack_offer_button_fmt" = "Nog %2$d, elke %1$d min";
+"stack_offer_button_fmt" = "Val je weer in slaap? Voeg %2$d toe, elke %1$d min";
 "stack_offer_added_fmt" = "%d wekkers toegevoegd";
 "stack_offer_undo" = "Ongedaan maken";
+"duplicate_same_time" = "Zelfde tijd";
+"stack_menu_item_subtitle_fmt" = "Nog %2$d, %1$d min ertussen";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Volume verhoogd zodat je het beter hoort.";
 "permission_banner_title" = "Alarmtoestemming staat uit";
 "permission_banner_allow" = "Aanzetten";

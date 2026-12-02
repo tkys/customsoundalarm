@@ -1,11 +1,14 @@
-■ Add "2 more" at once
-When you save a second alarm close to another one, a button appears to add two more at the same interval. One tap lines them up, and you can undo it.
+■ Backup alarms in one tap
+Long-press an alarm and open "Duplicate" to add two more, 5, 1 or 10 minutes apart, at once. No need to create each one and fix its time.
 
-■ Playlists
-• After you create a playlist, you can choose which alarms use it right away.
+■ Your sound to an alarm in fewer steps
+• After you import, you go straight back to the alarm editor. No need to go back yourself.
+• The trim screen is cleaner, with a larger waveform, so it is easier to set where to cut.
 
 ■ Other changes
-• During "Rest alarms", the actions are now buttons that are easier to tap.
-• Only the alarms you change are scheduled again, so saving and switching alarms is lighter.
+• Tomorrow's song no longer changes just because you open the app. Shuffle and random playlists change order when you stop the alarm.
+• A ringing alarm now uses the app's color, so you can tell it is My Sound Alarm at a glance.
+• The on/off switches in the list are easier to tap.
+• The suggestion after saving a second alarm now stays visible instead of hiding at the bottom of the screen.
 
 Thank you for using My Sound Alarm.

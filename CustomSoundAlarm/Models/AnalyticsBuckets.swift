@@ -52,6 +52,23 @@ enum AnalyticsBuckets {
         }
     }
 
+    /// 取り込んだ自分の音の数 → 区分（#339）。
+    ///
+    /// | 区分 | 範囲 |
+    /// |---|---|
+    /// | `0` | 0（負数も 0 扱い） |
+    /// | `1` | 1 |
+    /// | `2-4` | 2〜4 |
+    /// | `5+` | 5以上 |
+    static func ownSoundsBucket(count: Int) -> String {
+        switch count {
+        case ..<1: return "0"
+        case 1: return "1"
+        case 2...4: return "2-4"
+        default: return "5+"
+        }
+    }
+
     /// BPM → 区分（#202）。出せなかったときは none。
     static func bpmBucket(bpm: Int?) -> String {
         guard let bpm else { return "none" }

@@ -147,6 +147,72 @@ struct LocalizationCompletenessTests {
     }
 
     @Test
+    func onboardingSourceLabelsSayWhereTheSoundComesFrom() throws {
+        // #357: 記号を「どこから取るか」に合わせ、文言もそろえる（13言語ぶん固定）。
+        let expected: [String: [String: String]] = [
+            "en": ["video": "Videos in Photos", "audio": "Audio in Files", "preset": "Try an app sound"],
+            "ja": ["video": "写真の動画から", "audio": "ファイルの音から", "preset": "アプリの音で試す"],
+            "de": ["video": "Videos in Fotos", "audio": "Audio in Dateien", "preset": "App-Sound testen"],
+            "fr": ["video": "Vidéos dans Photos", "audio": "Audio dans Fichiers", "preset": "Essayer un son de l'app"],
+            "es": ["video": "Vídeos en Fotos", "audio": "Audio en Archivos", "preset": "Probar un sonido de la app"],
+            "it": ["video": "Video in Foto", "audio": "Audio in File", "preset": "Prova un suono dell'app"],
+            "pt-BR": ["video": "Vídeos no Fotos", "audio": "Áudio no Arquivos", "preset": "Testar um som do app"],
+            "nl": ["video": "Video's in Foto's", "audio": "Audio in Bestanden", "preset": "Probeer een app-geluid"],
+            "pl": ["video": "Filmy w Zdjęciach", "audio": "Audio w Plikach", "preset": "Wypróbuj dźwięk z aplikacji"],
+            "cs": ["video": "Videa ve Fotkách", "audio": "Zvuk v Souborech", "preset": "Vyzkoušet zvuk z aplikace"],
+            "ko": ["video": "사진 앱의 동영상", "audio": "파일 앱의 오디오", "preset": "앱 사운드로 시험하기"],
+            "zh-Hans": ["video": "“照片”中的视频", "audio": "“文件”中的音频", "preset": "试试 App 内的声音"],
+            "ar": ["video": "فيديوهات في الصور", "audio": "صوت في الملفات", "preset": "جرّب صوتًا من التطبيق"],
+        ]
+
+        for language in Self.languages {
+            let localized = try strings(for: language)
+            let want = try #require(expected[language], "\(language) の期待値がない")
+            for (suffix, value) in want {
+                let key = "onb.source.\(suffix)"
+                #expect(localized[key] == value, "\(language) \(key): \(localized[key] ?? "nil")")
+            }
+        }
+    }
+
+    @Test
+    func stackMenuCopyHasTheSameSpecifiersInEveryLanguage() throws {
+        let english = try strings(for: "en")
+        let keys = [
+            "stack_offer_button_fmt",
+            "duplicate_same_time",
+            "stack_menu_item_subtitle_fmt",
+            "stack_menu_times_fmt"
+        ]
+        let englishSpecifiers = try keys.map { key in
+            formatSpecifiers(in: try #require(
+                english[key],
+                "en \(key)"
+            )).sorted()
+        }
+
+        for language in Self.languages {
+            let localized = try strings(for: language)
+            for (index, key) in keys.enumerated() {
+                let value = try #require(localized[key], "\(language) \(key)")
+                #expect(
+                    formatSpecifiers(in: value).sorted() == englishSpecifiers[index],
+                    "\(language) \(key): \(value)"
+                )
+            }
+            // 使わなくなったキーは残っていない。
+            #expect(
+                localized["stack_menu_section"] == nil,
+                "\(language) に古い stack_menu_section が残っている"
+            )
+            #expect(
+                localized["stack_menu_item_fmt"] == nil,
+                "\(language) に古い stack_menu_item_fmt が残っている"
+            )
+        }
+    }
+
+    @Test
     func infoPlistStringsExistInEveryLanguage() throws {
         for language in Self.languages {
             let info = try strings(for: language, resource: "InfoPlist")

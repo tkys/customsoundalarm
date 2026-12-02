@@ -59,16 +59,44 @@ final class CropHandlesUITests: XCTestCase {
         )
     }
 
+    /// #357: 再生ボタンの中心を画面の横の中心に合わせる。長さの数字はボタンの右に出す。
+    func testPlayButtonIsHorizontallyCentered() {
+        launchFullRange()
+
+        let preview = element("audioCrop.preview")
+        XCTAssertTrue(preview.waitForExistence(timeout: 10), app.debugDescription)
+        let screen = app.windows.firstMatch.frame
+        XCTAssertEqual(
+            preview.frame.midX,
+            screen.midX,
+            accuracy: 1,
+            "play button should be centered: \(preview.frame) / \(screen)"
+        )
+
+        // 長さはボタンの右 12pt（数字が変わってもボタンは動かない）
+        let length = element("crop.length")
+        XCTAssertTrue(length.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(
+            length.frame.minX,
+            preview.frame.maxX + 12,
+            accuracy: 1,
+            "length should sit 12pt right of the button: \(length.frame) / \(preview.frame)"
+        )
+    }
+
     /// 2本指のピンチで拡大・縮小でき、選択範囲（開始・終了）は動かない。
     func testPinchZoomsWithoutMovingSelection() {
         launchFullRange()
 
-        let startLabel = element("crop.time.start")
-        let endLabel = element("crop.time.end")
-        XCTAssertTrue(startLabel.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(endLabel.waitForExistence(timeout: 5), app.debugDescription)
-        let beforeStart = startLabel.label
-        let beforeEnd = endLabel.label
+        let startHandle = element("crop.handle.start.overview")
+        let endHandle = element("crop.handle.end.overview")
+        XCTAssertTrue(startHandle.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(endHandle.waitForExistence(timeout: 5), app.debugDescription)
+        // #357: 時刻の行を消したので、時刻はつまみの value で読む
+        let beforeStart = handleValue(startHandle)
+        let beforeEnd = handleValue(endHandle)
+        XCTAssertFalse(beforeStart.isEmpty)
+        XCTAssertFalse(beforeEnd.isEmpty)
         let beforeRulers = rulerIdentifiers()
 
         let zoomBar = element("crop.zoomBar")
@@ -86,8 +114,8 @@ final class CropHandlesUITests: XCTestCase {
             .completed,
             "pinch should zoom the detailed waveform: \(app.debugDescription)"
         )
-        XCTAssertEqual(startLabel.label, beforeStart, "pinch should not move the range start")
-        XCTAssertEqual(endLabel.label, beforeEnd, "pinch should not move the range end")
+        XCTAssertEqual(startHandle.value as? String, beforeStart, "pinch should not move the range start")
+        XCTAssertEqual(endHandle.value as? String, beforeEnd, "pinch should not move the range end")
     }
 
     // MARK: - #303 手直し
@@ -370,12 +398,17 @@ final class CropHandlesUITests: XCTestCase {
         handle: XCUIElement,
         window: XCUIElement
     ) {
-        let startLabel = element("crop.time.start")
-        let endLabel = element("crop.time.end")
-        XCTAssertTrue(startLabel.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(endLabel.waitForExistence(timeout: 5), app.debugDescription)
-        let beforeStart = startLabel.label
-        let beforeEnd = endLabel.label
+        // #357: 時刻はつまみの value で読む
+        let startHandle = element("crop.handle.start.overview")
+        let endHandle = element("crop.handle.end.overview")
+        XCTAssertTrue(startHandle.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(endHandle.waitForExistence(timeout: 5), app.debugDescription)
+        let movedHandle = edge == .start ? startHandle : endHandle
+        let unchangedHandle = edge == .start ? endHandle : startHandle
+        let beforeMoved = handleValue(movedHandle)
+        let beforeUnchanged = handleValue(unchangedHandle)
+        XCTAssertFalse(beforeMoved.isEmpty)
+        XCTAssertFalse(beforeUnchanged.isEmpty)
 
         // 範囲の端から 20pt 内側。旧実装（18pt を端の中央）では触れない位置。
         let edgeX = edge == .start ? window.frame.minX : window.frame.maxX
@@ -385,14 +418,9 @@ final class CropHandlesUITests: XCTestCase {
         let target = point.withOffset(CGVector(dx: edge == .start ? 70 : -70, dy: 0))
         point.press(forDuration: 0.15, thenDragTo: target)
 
-        let moved = edge == .start ? startLabel : endLabel
-        let unchanged = edge == .start ? endLabel : startLabel
-        let beforeMoved = edge == .start ? beforeStart : beforeEnd
-        let beforeUnchanged = edge == .start ? beforeEnd : beforeStart
-
         let changed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label != %@", beforeMoved),
-            object: moved
+            predicate: NSPredicate(format: "value != %@", beforeMoved),
+            object: movedHandle
         )
         XCTAssertEqual(
             XCTWaiter.wait(for: [changed], timeout: 5),
@@ -400,10 +428,15 @@ final class CropHandlesUITests: XCTestCase {
             "dragging the \(edge) handle should move that edge: \(app.debugDescription)"
         )
         XCTAssertEqual(
-            unchanged.label,
+            handleValue(unchangedHandle),
             beforeUnchanged,
             "dragging one handle should not move the whole range"
         )
+    }
+
+    /// つまみの読み上げ値（#357）。時刻の行を消したので、時刻はここから読む。
+    private func handleValue(_ element: XCUIElement) -> String {
+        (element.value as? String) ?? ""
     }
 
     private func rulerIdentifiers() -> [String] {

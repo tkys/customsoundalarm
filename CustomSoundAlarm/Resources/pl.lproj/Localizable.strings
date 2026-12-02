@@ -58,11 +58,9 @@
 "waveform_loading" = "Generowanie przebiegu fali…";
 "crop_and_save" = "Dodaj zaznaczenie";
 "import_whole_audio" = "Dodaj cały plik";
-"crop_hint_footer" = "Przeciągnij górny przebieg fali, aby zgrubnie ustawić pozycję, a dolny, powiększony, aby precyzyjnie dopasować.";
 "time_start" = "Początek";
 "time_end" = "Koniec";
 "time_length" = "Długość";
-"time_total" = "Razem";
 
 /* Discard confirmation (#82) */
 "close" = "Zamknij";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Aby dzwonił nawet w trybie cichym";
 "onb.continue" = "Kontynuuj";
 "onb.source.title" = "Skąd pochodzi twój ulubiony dźwięk?";
-"onb.source.video" = "Z wideo";
-"onb.source.audio" = "Z pliku audio";
-"onb.source.preset" = "Wypróbuj wbudowany dźwięk";
+"onb.source.video" = "Filmy w Zdjęciach";
+"onb.source.audio" = "Audio w Plikach";
+"onb.source.preset" = "Wypróbuj dźwięk z aplikacji";
 "onb.later" = "Później";
 
 /* Trial ring (#109) */
@@ -391,9 +389,12 @@
 "playlist_apply_title" = "Wybierz budziki";
 "playlist_apply_later" = "Nie teraz";
 "playlist_apply_apply" = "Użyj";
-"stack_offer_button_fmt" = "Jeszcze %2$d, co %1$d min";
+"stack_offer_button_fmt" = "Zasypiasz ponownie? Dodaj %2$d, co %1$d min";
 "stack_offer_added_fmt" = "Dodano %d budzików";
 "stack_offer_undo" = "Cofnij";
+"duplicate_same_time" = "Ta sama godzina";
+"stack_menu_item_subtitle_fmt" = "Jeszcze %2$d, co %1$d min";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Zwiększyliśmy głośność, żeby było lepiej słychać.";
 "permission_banner_title" = "Uprawnienie do alarmów jest wyłączone";
 "permission_banner_allow" = "Włącz";

@@ -58,11 +58,9 @@
 "waveform_loading" = "Generazione della forma d’onda…";
 "crop_and_save" = "Aggiungi selezione";
 "import_whole_audio" = "Aggiungi file intero";
-"crop_hint_footer" = "Trascina la forma d’onda in alto per una posizione approssimativa e quella in basso ingrandita per la regolazione precisa.";
 "time_start" = "Inizio";
 "time_end" = "Fine";
 "time_length" = "Durata";
-"time_total" = "Totale";
 
 /* Discard confirmation (#82) */
 "close" = "Chiudi";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "Così suona, anche in silenzioso";
 "onb.continue" = "Continua";
 "onb.source.title" = "Da dove viene il suono che ami?";
-"onb.source.video" = "Da un video";
-"onb.source.audio" = "Da un file audio";
-"onb.source.preset" = "Prova un suono integrato";
+"onb.source.video" = "Video in Foto";
+"onb.source.audio" = "Audio in File";
+"onb.source.preset" = "Prova un suono dell'app";
 "onb.later" = "Più tardi";
 
 /* Trial ring (#109) */
@@ -391,9 +389,12 @@
 "playlist_apply_title" = "Scegli le sveglie";
 "playlist_apply_later" = "Non ora";
 "playlist_apply_apply" = "Usa";
-"stack_offer_button_fmt" = "Altri %2$d, ogni %1$d min";
+"stack_offer_button_fmt" = "Ti riaddormenti? Aggiungi %2$d, ogni %1$d min";
 "stack_offer_added_fmt" = "%d sveglie aggiunte";
 "stack_offer_undo" = "Annulla";
+"duplicate_same_time" = "Stessa ora";
+"stack_menu_item_subtitle_fmt" = "Altre %2$d, a %1$d min di distanza";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Alziamo il volume per farlo sentire meglio.";
 "permission_banner_title" = "L’autorizzazione alle sveglie è disattivata";
 "permission_banner_allow" = "Attiva";

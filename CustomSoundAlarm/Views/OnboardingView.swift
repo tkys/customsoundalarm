@@ -91,8 +91,9 @@ struct OnboardingView: View {
     /// 行全体がタップ対象の大きな行3つ（SF Symbol＋短語）
     private var sourceList: some View {
         VStack(spacing: 12) {
-            sourceRow(.video, icon: "video.badge.waveform", label: "onb.source.video")
-            sourceRow(.audio, icon: "doc.badge.plus", label: "onb.source.audio")
+            // 記号は「どこから取るか」を表す（#357）
+            sourceRow(.video, icon: "photo.on.rectangle", label: "onb.source.video")
+            sourceRow(.audio, icon: "folder", label: "onb.source.audio")
             sourceRow(.preset, icon: "bell", label: "onb.source.preset")
         }
     }

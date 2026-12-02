@@ -58,11 +58,9 @@
 "waveform_loading" = "파형 생성 중…";
 "crop_and_save" = "선택 부분 추가";
 "import_whole_audio" = "파일 전체 추가";
-"crop_hint_footer" = "위 파형을 드래그해 대략적인 위치를, 아래 확대된 파형으로 정확하게 조정하세요.";
 "time_start" = "시작";
 "time_end" = "끝";
 "time_length" = "길이";
-"time_total" = "전체";
 
 /* Discard confirmation (#82) */
 "close" = "닫기";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "무음 모드에서도 울리도록";
 "onb.continue" = "계속";
 "onb.source.title" = "좋아하는 소리는 어디에 있나요?";
-"onb.source.video" = "동영상에서";
-"onb.source.audio" = "오디오 파일에서";
-"onb.source.preset" = "기본 사운드 사용해 보기";
+"onb.source.video" = "사진 앱의 동영상";
+"onb.source.audio" = "파일 앱의 오디오";
+"onb.source.preset" = "앱 사운드로 시험하기";
 "onb.later" = "나중에";
 
 /* Trial ring (#109) */
@@ -391,9 +389,12 @@
 "playlist_apply_title" = "사용할 알람 선택";
 "playlist_apply_later" = "나중에";
 "playlist_apply_apply" = "사용";
-"stack_offer_button_fmt" = "%1$d분마다 %2$d개 더";
+"stack_offer_button_fmt" = "다시 잠들까 걱정되면 %1$d분마다 %2$d개 추가";
 "stack_offer_added_fmt" = "알람 %d개 추가됨";
 "stack_offer_undo" = "실행 취소";
+"duplicate_same_time" = "같은 시간";
+"stack_menu_item_subtitle_fmt" = "%1$d분 간격으로 %2$d개 더";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "소리를 키워 잘 들리게 했습니다.";
 "permission_banner_title" = "알람 권한이 꺼져 있습니다";
 "permission_banner_allow" = "켜기";

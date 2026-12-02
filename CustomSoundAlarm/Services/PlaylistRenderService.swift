@@ -55,8 +55,6 @@ private struct PlaylistRenderCacheEntry: Codable, Equatable {
     let orderTrackIDs: [UUID]?
     /// シャッフル/1曲ランダムの順番を決めた値（アラームごと）
     let orderSeed: UInt64?
-    /// この順番を作ったアプリ起動セッション
-    let sessionToken: UUID?
     let renderVersion: Int
     let generatedAt: Date
 }
@@ -82,20 +80,12 @@ final class PlaylistRenderService {
 
     private var cache: [String: PlaylistRenderCacheEntry] = [:]
 
-    /// アプリ起動時に更新する。シャッフル/ランダムの次回順を変える。
-    private var sessionToken = UUID()
-
     private var soundsDirectory: URL {
         AudioConverter.shared.soundsDirectory
     }
 
     private init() {
         loadCache()
-    }
-
-    /// アプリ起動時に呼ぶ。次回のシャッフル/ランダムを新しい順にする。
-    func beginNewSession() {
-        sessionToken = UUID()
     }
 
     /// 通常アラーム用の音を用意する。
@@ -138,10 +128,9 @@ final class PlaylistRenderService {
 
         let key = "primary:\(input.entryID.uuidString)"
         let cached = cache[key]
-        // 起動セッションが変わったとき、または停止後の作り直しだけ順番を変える。
+        // 順番を変えるのは、止めたあとの作り直しだけ（#351）。
+        // 起動し直しただけでは変えない。
         let needsNewOrder = forceNewOrder
-            || ((playlist?.playOrder.changesOrderOnStop ?? false)
-                && cached?.sessionToken != sessionToken)
         let seed = needsNewOrder
             ? Self.newOrderSeed()
             : (cached?.orderSeed ?? Self.newOrderSeed())
@@ -230,7 +219,6 @@ final class PlaylistRenderService {
                 order: resolved.map(\.0.soundFileName),
                 orderTrackIDs: resolved.map(\.0.id),
                 orderSeed: seed,
-                sessionToken: sessionToken,
                 renderVersion: Self.renderVersion,
                 generatedAt: Date()
             )
@@ -686,6 +674,11 @@ final class PlaylistRenderService {
     }
 
     // MARK: - Cache persistence
+
+    /// 起動し直しと同じく、保存済みのキャッシュを読み直す（テスト用・#351）。
+    func reloadCache() {
+        loadCache()
+    }
 
     private func loadCache() {
         guard let data = AppGroup.playlistRenderCacheData,

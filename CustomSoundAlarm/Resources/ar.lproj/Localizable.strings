@@ -58,11 +58,9 @@
 "waveform_loading" = "جارٍ إنشاء الموجة الصوتية…";
 "crop_and_save" = "إضافة التحديد";
 "import_whole_audio" = "إضافة الملف كاملًا";
-"crop_hint_footer" = "اسحب الموجة العلوية لتحديد الموضع التقريبي، والموجة السفلية المكبّرة للضبط الدقيق.";
 "time_start" = "البداية";
 "time_end" = "النهاية";
 "time_length" = "المدة";
-"time_total" = "الإجمالي";
 
 /* Discard confirmation (#82) */
 "close" = "إغلاق";
@@ -186,9 +184,9 @@
 "onb.silent.title" = "ليَرن حتى في الوضع الصامت";
 "onb.continue" = "متابعة";
 "onb.source.title" = "من أين يأتي الصوت الذي تحبه؟";
-"onb.source.video" = "من فيديو";
-"onb.source.audio" = "من ملف صوتي";
-"onb.source.preset" = "جرّب صوتًا مدمجًا";
+"onb.source.video" = "فيديوهات في الصور";
+"onb.source.audio" = "صوت في الملفات";
+"onb.source.preset" = "جرّب صوتًا من التطبيق";
 "onb.later" = "لاحقًا";
 
 /* Trial ring (#109) */
@@ -391,9 +389,12 @@
 "playlist_apply_title" = "اختيار المنبهات";
 "playlist_apply_later" = "لاحقًا";
 "playlist_apply_apply" = "استخدام";
-"stack_offer_button_fmt" = "%2$d إضافيان كل %1$d دقائق";
+"stack_offer_button_fmt" = "تخشى العودة إلى النوم؟ أضف %2$d كل %1$d دقائق";
 "stack_offer_added_fmt" = "تمت إضافة %d منبهات";
 "stack_offer_undo" = "تراجع";
+"duplicate_same_time" = "نفس الوقت";
+"stack_menu_item_subtitle_fmt" = "%2$d إضافيان بفارق %1$d دقائق";
+"stack_menu_times_fmt" = "%1$@، %2$@";
 "volume_notice" = "رفعنا مستوى الصوت ليسهل سماعه.";
 "permission_banner_title" = "إذن المنبهات غير مفعّل";
 "permission_banner_allow" = "تفعيل";
