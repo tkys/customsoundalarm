@@ -26,6 +26,11 @@ struct RootTabView: View {
     /// コントロールセンターから開く要求（#272）
     @State private var controlOpenKind: ControlOpenKind?
     @State private var controlRouter = ControlOpenRouter.shared
+    /// ライブラリを前面にいる間に1回だけ記録する（#339）
+    @State private var libraryOpen = LibraryOpenLogic()
+    /// コードからライブラリへ切り替えた印（via=auto の見分け・#339）
+    @State private var programmaticLibraryOpen = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $selection) {
@@ -49,6 +54,10 @@ struct RootTabView: View {
         .task {
             // 端末の外観を記録する（#291）。画面の見た目は変えない。
             recordAnalyticsAppearance()
+            // 起動直後からライブラリを開いているとき（#339）
+            if selection == .library {
+                recordLibraryOpened(via: .auto)
+            }
             if let kind = controlRouter.pending {
                 controlRouter.pending = nil
                 handleControlOpen(kind)
@@ -75,7 +84,7 @@ struct RootTabView: View {
             if playlistID != nil { selection = .alarms }
         }
         .onChange(of: shareLanding.librarySoundFileName) { _, fileName in
-            if fileName != nil { selection = .library }
+            if fileName != nil { selectLibrary() }
         }
         .onChange(of: shareLanding.addAlarmSound) { _, sound in
             if sound != nil { selection = .alarms }
@@ -88,6 +97,28 @@ struct RootTabView: View {
         .onChange(of: colorScheme) { _, _ in
             // ライト／ダークを切り替えたら、共通の計測値を更新する（#291）。
             recordAnalyticsAppearance()
+        }
+        .onChange(of: selection) { _, newSelection in
+            guard newSelection == .library else {
+                programmaticLibraryOpen = false
+                return
+            }
+            let via: LibraryOpenVia = programmaticLibraryOpen ? .auto : .tab
+            programmaticLibraryOpen = false
+            recordLibraryOpened(via: via)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background:
+                // 次に前面へ戻って開いたら、また1回送る（#339）
+                libraryOpen.resetForBackground()
+            case .active:
+                if selection == .library {
+                    recordLibraryOpened(via: .auto)
+                }
+            default:
+                break
+            }
         }
         .sheet(isPresented: $showingUnlock, onDismiss: {
             if unlock.isPresented {
@@ -148,6 +179,25 @@ struct RootTabView: View {
         selection = .alarms
         AnalyticsService.shared.capture(.controlOpened(kind: kind))
         controlOpenKind = kind
+    }
+
+    /// コードからライブラリへ切り替える（via=auto の印を立てる・#339）。
+    private func selectLibrary() {
+        guard selection != .library else { return }
+        programmaticLibraryOpen = true
+        selection = .library
+    }
+
+    /// ライブラリを開いた（前面にいる間に1回・#339）。
+    private func recordLibraryOpened(via: LibraryOpenVia) {
+        guard libraryOpen.markOpened() else { return }
+        AnalyticsService.shared.capture(.libraryOpened(
+            via: via,
+            ownSoundsBucket: AnalyticsBuckets.ownSoundsBucket(
+                count: SoundPickerLogic.mySounds(in: SoundStore.shared.sounds).count
+            ),
+            hasPlaylists: !PlaylistStore.shared.playlists.isEmpty
+        ))
     }
 
     /// 端末の外観（ライト／ダーク）を PostHog の super property として記録する（#291）。

@@ -248,6 +248,7 @@
 		BF9B0277F257A5780994AA1D /* PresetMusicBox.caf in Resources */ = {isa = PBXBuildFile; fileRef = AAA02B1AE43B835B2A27D6CF /* PresetMusicBox.caf */; };
 		BFCF32C305727E8F2298CB07 /* AlarmManaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDFFB8A52095E586A02A96D /* AlarmManaging.swift */; };
 		C00C5B1EC2630F75AAA2B53C /* SilentSoundLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = B141878E6C59D408ADDB2D9F /* SilentSoundLogic.swift */; };
+		C0F488442DE58BEDCAF5E660 /* LibraryOpenLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CBD0B60C28973FCB489B27D /* LibraryOpenLogicTests.swift */; };
 		C280DD997F519388BF6F63EA /* PresetCrescendo.caf in Resources */ = {isa = PBXBuildFile; fileRef = 8CDCD4DBBDF46DDC920E75C1 /* PresetCrescendo.caf */; };
 		C2C14FB1C2CE09E379641C6C /* BackupInfoCopyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0C11CF28102F4B31F7C745 /* BackupInfoCopyTests.swift */; };
 		C2C69DEE4DF8F7044B3F2041 /* ControlOpenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C81F1EB719B7824C082D4 /* ControlOpenUITests.swift */; };
@@ -270,6 +271,7 @@
 		CC71E409E3F7BE3AE95C9C3F /* BackupLoudVariantServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0AD80F0FCC1CDAC730857BE /* BackupLoudVariantServiceTests.swift */; };
 		CC7A9B0476BC22807767F442 /* CustomSoundAlarmWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 450DEB40FC22DF70FD2EEE04 /* CustomSoundAlarmWidgetBundle.swift */; };
 		CCED19FB3F9C8A55D1CD8E38 /* PermissionBannerLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C3C9D3104F1C5ABC72B61F /* PermissionBannerLogicTests.swift */; };
+		CD0AADD5901658EE899479EA /* LibraryOpenLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9ABDA51038453FFC78B58A4 /* LibraryOpenLogic.swift */; };
 		CDF4D89400A501DF1265B58E /* AlarmEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90C5CB204A2C060BFDFD18D /* AlarmEntry.swift */; };
 		D0DC4AE798140CF9299307DA /* BackupAlarmLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 262DAD2B928D3C5EA3AA2CC9 /* BackupAlarmLogic.swift */; };
 		D1080D89C89A2EC1477ED882 /* PlaylistUnlockSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D317115741424564E46F82D1 /* PlaylistUnlockSheet.swift */; };
@@ -535,6 +537,7 @@
 		58287CA5A305AEDAB545A99F /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = fr; path = fr.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		5966298540A406BF53D4845A /* AdPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdPolicy.swift; sourceTree = "<group>"; };
 		5AC91F1DEB3048F65CCE09AD /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/Localizable.strings; sourceTree = "<group>"; };
+		5CBD0B60C28973FCB489B27D /* LibraryOpenLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryOpenLogicTests.swift; sourceTree = "<group>"; };
 		5D0CDAFA515E28C4A911A811 /* Playlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playlist.swift; sourceTree = "<group>"; };
 		5E67E397DDBA2E0A94222851 /* ShareReceiptPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareReceiptPreviewView.swift; sourceTree = "<group>"; };
 		5E974F69AA594D6B2F2CB69C /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = ar; path = ar.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
@@ -753,6 +756,7 @@
 		F836EEE4D8292F2335D70D73 /* OnboardingLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingLogicTests.swift; sourceTree = "<group>"; };
 		F88E972FEE942DB8F1BF0239 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F96D289491B75D04C061810E /* AlarmTimeFormatScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmTimeFormatScreenshotUITests.swift; sourceTree = "<group>"; };
+		F9ABDA51038453FFC78B58A4 /* LibraryOpenLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryOpenLogic.swift; sourceTree = "<group>"; };
 		F9BAB7FB702291B470B1E0B2 /* AlarmListUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmListUITests.swift; sourceTree = "<group>"; };
 		F9E617D0CFABFD4B4805B65B /* BedsideClockLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedsideClockLogic.swift; sourceTree = "<group>"; };
 		FA5EE295CAAF221390639990 /* SettingsLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLogic.swift; sourceTree = "<group>"; };
@@ -813,6 +817,7 @@
 				332B16A2DA74A770013302DA /* FilmstripLogicTests.swift */,
 				DD50850B6CF17930121EF4BA /* FirstAlarmFollowupLogicTests.swift */,
 				649ED06C88C31AF2778EF0AE /* JapaneseHolidaysTests.swift */,
+				5CBD0B60C28973FCB489B27D /* LibraryOpenLogicTests.swift */,
 				3DDAA4ACE3FD77A7583E7E5C /* LocalizationCompletenessTests.swift */,
 				2FB72E92CB459EB4DF04750F /* LocalizationCopyTests.swift */,
 				924D4255B460ECA351D22BAE /* LookaheadLimiterTests.swift */,
@@ -1121,6 +1126,7 @@
 				1C2D73DECECF0EB72AEB888A /* FadeInAvailability.swift */,
 				51401720522F62D539F7E2EF /* FilmstripLogic.swift */,
 				3E64AA9D694310D95E5EFE4B /* FirstAlarmFollowupLogic.swift */,
+				F9ABDA51038453FFC78B58A4 /* LibraryOpenLogic.swift */,
 				5F705709C214B2EB407BC32A /* LookaheadLimiter.swift */,
 				C9314AFCE6847B4B4D8A7AF2 /* LoudnessMeter.swift */,
 				BDF3BC4964F024CADE907CD6 /* LoudnessNormalizer.swift */,
@@ -1507,6 +1513,7 @@
 				F51D52A0B7D250956D9DAFAF /* FirstAlarmFollowupLogic.swift in Sources */,
 				0FC81C95AFD84CD57AF0D6E2 /* FirstInstallBuild.swift in Sources */,
 				ABCBDC44A7F699C499976C2D /* JapaneseHolidays.swift in Sources */,
+				CD0AADD5901658EE899479EA /* LibraryOpenLogic.swift in Sources */,
 				03542F21B77DCECBAF0EBB57 /* LibraryView.swift in Sources */,
 				868DC630FC1E03ECD9D22660 /* LookaheadLimiter.swift in Sources */,
 				D1FD508447D62062146C66A8 /* LoudVariantGenerator.swift in Sources */,
@@ -1687,6 +1694,7 @@
 				EAFA2885CF8B11EEA706EBB9 /* FilmstripLogicTests.swift in Sources */,
 				A02F29E201AC548B47EB070F /* FirstAlarmFollowupLogicTests.swift in Sources */,
 				4C2EC42823341422724895F2 /* JapaneseHolidaysTests.swift in Sources */,
+				C0F488442DE58BEDCAF5E660 /* LibraryOpenLogicTests.swift in Sources */,
 				18F0B33BAEF10105309AF978 /* LocalizationCompletenessTests.swift in Sources */,
 				6002F3FEE8CDCBA3E50A44B7 /* LocalizationCopyTests.swift in Sources */,
 				D766B2A2DFEB09EFFA4CA9BB /* LookaheadLimiterTests.swift in Sources */,
