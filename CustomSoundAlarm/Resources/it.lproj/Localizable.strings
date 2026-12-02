@@ -389,10 +389,10 @@
 "playlist_apply_title" = "Scegli le sveglie";
 "playlist_apply_later" = "Non ora";
 "playlist_apply_apply" = "Usa";
-"stack_offer_button_fmt" = "Altri %2$d, ogni %1$d min";
+"stack_offer_button_fmt" = "Ti riaddormenti? Aggiungi %2$d, ogni %1$d min";
 "stack_offer_added_fmt" = "%d sveglie aggiunte";
 "stack_offer_undo" = "Annulla";
-"stack_menu_section_fmt" = "Altri %d";
+"stack_menu_section" = "Per sicurezza, aggiungi dopo";
 "stack_menu_item_fmt" = "Ogni %1$d min · %2$@, %3$@";
 "volume_notice" = "Alziamo il volume per farlo sentire meglio.";
 "permission_banner_title" = "L’autorizzazione alle sveglie è disattivata";

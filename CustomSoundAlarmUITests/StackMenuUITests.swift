@@ -48,7 +48,7 @@ final class StackMenuUITests: XCTestCase {
         ).firstMatch
     }
 
-    /// 7:00 の行を長押しすると「あと2本」のセクションが出て、
+    /// 7:00 の行を長押しすると追加のセクションが出て、
     /// いちばん上に「5分おき 7:10・7:15」がある。
     func testLongPressShowsTheStackMenuSection() {
         launch()
@@ -59,7 +59,7 @@ final class StackMenuUITests: XCTestCase {
         XCTAssertTrue(item.label.contains("7:10"), item.label)
         XCTAssertTrue(item.label.contains("7:15"), item.label)
         XCTAssertTrue(
-            app.staticTexts["あと2本"].waitForExistence(timeout: 3),
+            app.staticTexts["念のため、このあとに追加"].waitForExistence(timeout: 3),
             app.debugDescription
         )
     }
