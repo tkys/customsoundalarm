@@ -389,10 +389,10 @@
 "playlist_apply_title" = "使うアラームを選ぶ";
 "playlist_apply_later" = "あとで";
 "playlist_apply_apply" = "使う";
-"stack_offer_button_fmt" = "%1$d分おきにあと%2$d本";
+"stack_offer_button_fmt" = "二度寝が心配なら　%1$d分おきに%2$d本追加";
 "stack_offer_added_fmt" = "%d本追加しました";
 "stack_offer_undo" = "取り消す";
-"stack_menu_section_fmt" = "あと%d本";
+"stack_menu_section" = "念のため、このあとに追加";
 "stack_menu_item_fmt" = "%1$d分おき　%2$@・%3$@";
 "volume_notice" = "音量を上げて、聞こえやすくしました";
 "permission_banner_title" = "アラームの許可がオフです";

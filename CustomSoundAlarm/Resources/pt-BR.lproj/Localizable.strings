@@ -389,10 +389,10 @@
 "playlist_apply_title" = "Escolher alarmes";
 "playlist_apply_later" = "Agora não";
 "playlist_apply_apply" = "Usar";
-"stack_offer_button_fmt" = "Mais %2$d, a cada %1$d min";
+"stack_offer_button_fmt" = "Volta a dormir? Adicione %2$d, a cada %1$d min";
 "stack_offer_added_fmt" = "%d alarmes adicionados";
 "stack_offer_undo" = "Desfazer";
-"stack_menu_section_fmt" = "Mais %d";
+"stack_menu_section" = "Por via das dúvidas, adicionar depois";
 "stack_menu_item_fmt" = "A cada %1$d min · %2$@, %3$@";
 "volume_notice" = "Aumentamos o volume para você ouvir melhor.";
 "permission_banner_title" = "A permissão de alarmes está desativada";

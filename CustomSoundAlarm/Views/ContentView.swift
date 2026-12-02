@@ -1098,10 +1098,7 @@ struct ContentView: View {
                                     }
                                 }
                             } header: {
-                                Text(String(
-                                    format: String(localized: "stack_menu_section_fmt"),
-                                    StackOfferLogic.addedCount
-                                ))
+                                Text("stack_menu_section")
                             }
                         }
                         Button {
