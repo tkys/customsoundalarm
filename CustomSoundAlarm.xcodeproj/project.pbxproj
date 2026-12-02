@@ -254,6 +254,7 @@
 		C2DDC277EDB71B4EDECDB483 /* BackupAlarmAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D128D94B509E214BD5AD642 /* BackupAlarmAccess.swift */; };
 		C36EAC8CB73D651F2663428F /* SoundKindAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24165DEB1C97F7E26A69CB71 /* SoundKindAnalysisTests.swift */; };
 		C374B8989C75CD38E8A305DE /* AlarmHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284793762CB0D1CE4C187627 /* AlarmHistoryTests.swift */; };
+		C3C2DE087453F3AD60810E90 /* StackOfferVisibleScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862101DD142EFA7AAEFC1D33 /* StackOfferVisibleScreenshotUITests.swift */; };
 		C42E3DC7FCBEE9F365DBA4DC /* JapaneseHolidays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8CE68801A81C5E3D47665C /* JapaneseHolidays.swift */; };
 		C45DD562A29FED6F010CA636 /* AlarmRowAccessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39CEFD6CAD362010B0DDCD66 /* AlarmRowAccessibility.swift */; };
 		C4CC98722FBE4B800784E5A6 /* SoundStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E385B754D493555537FB767D /* SoundStore.swift */; };
@@ -588,6 +589,7 @@
 		85A905CD44F94EC80ECDCA40 /* SoundStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundStoreTests.swift; sourceTree = "<group>"; };
 		85C3C9D3104F1C5ABC72B61F /* PermissionBannerLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionBannerLogicTests.swift; sourceTree = "<group>"; };
 		8617DE7DDFD767CAB2A28B9E /* AnalyticsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsService.swift; sourceTree = "<group>"; };
+		862101DD142EFA7AAEFC1D33 /* StackOfferVisibleScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackOfferVisibleScreenshotUITests.swift; sourceTree = "<group>"; };
 		862AA6520E0D0EB7FF580EAE /* AlarmSoundCodableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSoundCodableTests.swift; sourceTree = "<group>"; };
 		86A719F4CDA0528AF47810B7 /* ShareImportLanding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareImportLanding.swift; sourceTree = "<group>"; };
 		872FBF179505FCC5A86A1197 /* AlarmSpotlightUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSpotlightUITests.swift; sourceTree = "<group>"; };
@@ -934,6 +936,7 @@
 				FA617ACCE06B213AB6BECA33 /* StackMenuUITests.swift */,
 				D3DD409E1ADE321A12F1BEAA /* StackOfferScreenshotUITests.swift */,
 				9CF578111796B6AC1BE8941F /* StackOfferUITests.swift */,
+				862101DD142EFA7AAEFC1D33 /* StackOfferVisibleScreenshotUITests.swift */,
 				E2A73D08366C4BA4C062C299 /* StoreScreenshotUITests.swift */,
 				1D22CC2C2078700B89027247 /* TestRingReasonUITests.swift */,
 				35A001003926BD1E82446655 /* UICleanupUITests.swift */,
@@ -1772,6 +1775,7 @@
 				BAC8AB5B376886FF3B489847 /* StackMenuUITests.swift in Sources */,
 				A5589EC7D19BEE06A47E0780 /* StackOfferScreenshotUITests.swift in Sources */,
 				E5F69A1AF8546ADEE7E99A3B /* StackOfferUITests.swift in Sources */,
+				C3C2DE087453F3AD60810E90 /* StackOfferVisibleScreenshotUITests.swift in Sources */,
 				771FF0831623A177E567D00E /* StoreScreenshotUITests.swift in Sources */,
 				6D32583843E8E220776415DE /* TestRingReasonUITests.swift in Sources */,
 				A6BAC064241F6F757549257F /* UICleanupUITests.swift in Sources */,

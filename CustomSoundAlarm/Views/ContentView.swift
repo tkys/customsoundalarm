@@ -1866,6 +1866,64 @@ struct ContentView: View {
         return SpotlightScrollTarget(from: from, to: clamped, isVisible: isVisible)
     }
 
+    /// 提案のボタンが、一覧の見えている範囲より下にはみ出していたら、
+    /// 行の高さが伸びきってから1回だけ送る（#198）。
+    /// 送り方は今の `scrollForSpotlight`（時間・カーブ・Reduce Motion）をそのまま使う。
+    private func revealStackOfferButton(
+        alarmID: UUID,
+        scrollView: UIScrollView
+    ) async {
+        guard spotlightViewport.height > 0,
+              let frame = await stableSpotlightRowFrame(alarmID)
+        else { return }
+        let inset = RowSpotlightTiming.minimumVisibleInset
+        guard frame.maxY > spotlightViewport.maxY - inset else { return }
+
+        let current = scrollView.contentOffset.y
+        let maxOffset = max(
+            -scrollView.adjustedContentInset.top,
+            scrollView.contentSize.height
+                - scrollView.bounds.height
+                + scrollView.adjustedContentInset.bottom
+        )
+        let target = min(
+            current + (frame.maxY + inset - spotlightViewport.maxY),
+            maxOffset
+        )
+        guard target - current >= 0.5 else { return }
+        await scrollForSpotlight(
+            scrollView,
+            target: SpotlightScrollTarget(
+                from: current,
+                to: target,
+                isVisible: false
+            )
+        )
+    }
+
+    /// 行の高さが伸びきる（2回続けて同じ高さ）まで待つ（#198）。
+    /// 伸びている途中で何度もスクロールしないための待ちで、時間やカーブは作らない。
+    private func stableSpotlightRowFrame(
+        _ alarmID: UUID,
+        timeout: TimeInterval = 0.4
+    ) async -> CGRect? {
+        var last: CGRect?
+        var stableCount = 0
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            let frame = alarmFrameStore.frame(for: alarmID)
+            if let frame, frame == last {
+                stableCount += 1
+                if stableCount >= 2 { return frame }
+            } else {
+                stableCount = 0
+                last = frame
+            }
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        return last
+    }
+
     /// #282 のスクロールを1回行う。見えているなら動かさず、距離に応じた時間で送る。
     private func scrollForSpotlight(
         _ scrollView: UIScrollView,
@@ -2147,6 +2205,16 @@ struct ContentView: View {
         // 光るのと同じタイミングで、その行の2行目に次に鳴るまでの1文を出す（#289）
         if let untilRing = request.untilRing {
             presentUntilRingNotice(untilRing, stackOffer: request.stackOffer)
+
+            // 行の高さが伸びたあと、提案のボタンが下にはみ出していたら一度だけ送る（#198）
+            if request.stackOffer != nil,
+               !dynamicTypeSize.isAccessibilitySize,
+               let scrollView = listScrollView {
+                await revealStackOfferButton(
+                    alarmID: untilRing.alarmID,
+                    scrollView: scrollView
+                )
+            }
         }
 
         // 連続アラームの提案では、行の下に出るボタンまで見えるように下端へ寄せる（#198）
