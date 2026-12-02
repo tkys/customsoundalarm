@@ -56,6 +56,13 @@ struct LibraryView: View {
                         Label("同期ログ", systemImage: "waveform.path.ecg")
                     }
                     .accessibilityIdentifier("library.syncLog")
+
+                    NavigationLink {
+                        LoudComparePrototypeView()
+                    } label: {
+                        Label("爆音の聞き比べ", systemImage: "speaker.wave.3")
+                    }
+                    .accessibilityIdentifier("library.loudCompare")
                 } header: {
                     WarmSectionHeader(title: String(localized: "開発者向け"))
                 }
