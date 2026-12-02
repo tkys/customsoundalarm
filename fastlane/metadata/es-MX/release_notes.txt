@@ -1,14 +1,14 @@
-■ Duplicar con horas desplazadas
-Mantén presionada una alarma y abre «Duplicar» para agregar dos más, separadas 5, 1 o 10 minutos, con un solo toque.
+■ Alarmas de respaldo con un toque
+Mantén presionada una alarma y abre «Duplicar» para agregar dos más, separadas 5, 1 o 10 minutos, de una vez. Ya no tienes que crearlas una por una y corregir la hora.
 
-■ Importar sonidos con más fluidez
-• Si importas desde la pantalla de sonido de una alarma, regresas directamente a editarla.
-• La pantalla de recorte muestra menos números y una forma de onda más grande.
+■ Tu sonido como alarma, en menos pasos
+• Después de importar, regresas directamente a editar la alarma. No hace falta regresar tú.
+• La pantalla de recorte es más clara y la forma de onda más grande, así es más fácil ajustar dónde cortar.
 
 ■ Otros cambios
-• Una alarma que suena ahora usa el color de la app.
-• Las listas aleatorias cambian de orden al detener la alarma, no solo al abrir la app.
+• La canción de mañana ya no cambia solo por abrir la app. Las listas aleatorias cambian de orden cuando detienes la alarma.
+• Una alarma que suena usa el color de la app, para reconocer My Sound Alarm de un vistazo.
 • Los interruptores de la lista son más fáciles de tocar.
-• La sugerencia después de guardar una segunda alarma ya no queda oculta en la parte inferior de la pantalla.
+• La sugerencia después de guardar una segunda alarma ahora se ve, en lugar de quedar oculta en la parte inferior de la pantalla.
 
 Gracias por usar My Sound Alarm.

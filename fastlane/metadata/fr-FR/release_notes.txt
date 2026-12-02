@@ -1,14 +1,14 @@
-■ Dupliquer avec des heures décalées
-Appuie longuement sur une alarme et ouvre « Dupliquer » pour en ajouter deux de plus, à 5, 1 ou 10 minutes d’écart, d’un seul appui.
+■ Des alarmes de secours en un appui
+Appuie longuement sur une alarme et ouvre « Dupliquer » pour en ajouter deux de plus, à 5, 1 ou 10 minutes d’écart, d’un coup. Plus besoin de les créer une par une et de corriger l’heure.
 
-■ Import des sons plus fluide
-• Quand tu importes depuis l’écran du son d’une alarme, tu reviens directement à l’édition de l’alarme.
-• L’écran de découpe affiche moins de chiffres et une forme d’onde plus grande.
+■ Ton son en alarme, en moins d’étapes
+• Après l’import, tu reviens directement à l’édition de l’alarme. Plus besoin de revenir en arrière.
+• L’écran de découpe est plus clair, avec une forme d’onde plus grande : il est plus facile de placer la coupe.
 
 ■ Autres changements
-• Une alarme qui sonne prend maintenant la couleur de l’app.
-• Les playlists aléatoires changent d’ordre quand tu arrêtes l’alarme, et non plus à la simple ouverture de l’app.
+• La chanson de demain ne change plus simplement parce que tu ouvres l’app. Les playlists aléatoires changent d’ordre quand tu arrêtes l’alarme.
+• Une alarme qui sonne prend la couleur de l’app, pour reconnaître My Sound Alarm d’un coup d’œil.
 • Les interrupteurs de la liste sont plus faciles à toucher.
-• La suggestion après l’enregistrement d’une deuxième alarme ne se cache plus en bas de l’écran.
+• La suggestion après l’enregistrement d’une deuxième alarme reste visible au lieu de se cacher en bas de l’écran.
 
 Merci d'utiliser My Sound Alarm.

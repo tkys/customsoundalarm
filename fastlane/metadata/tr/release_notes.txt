@@ -1,14 +1,14 @@
-■ Saati kaydırarak çoğaltma
-Bir alarma uzun basıp «Duplicate» (çoğalt) menüsünü açın; tek dokunuşla 5, 1 veya 10 dakika arayla iki alarm daha ekleyin.
+■ Yedek alarmlar tek dokunuşla
+Bir alarma uzun basıp «Duplicate» (çoğalt) menüsünü açın; 5, 1 veya 10 dakika arayla iki alarm daha tek seferde eklensin. Tek tek oluşturup saatini düzeltmeniz gerekmez.
 
-■ Ses içe aktarma daha akıcı
-• Bir alarmın ses ekranından içe aktardığınızda doğrudan alarm düzenlemeye dönersiniz.
-• Kırpma ekranında daha az sayı ve daha büyük bir dalga formu var.
+■ Sesiniz daha az adımda alarm olsun
+• İçe aktardıktan sonra doğrudan alarm düzenlemeye dönersiniz. Kendiniz geri dönmeniz gerekmez.
+• Kırpma ekranı daha sade, dalga formu daha büyük; kesme yerini ayarlamak daha kolay.
 
 ■ Diğer değişiklikler
-• Çalan alarm artık uygulamanın renginde görünür.
-• Karışık çalma listeleri, uygulamayı açınca değil, alarmı durdurduğunuzda sıra değiştirir.
+• Yarının şarkısı artık sadece uygulamayı açtığınız için değişmiyor. Karışık çalma listeleri, alarmı durdurduğunuzda sıra değiştirir.
+• Çalan alarm uygulamanın renginde görünür; My Sound Alarm'ı bir bakışta tanırsınız.
 • Listedeki açma/kapama düğmelerine dokunmak daha kolay.
-• İkinci alarmı kaydettikten sonraki öneri artık ekranın altında gizlenmiyor.
+• İkinci alarmı kaydettikten sonraki öneri artık görünür kalıyor, ekranın altında gizlenmiyor.
 
 My Sound Alarm'ı kullandığınız için teşekkürler.
