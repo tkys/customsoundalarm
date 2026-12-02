@@ -853,6 +853,50 @@ struct WaveformCropMathTests {
         #expect(WaveformCropMath.rulerStep(forSpan: 30, barWidth: -1, labelWidth: 34) == 3600)
     }
 
+    // MARK: - 再生位置の線（#357 の残り）
+
+    @Test
+    func shouldShowPlayhead_hidesOnlyWhenStoppedAtTheRangeStart() {
+        let range = TrimRange(start: 0, end: 30, duration: 60, maxRange: 60)
+        // 止めていて、範囲の始まり（0:00）にいるときは出さない
+        #expect(!WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 0,
+            range: range
+        ))
+        // わずかな誤差も始まり扱い
+        #expect(!WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 0.0005,
+            range: range
+        ))
+        // 途中で止めた位置は残す
+        #expect(WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 0.01,
+            range: range
+        ))
+        // 鳴っている間は、始まりにいても出す
+        #expect(WaveformCropMath.shouldShowPlayhead(
+            isPlaying: true,
+            currentTime: 0,
+            range: range
+        ))
+
+        // 範囲の始まりが 0 でなくても同じ
+        let later = TrimRange(start: 10, end: 30, duration: 60, maxRange: 60)
+        #expect(!WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 10,
+            range: later
+        ))
+        #expect(WaveformCropMath.shouldShowPlayhead(
+            isPlaying: false,
+            currentTime: 12,
+            range: later
+        ))
+    }
+
     // MARK: - 目盛りの線と数字（#357）
 
     @Test

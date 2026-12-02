@@ -322,7 +322,11 @@ struct WaveformCropView: View {
                 )
 
                 // 6. 再生ヘッド（縦線＋上下ノブ・#80-4）。つまみより手前に描く（#303）
-                if previewer != nil {
+                if let previewer, WaveformCropMath.shouldShowPlayhead(
+                    isPlaying: previewer.isPlaying,
+                    currentTime: previewer.currentTime,
+                    range: range
+                ) {
                     let x = WaveformCropMath.overviewX(for: playheadTime(range: range), width: width, duration: duration)
                     playhead()
                         .offset(x: x - playheadWidth / 2)
@@ -490,7 +494,11 @@ struct WaveformCropView: View {
                 }
 
                 // 7. 再生ヘッド（縦線＋上下ノブ）。つまみより手前に描く（#303）
-                if previewer != nil {
+                if let previewer, WaveformCropMath.shouldShowPlayhead(
+                    isPlaying: previewer.isPlaying,
+                    currentTime: previewer.currentTime,
+                    range: range
+                ) {
                     let x = WaveformCropMath.zoomX(for: playheadTime(range: range), width: width, window: zoomWindow)
                     playhead()
                         .offset(x: x - playheadWidth / 2)
