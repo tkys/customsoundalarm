@@ -1,11 +1,14 @@
-■ «2 tane daha» eklemeyi tek seferde yapın
-Bir alarmı diğerine yakın bir saatte kaydettiğinizde, aynı aralıkla iki alarm daha eklemek için bir düğme çıkar. Tek dokunuşla sıralanır ve geri alabilirsiniz.
+■ Saati kaydırarak çoğaltma
+Bir alarma uzun basıp «Çoğalt»ı açın; tek dokunuşla 5, 1 veya 10 dakika arayla iki alarm daha ekleyin.
 
-■ Çalma listeleri
-• Bir çalma listesi oluşturduktan sonra hangi alarmların onu kullanacağını hemen seçebilirsiniz.
+■ Ses içe aktarma daha akıcı
+• Bir alarmın ses ekranından içe aktardığınızda doğrudan alarm düzenlemeye dönersiniz.
+• Kırpma ekranında daha az sayı ve daha büyük bir dalga formu var.
 
 ■ Diğer değişiklikler
-• «Alarmları duraklat» sırasında işlemler artık dokunması daha kolay düğmeler.
-• Yalnızca değiştirdiğiniz alarmlar yeniden planlanır; böylece kaydetmek ve alarm değiştirmek daha hafif olur.
+• Çalan alarm artık uygulamanın renginde görünür.
+• Karışık çalma listeleri, uygulamayı açınca değil, alarmı durdurduğunuzda sıra değiştirir.
+• Listedeki açma/kapama düğmelerine dokunmak daha kolay.
+• İkinci alarmı kaydettikten sonraki öneri artık ekranın altında gizlenmiyor.
 
 My Sound Alarm'ı kullandığınız için teşekkürler.

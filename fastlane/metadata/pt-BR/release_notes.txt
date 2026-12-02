@@ -1,11 +1,14 @@
-■ Adicionar "Mais 2" de uma vez
-Quando você salva um segundo alarme perto de outro, aparece um botão para adicionar mais dois no mesmo intervalo. Um toque os alinha, e você pode desfazer.
+■ Duplicar com horários deslocados
+Toque e segure um alarme e abra “Duplicar” para adicionar mais dois, com 5, 1 ou 10 minutos de diferença, com um toque.
 
-■ Playlists
-• Depois de criar uma playlist, você pode escolher na hora quais alarmes a usam.
+■ Importação de sons mais fluida
+• Ao importar pela tela de som de um alarme, você volta direto para a edição do alarme.
+• A tela de corte mostra menos números e uma forma de onda maior.
 
 ■ Outras mudanças
-• Durante "Pausar alarmes", as ações agora são botões mais fáceis de tocar.
-• Só os alarmes que você mudar são agendados de novo, então salvar e trocar de alarme fica mais leve.
+• Um alarme tocando agora usa a cor do app.
+• Playlists aleatórias mudam de ordem quando você para o alarme, não só ao abrir o app.
+• Os botões de ligar e desligar da lista ficaram mais fáceis de tocar.
+• A sugestão depois de salvar um segundo alarme não fica mais escondida na parte de baixo da tela.
 
 Obrigado por usar o My Sound Alarm.

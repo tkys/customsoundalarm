@@ -1,11 +1,14 @@
-■ Aggiungere «Altri 2» in una volta
-Quando salvi una seconda sveglia vicino a un’altra, appare un pulsante per aggiungerne altre due allo stesso intervallo. Un tocco le allinea e puoi annullare.
+■ Duplica con orari spostati
+Tieni premuta una sveglia e apri «Duplica» per aggiungerne altre due, a 5, 1 o 10 minuti di distanza, con un solo tocco.
 
-■ Playlist
-• Dopo aver creato una playlist, puoi scegliere subito quali sveglie la usano.
+■ Importazione dei suoni più fluida
+• Se importi dalla schermata del suono di una sveglia, torni subito alla modifica della sveglia.
+• La schermata di taglio mostra meno numeri e una forma d’onda più grande.
 
 ■ Altre modifiche
-• Durante «Metti in pausa le sveglie», le azioni ora sono pulsanti più facili da toccare.
-• Vengono riprogrammate solo le sveglie che modifichi, quindi salvare e cambiare sveglia è più leggero.
+• Una sveglia che suona ora usa il colore dell’app.
+• Le playlist casuali cambiano ordine quando fermi la sveglia, non più solo aprendo l’app.
+• Gli interruttori nell’elenco sono più facili da toccare.
+• Il suggerimento dopo aver salvato una seconda sveglia non si nasconde più in fondo allo schermo.
 
 Grazie per usare My Sound Alarm.

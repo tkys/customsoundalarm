@@ -1,11 +1,14 @@
-■ Ajouter « Encore 2 » d’un coup
-Quand tu enregistres une deuxième alarme près d’une autre, un bouton apparaît pour en ajouter deux de plus au même intervalle. Un appui les aligne, et tu peux annuler.
+■ Dupliquer avec des heures décalées
+Appuie longuement sur une alarme et ouvre « Dupliquer » pour en ajouter deux de plus, à 5, 1 ou 10 minutes d’écart, d’un seul appui.
 
-■ Playlists
-• Après avoir créé une playlist, tu peux choisir tout de suite les alarmes qui l’utilisent.
+■ Import des sons plus fluide
+• Quand tu importes depuis l’écran du son d’une alarme, tu reviens directement à l’édition de l’alarme.
+• L’écran de découpe affiche moins de chiffres et une forme d’onde plus grande.
 
 ■ Autres changements
-• Pendant « Mettre les alarmes en pause », les actions sont maintenant des boutons plus faciles à toucher.
-• Seules les alarmes que tu modifies sont reprogrammées, ce qui allège l’enregistrement et le changement d’alarme.
+• Une alarme qui sonne prend maintenant la couleur de l’app.
+• Les playlists aléatoires changent d’ordre quand tu arrêtes l’alarme, et non plus à la simple ouverture de l’app.
+• Les interrupteurs de la liste sont plus faciles à toucher.
+• La suggestion après l’enregistrement d’une deuxième alarme ne se cache plus en bas de l’écran.
 
 Merci d'utiliser My Sound Alarm.

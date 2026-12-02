@@ -1,11 +1,14 @@
-■ Dodawanie „Jeszcze 2” naraz
-Gdy zapiszesz drugi budzik blisko innego, pojawi się przycisk dodania dwóch kolejnych w tym samym odstępie. Jedno dotknięcie je ustawia, a możesz to cofnąć.
+■ Duplikowanie z przesuniętą godziną
+Przytrzymaj budzik i otwórz „Duplikuj”, aby jednym dotknięciem dodać dwa kolejne, co 5, 1 lub 10 minut.
 
-■ Playlisty
-• Po utworzeniu playlisty możesz od razu wybrać, które budziki jej używają.
+■ Płynniejszy import dźwięków
+• Gdy importujesz z ekranu dźwięku budzika, wracasz od razu do edycji budzika.
+• Ekran przycinania pokazuje mniej liczb i większy przebieg fali.
 
 ■ Inne zmiany
-• Podczas „Wstrzymaj budziki” działania są teraz przyciskami łatwiejszymi do dotknięcia.
-• Ponownie planowane są tylko budziki, które zmienisz, więc zapisywanie i przełączanie jest lżejsze.
+• Dzwoniący budzik ma teraz kolor aplikacji.
+• Losowe playlisty zmieniają kolejność po wyłączeniu budzika, a nie przy samym otwarciu aplikacji.
+• Przełączniki na liście łatwiej trafić.
+• Propozycja po zapisaniu drugiego budzika nie chowa się już na dole ekranu.
 
 Dziękujemy za korzystanie z My Sound Alarm.

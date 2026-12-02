@@ -1,11 +1,14 @@
-■ Přidání „Ještě 2“ najednou
-Když uložíš druhý budík blízko jiného, objeví se tlačítko pro přidání dalších dvou ve stejném intervalu. Jedním klepnutím se seřadí a můžeš to vrátit.
+■ Duplikovat s posunutým časem
+Podrž budík a otevři „Duplikovat“ – jedním klepnutím přidáš další dva po 5, 1 nebo 10 minutách.
 
-■ Playlisty
-• Po vytvoření playlistu můžeš hned vybrat, které budíky ho použijí.
+■ Plynulejší import zvuků
+• Když importuješ z obrazovky zvuku budíku, vrátíš se rovnou k jeho úpravě.
+• Obrazovka střihu ukazuje méně čísel a větší průběh zvuku.
 
 ■ Další změny
-• Během „Pozastavit budíky“ jsou akce teď tlačítka, na která se lépe klepe.
-• Znovu se plánují jen budíky, které změníš, takže ukládání a přepínání je lehčí.
+• Zvonící budík má teď barvu aplikace.
+• Náhodné playlisty mění pořadí, když budík vypneš, ne už jen otevřením aplikace.
+• Přepínače v seznamu se snáz trefují.
+• Návrh po uložení druhého budíku se už neschovává na spodku obrazovky.
 
-Díky, že používáš My Sound Alarm.
+Děkujeme, že používáš My Sound Alarm.
