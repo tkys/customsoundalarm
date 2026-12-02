@@ -135,4 +135,66 @@ final class AlarmListUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["18:00"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["23:44"].waitForExistence(timeout: 2))
     }
+
+    // MARK: - トグルの当たり判定（#349 レビュー）
+
+    /// トグルの枠の左 8pt・上 8pt・下 8pt の外側（行の中）を押しても、
+    /// 編集画面に行かずトグルだけが切り替わる。
+    func testWiderToggleAreaTogglesWithoutOpeningEditor() {
+        app.launchArguments = [
+            "-uitest-seed-alarms",
+            "-uitest-skip-alarm-sync",
+            "-AppleLanguages", "(ja)",
+            "-AppleLocale", "ja_JP"
+        ]
+        app.launch()
+        let toggle = app.switches.matching(identifier: "alarm.toggle").firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 15), app.debugDescription)
+        let row = app.switches.matching(identifier: "alarm.row").firstMatch
+        XCTAssertTrue(row.exists, app.debugDescription)
+
+        func assertToggles(at point: CGPoint, _ name: String) {
+            let before = toggle.value as? String ?? ""
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: point.x, dy: point.y))
+                .tap()
+            let changed = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "value != %@", before),
+                object: toggle
+            )
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [changed], timeout: 5),
+                .completed,
+                "\(name): tapping just outside the switch should toggle it: \(app.debugDescription)"
+            )
+            XCTAssertFalse(
+                app.collectionViews["addAlarm.root"].exists,
+                "\(name): must not open the editor: \(app.debugDescription)"
+            )
+        }
+
+        // スイッチの左 8pt（行の中央の高さ）
+        assertToggles(
+            at: CGPoint(x: toggle.frame.minX - 8, y: toggle.frame.midY),
+            "left"
+        )
+        // 枠の上・下の外側（行の中）
+        assertToggles(
+            at: CGPoint(x: toggle.frame.minX - 8, y: toggle.frame.minY - 8),
+            "above"
+        )
+        assertToggles(
+            at: CGPoint(x: toggle.frame.minX - 8, y: toggle.frame.maxY + 8),
+            "below"
+        )
+
+        // 行の左側（時刻）は今までどおり編集に行く。
+        let time = app.staticTexts["6:24"]
+        XCTAssertTrue(time.waitForExistence(timeout: 5), app.debugDescription)
+        time.tap()
+        XCTAssertTrue(
+            app.collectionViews["addAlarm.root"].waitForExistence(timeout: 10),
+            "tapping the time should open the editor: \(app.debugDescription)"
+        )
+    }
 }
