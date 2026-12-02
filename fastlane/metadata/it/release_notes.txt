@@ -1,14 +1,14 @@
-■ Duplica con orari spostati
-Tieni premuta una sveglia e apri «Duplica» per aggiungerne altre due, a 5, 1 o 10 minuti di distanza, con un solo tocco.
+■ Sveglie di riserva con un tocco
+Tieni premuta una sveglia e apri «Duplica» per aggiungerne altre due, a 5, 1 o 10 minuti di distanza, tutte insieme. Non serve crearle una per una e correggere l’orario.
 
-■ Importazione dei suoni più fluida
-• Se importi dalla schermata del suono di una sveglia, torni subito alla modifica della sveglia.
-• La schermata di taglio mostra meno numeri e una forma d’onda più grande.
+■ Il tuo suono come sveglia, in meno passaggi
+• Dopo l’importazione torni subito alla modifica della sveglia. Non serve tornare indietro.
+• La schermata di taglio è più pulita e la forma d’onda più grande, così è più facile scegliere dove tagliare.
 
 ■ Altre modifiche
-• Una sveglia che suona ora usa il colore dell’app.
-• Le playlist casuali cambiano ordine quando fermi la sveglia, non più solo aprendo l’app.
+• La canzone di domani non cambia più solo perché apri l’app. Le playlist casuali cambiano ordine quando fermi la sveglia.
+• Una sveglia che suona usa il colore dell’app, per riconoscere My Sound Alarm a colpo d’occhio.
 • Gli interruttori nell’elenco sono più facili da toccare.
-• Il suggerimento dopo aver salvato una seconda sveglia non si nasconde più in fondo allo schermo.
+• Il suggerimento dopo aver salvato una seconda sveglia ora resta visibile invece di nascondersi in fondo allo schermo.
 
 Grazie per usare My Sound Alarm.

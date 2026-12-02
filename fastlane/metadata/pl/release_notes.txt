@@ -1,14 +1,14 @@
-■ Duplikowanie z przesuniętą godziną
-Przytrzymaj budzik i otwórz „Duplikuj”, aby jednym dotknięciem dodać dwa kolejne, co 5, 1 lub 10 minut.
+■ Zapasowe budziki jednym dotknięciem
+Przytrzymaj budzik i otwórz „Duplikuj”, aby od razu dodać dwa kolejne, co 5, 1 lub 10 minut. Nie trzeba tworzyć ich po kolei i poprawiać godziny.
 
-■ Płynniejszy import dźwięków
-• Gdy importujesz z ekranu dźwięku budzika, wracasz od razu do edycji budzika.
-• Ekran przycinania pokazuje mniej liczb i większy przebieg fali.
+■ Twój dźwięk jako budzik w mniejszej liczbie kroków
+• Po imporcie wracasz od razu do edycji budzika. Nie musisz się cofać.
+• Ekran przycinania jest przejrzystszy, a przebieg fali większy, więc łatwiej ustawić miejsce cięcia.
 
 ■ Inne zmiany
-• Dzwoniący budzik ma teraz kolor aplikacji.
-• Losowe playlisty zmieniają kolejność po wyłączeniu budzika, a nie przy samym otwarciu aplikacji.
+• Jutrzejsza piosenka nie zmienia się już tylko dlatego, że otworzysz aplikację. Losowe playlisty zmieniają kolejność po wyłączeniu budzika.
+• Dzwoniący budzik ma kolor aplikacji, więc od razu rozpoznasz My Sound Alarm.
 • Przełączniki na liście łatwiej trafić.
-• Propozycja po zapisaniu drugiego budzika nie chowa się już na dole ekranu.
+• Propozycja po zapisaniu drugiego budzika jest teraz widoczna i nie chowa się na dole ekranu.
 
 Dziękujemy za korzystanie z My Sound Alarm.

@@ -1,14 +1,14 @@
-■ Duplikovat s posunutým časem
-Podrž budík a otevři „Duplikovat“ – jedním klepnutím přidáš další dva po 5, 1 nebo 10 minutách.
+■ Záložní budíky jedním klepnutím
+Podrž budík a otevři „Duplikovat“ – najednou přidáš další dva po 5, 1 nebo 10 minutách. Nemusíš je vytvářet po jednom a opravovat čas.
 
-■ Plynulejší import zvuků
-• Když importuješ z obrazovky zvuku budíku, vrátíš se rovnou k jeho úpravě.
-• Obrazovka střihu ukazuje méně čísel a větší průběh zvuku.
+■ Tvůj zvuk jako budík na méně kroků
+• Po importu se vrátíš rovnou k úpravě budíku. Nemusíš se vracet sám.
+• Obrazovka střihu je přehlednější a průběh zvuku větší, takže se snáz trefíš, kde stříhat.
 
 ■ Další změny
-• Zvonící budík má teď barvu aplikace.
-• Náhodné playlisty mění pořadí, když budík vypneš, ne už jen otevřením aplikace.
+• Zítřejší písnička se už nezmění jen tím, že otevřeš aplikaci. Náhodné playlisty mění pořadí, když budík vypneš.
+• Zvonící budík má barvu aplikace, takže My Sound Alarm poznáš na první pohled.
 • Přepínače v seznamu se snáz trefují.
-• Návrh po uložení druhého budíku se už neschovává na spodku obrazovky.
+• Návrh po uložení druhého budíku je teď vidět a neschovává se na spodku obrazovky.
 
 Děkujeme, že používáš My Sound Alarm.
