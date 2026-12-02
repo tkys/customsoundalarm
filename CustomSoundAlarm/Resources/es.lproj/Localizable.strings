@@ -392,8 +392,9 @@
 "stack_offer_button_fmt" = "¿Te vuelves a dormir? Añade %2$d, cada %1$d min";
 "stack_offer_added_fmt" = "%d alarmas añadidas";
 "stack_offer_undo" = "Deshacer";
-"stack_menu_section" = "Por si acaso, añadir después";
-"stack_menu_item_fmt" = "Cada %1$d min · %2$@, %3$@";
+"duplicate_same_time" = "Misma hora";
+"stack_menu_item_subtitle_fmt" = "%2$d más, cada %1$d min";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Subimos el volumen para que se oiga mejor.";
 "permission_banner_title" = "El permiso de alarmas está desactivado";
 "permission_banner_allow" = "Activar";

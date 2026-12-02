@@ -186,6 +186,12 @@ enum StackMenuLogic {
         Int((end.timeIntervalSince(start) / 60).rounded())
     }
 
+    /// 「複製」のサブメニューにするか。ずらす行が1つも無ければ、入れ子にしない（#349）。
+    static func usesDuplicateSubmenu(_ menu: StackMenu?) -> Bool {
+        guard let menu else { return false }
+        return !menu.options.isEmpty
+    }
+
     // MARK: - 足すアラーム
 
     /// 項目から足すアラームを作る。中身は #198 の `StackOfferLogic.entries` と同じ。

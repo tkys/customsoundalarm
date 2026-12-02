@@ -392,8 +392,9 @@
 "stack_offer_button_fmt" = "Peur de vous rendormir ? Ajouter %2$d, toutes les %1$d min";
 "stack_offer_added_fmt" = "%d alarmes ajoutées";
 "stack_offer_undo" = "Annuler";
-"stack_menu_section" = "Par précaution, ajouter après";
-"stack_menu_item_fmt" = "Toutes les %1$d min · %2$@, %3$@";
+"duplicate_same_time" = "Même heure";
+"stack_menu_item_subtitle_fmt" = "%2$d de plus, à %1$d min d’écart";
+"stack_menu_times_fmt" = "%1$@, %2$@";
 "volume_notice" = "Volume augmenté pour mieux l’entendre.";
 "permission_banner_title" = "L’autorisation des alarmes est désactivée";
 "permission_banner_allow" = "Activer";

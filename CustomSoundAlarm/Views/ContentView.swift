@@ -1081,8 +1081,23 @@ struct ContentView: View {
                             now: Date(),
                             registeredAlarmCount: AlarmScheduler.shared.registeredAlarmCount
                         )
-                        if let stackMenu, !stackMenu.options.isEmpty {
-                            Section {
+                        let duplicateLabel = Label(
+                            "duplicate_alarm",
+                            systemImage: "plus.square.on.square"
+                        )
+                        if StackMenuLogic.usesDuplicateSubmenu(stackMenu),
+                           let stackMenu {
+                            // 「複製」の中に、同じ時刻と、ずらして2本をまとめる（#349）
+                            Menu {
+                                Button {
+                                    duplicateAlarm(alarm)
+                                } label: {
+                                    Text(Self.menuTimeText(StackOfferTime(
+                                        hour: alarm.hour,
+                                        minute: alarm.minute
+                                    )))
+                                    Text("duplicate_same_time")
+                                }
                                 ForEach(
                                     Array(stackMenu.options.enumerated()),
                                     id: \.element.id
@@ -1094,23 +1109,19 @@ struct ContentView: View {
                                             optionIndex: index
                                         )
                                     } label: {
-                                        Text(stackMenuItemTitle(option))
+                                        Text(stackMenuTimesTitle(option))
+                                        Text(stackMenuSubtitle(option))
                                     }
                                 }
-                            } header: {
-                                Text("stack_menu_section")
+                            } label: {
+                                duplicateLabel
                             }
-                        }
-                        Button {
-                            let copy = alarmStore.duplicate(alarm)
-                            AlarmScheduler.shared.syncAlarms(
-                                alarmStore.alarms,
-                                trigger: .edit
-                            )
-                            // 複製した行も、足した行と同じ入り方で光らせる（#349）
-                            revealAddedAlarms([copy.id], anchorID: alarm.id)
-                        } label: {
-                            Label("duplicate_alarm", systemImage: "plus.square.on.square")
+                        } else {
+                            Button {
+                                duplicateAlarm(alarm)
+                            } label: {
+                                duplicateLabel
+                            }
                         }
                     }
                 }
@@ -1446,16 +1457,31 @@ struct ContentView: View {
         )
     }
 
-    /// メニューの1行。間隔と2つの時刻を、端末の12/24時間表示で出す（#349）。
-    private func stackMenuItemTitle(_ option: StackMenuOption) -> String {
+    /// メニューの題。2つの時刻を端末の12/24時間表示で出し、指定の形でつなぐ（#349）。
+    private func stackMenuTimesTitle(_ option: StackMenuOption) -> String {
         let times = option.addedTimes.prefix(2).map(Self.menuTimeText)
         guard times.count == 2 else { return "" }
         return String(
-            format: String(localized: "stack_menu_item_fmt"),
-            option.intervalMinutes,
+            format: String(localized: "stack_menu_times_fmt"),
             times[0],
             times[1]
         )
+    }
+
+    /// メニューの小さい補足。何分ずらして何本かを出す（#349）。
+    private func stackMenuSubtitle(_ option: StackMenuOption) -> String {
+        String(
+            format: String(localized: "stack_menu_item_subtitle_fmt"),
+            option.intervalMinutes,
+            StackOfferLogic.addedCount
+        )
+    }
+
+    /// 押した行をそのまま写して、複製した行を光らせる（#349）。
+    private func duplicateAlarm(_ alarm: AlarmEntry) {
+        let copy = alarmStore.duplicate(alarm)
+        AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+        revealAddedAlarms([copy.id], anchorID: alarm.id)
     }
 
     private static func menuTimeText(_ time: StackOfferTime) -> String {

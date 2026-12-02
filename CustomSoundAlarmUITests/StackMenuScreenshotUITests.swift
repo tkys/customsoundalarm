@@ -1,65 +1,73 @@
 import XCTest
 
-/// #349 の確認用スクリーンショット。`TEST_RUNNER_ISSUE349_SHOT_DIR` のときだけ動く。
+/// 「複製」のサブメニューの確認用スクリーンショット。
+/// `TEST_RUNNER_DUPLICATE_SUBMENU_SHOT_DIR` を付けたときだけ動く。
 @MainActor
 final class StackMenuScreenshotUITests: XCTestCase {
 
     private var app: XCUIApplication!
-    private var shotDir: String? { ProcessInfo.processInfo.environment["ISSUE349_SHOT_DIR"] }
+    private var shotDir: String? {
+        ProcessInfo.processInfo.environment["DUPLICATE_SUBMENU_SHOT_DIR"]
+    }
 
-    func testCaptureMenuAddAndDuplicate() throws {
-        guard let dir = shotDir else { throw XCTSkip("ISSUE349_SHOT_DIR が無い") }
+    func testCaptureDuplicateSubmenu() throws {
+        guard let dir = shotDir else {
+            throw XCTSkip("DUPLICATE_SUBMENU_SHOT_DIR が無い")
+        }
 
+        // 1. 長押しした一番上の段（ja）
+        launch(language: "ja", locale: "ja_JP")
+        openMenu()
+        Thread.sleep(forTimeInterval: 0.8)
+        save(dir, "menu-ja")
+
+        // 2. 「複製」のサブメニュー（ja）
+        openDuplicate()
+        Thread.sleep(forTimeInterval: 0.8)
+        save(dir, "submenu-ja")
+
+        // 3. 同じもの（en）
+        launch(language: "en", locale: "en_US")
+        openMenu()
+        openDuplicate()
+        Thread.sleep(forTimeInterval: 0.8)
+        save(dir, "submenu-en")
+    }
+
+    private func launch(language: String, locale: String) {
+        app?.terminate()
         app = XCUIApplication()
         app.launchArguments = [
             "-uitest-seed-stack-menu",
             "-uitest-skip-alarm-sync",
             "-uitest-force-light",
-            "-AppleLanguages", "(ja)",
-            "-AppleLocale", "ja_JP"
+            "-AppleLanguages", "(\(language))",
+            "-AppleLocale", locale
         ]
         app.launch()
-
         let rows = app.switches.matching(identifier: "alarm.row")
         XCTAssertTrue(rows.element(boundBy: 0).waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertEqual(rows.count, 2, app.debugDescription)
+    }
 
-        // 1. 7:00 の行の長押しメニュー
-        rows.element(boundBy: 0).press(forDuration: 1.4)
-        let item = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS %@", "5分おき")
-        ).firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 8), app.debugDescription)
-        Thread.sleep(forTimeInterval: 0.8)
-        save(dir, "stack-menu")
-
-        // 2. 押したあと（足した行が光り、取り消しの帯が出ている）
-        item.tap()
-        // すき間 → 光りの間を細かく撮る（待つと光りが終わる）
-        for index in 1...3 {
-            Thread.sleep(forTimeInterval: 0.05)
-            save(dir, String(format: "stack-added-%02d", index))
-        }
+    private func openMenu() {
+        let row = app.switches.matching(identifier: "alarm.row").element(boundBy: 0)
+        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+        row.press(forDuration: 1.4)
         XCTAssertTrue(
-            app.buttons["alarm.stackUndo"].exists,
+            app.buttons["複製"].waitForExistence(timeout: 8)
+                || app.buttons["Duplicate"].waitForExistence(timeout: 8),
             app.debugDescription
         )
-        for index in 4...14 {
-            Thread.sleep(forTimeInterval: 0.05)
-            save(dir, String(format: "stack-added-%02d", index))
-        }
+    }
 
-        // 3. 複製した行が光っている所
-        let currentRows = app.switches.matching(identifier: "alarm.row")
-        XCTAssertTrue(currentRows.count >= 3, app.debugDescription)
-        currentRows.element(boundBy: 0).press(forDuration: 1.4)
-        let duplicate = app.buttons["複製"]
-        XCTAssertTrue(duplicate.waitForExistence(timeout: 8), app.debugDescription)
+    private func openDuplicate() {
+        let duplicate = app.buttons["複製"].exists
+            ? app.buttons["複製"]
+            : app.buttons["Duplicate"]
+        XCTAssertTrue(duplicate.waitForExistence(timeout: 5), app.debugDescription)
         duplicate.tap()
-        for index in 1...14 {
-            Thread.sleep(forTimeInterval: 0.05)
-            save(dir, String(format: "stack-duplicated-%02d", index))
-        }
+        Thread.sleep(forTimeInterval: 0.5)
     }
 
     private func save(_ dir: String, _ name: String) {
