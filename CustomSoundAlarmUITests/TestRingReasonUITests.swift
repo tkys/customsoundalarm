@@ -41,9 +41,17 @@ final class TestRingReasonUITests: XCTestCase {
     @discardableResult
     private func scrollToTestRing() -> Bool {
         let form = app.collectionViews["addAlarm.root"]
-        for _ in 0..<4 {
+        for _ in 0..<12 {
             if findElement("addAlarm.testRing").isHittable { return true }
-            form.swipeUp()
+            // 文字が最大だと、フォームの中央が時刻ホイールに重なり、swipeUp が
+            // 一覧を動かさない。下寄りから上へドラッグしてスクロールする。
+            let start = form.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)
+            )
+            let end = form.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)
+            )
+            start.press(forDuration: 0.05, thenDragTo: end)
         }
         return findElement("addAlarm.testRing").exists
     }
