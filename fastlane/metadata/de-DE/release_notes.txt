@@ -1,11 +1,14 @@
-■ „Noch 2“ auf einmal hinzufügen
-Wenn du einen zweiten Wecker kurz nach einem anderen speicherst, erscheint ein Button, um zwei weitere im selben Abstand hinzuzufügen. Ein Tippen reiht sie ein, und du kannst es rückgängig machen.
+■ Duplizieren mit versetzten Zeiten
+Halte einen Wecker gedrückt und öffne „Duplizieren“, um mit einem Tippen zwei weitere im Abstand von 5, 1 oder 10 Minuten hinzuzufügen.
 
-■ Playlists
-• Nach dem Erstellen einer Playlist kannst du sofort wählen, welche Wecker sie verwenden.
+■ Sounds einfacher importieren
+• Wenn du auf dem Sound-Bildschirm eines Weckers importierst, kommst du direkt zurück zum Bearbeiten.
+• Der Zuschneide-Bildschirm zeigt weniger Zahlen und eine größere Wellenform.
 
 ■ Weitere Änderungen
-• Während „Wecker pausieren“ sind die Aktionen jetzt Buttons, die leichter zu tippen sind.
-• Nur die Wecker, die du änderst, werden neu geplant, sodass Speichern und Wechseln leichter sind.
+• Ein klingelnder Wecker erscheint jetzt in der Farbe der App.
+• Playlists mit Zufallswiedergabe ändern ihre Reihenfolge, wenn du den Wecker stoppst – nicht schon beim Öffnen der App.
+• Die Schalter in der Liste sind leichter zu treffen.
+• Der Vorschlag nach dem Speichern eines zweiten Weckers verschwindet nicht mehr unten am Bildschirm.
 
 Danke, dass du My Sound Alarm nutzt.

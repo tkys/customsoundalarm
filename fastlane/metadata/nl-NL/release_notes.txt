@@ -1,11 +1,14 @@
-■ "Nog 2" in één keer toevoegen
-Als je een tweede wekker dicht bij een andere opslaat, verschijnt een knop om er twee meer met hetzelfde interval toe te voegen. Eén tik zet ze op een rij, en je kunt het ongedaan maken.
+■ Dupliceren met verschoven tijden
+Houd een wekker ingedrukt en open ‘Dupliceer’ om er met één tik twee bij te zetten, 5, 1 of 10 minuten uit elkaar.
 
-■ Afspeellijsten
-• Nadat je een afspeellijst hebt gemaakt, kun je meteen kiezen welke wekkers die gebruiken.
+■ Geluiden soepeler importeren
+• Als je importeert vanuit het geluidsscherm van een wekker, ga je meteen terug naar het bewerken.
+• Het knipscherm toont minder getallen en een grotere golfvorm.
 
 ■ Overige wijzigingen
-• Tijdens "Wekkers pauzeren" zijn de acties nu knoppen die makkelijker te tikken zijn.
-• Alleen de wekkers die je wijzigt worden opnieuw ingepland, waardoor opslaan en wisselen lichter zijn.
+• Een afgaande wekker heeft nu de kleur van de app.
+• Willekeurige playlists veranderen van volgorde als je de wekker stopt, niet al bij het openen van de app.
+• De schakelaars in de lijst zijn makkelijker aan te tikken.
+• De suggestie na het bewaren van een tweede wekker verdwijnt niet meer onder in het scherm.
 
-Bedankt voor het gebruik van My Sound Alarm.
+Bedankt dat je My Sound Alarm gebruikt.
