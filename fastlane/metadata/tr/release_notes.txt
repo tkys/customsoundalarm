@@ -1,5 +1,5 @@
 ■ Saati kaydırarak çoğaltma
-Bir alarma uzun basıp «Çoğalt»ı açın; tek dokunuşla 5, 1 veya 10 dakika arayla iki alarm daha ekleyin.
+Bir alarma uzun basıp «Duplicate» (çoğalt) menüsünü açın; tek dokunuşla 5, 1 veya 10 dakika arayla iki alarm daha ekleyin.
 
 ■ Ses içe aktarma daha akıcı
 • Bir alarmın ses ekranından içe aktardığınızda doğrudan alarm düzenlemeye dönersiniz.
