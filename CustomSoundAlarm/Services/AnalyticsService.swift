@@ -31,6 +31,14 @@ enum AlarmEditedVia: String, Sendable, CaseIterable {
     case playlistApply = "playlist_apply"
 }
 
+/// ライブラリを開いた入口（#339）
+enum LibraryOpenVia: String, Sendable, CaseIterable {
+    /// ユーザーがタブを押した
+    case tab
+    /// アプリが切り替えた
+    case auto
+}
+
 /// アラーム作成の入口（#231）
 enum AlarmCreatedSource: String, Sendable, CaseIterable {
     case emptyQuick = "empty_quick"
@@ -85,6 +93,13 @@ enum AnalyticsEvent: Sendable {
 
     /// 長押しメニューから足した「あと2本」を取り消した（#349）
     case stackMenuUndone(interval: Int, count: Int)
+
+    /// ライブラリを開いた（前面にいる間に1回・#339）
+    case libraryOpened(
+        via: LibraryOpenVia,
+        ownSoundsBucket: String,
+        hasPlaylists: Bool
+    )
 
     /// カスタムサウンドのインポート成功
     /// - source: "video" または "audio"
@@ -459,6 +474,7 @@ enum AnalyticsEvent: Sendable {
         case .stackOfferUndone: return "stack_offer_undone"
         case .stackMenuAdded: return "stack_menu_added"
         case .stackMenuUndone: return "stack_menu_undone"
+        case .libraryOpened: return "library_opened"
         case .customSoundImported: return "custom_sound_imported"
         case .soundAnalyzed: return "sound_analyzed"
         case .soundPreviewPlayed: return "sound_preview_played"
@@ -593,6 +609,12 @@ enum AnalyticsEvent: Sendable {
             ]
         case let .stackMenuUndone(interval, count):
             return ["interval": interval, "count": count]
+        case let .libraryOpened(via, ownSoundsBucket, hasPlaylists):
+            return [
+                "via": via.rawValue,
+                "own_sounds_bucket": ownSoundsBucket,
+                "has_playlists": hasPlaylists
+            ]
         case let .customSoundImported(
             source,
             peakDbBucket,

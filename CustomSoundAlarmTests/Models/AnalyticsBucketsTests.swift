@@ -114,4 +114,17 @@ struct AnalyticsBucketsTests {
         #expect(AnalyticsBuckets.bpmBucket(bpm: 140) == "140+")
         #expect(AnalyticsBuckets.bpmBucket(bpm: 200) == "140+")
     }
+
+    // MARK: - ownSoundsBucket（#339）
+
+    @Test
+    func ownSoundsBucket_boundaries() {
+        #expect(AnalyticsBuckets.ownSoundsBucket(count: -1) == "0")
+        #expect(AnalyticsBuckets.ownSoundsBucket(count: 0) == "0")
+        #expect(AnalyticsBuckets.ownSoundsBucket(count: 1) == "1")
+        #expect(AnalyticsBuckets.ownSoundsBucket(count: 2) == "2-4")
+        #expect(AnalyticsBuckets.ownSoundsBucket(count: 4) == "2-4")
+        #expect(AnalyticsBuckets.ownSoundsBucket(count: 5) == "5+")
+        #expect(AnalyticsBuckets.ownSoundsBucket(count: 40) == "5+")
+    }
 }

@@ -54,6 +54,7 @@
 | `playlist_apply_shown` | `source` string（unlock/suggestion）, `alarm_count_bucket` string（0/1/2-3/4-9/10+） | プレイリストを作ったあとの「使うアラームを選ぶ」を出した（0本で追加画面へ進むときも含む） | 作成後の設定導線の到達 | アプリ動作中のみ | 1.8.6 |
 | `playlist_apply_action` | `action` string（apply/later/dismissed）, `selected_count` int | 「使うアラームを選ぶ」で選んだ行動 | 作成後の設定率・選んだ本数 | アプリ動作中のみ | 1.8.6 |
 | `playlist_empty_viewed` | `source` string（library/sound_choice/suggestion）, `has_own_sounds` bool | 空のプレイリスト状態が表示されたとき（起動ごと・source ごと1回） | 空状態の到達と作成転換 | アプリ動作中のみ | 1.8.1 |
+| `library_opened` | `via` string（tab/auto）, `own_sounds_bucket` string（0/1/2-4/5+）, `has_playlists` bool | ライブラリを前面にいる間に1回開いたとき | ライブラリを開いた人のうち取り込む人の割合・上の取り込みボタンの使われ方 | アプリ動作中のみ | 1.8.7 |
 | `playlist_edited` | `play_order` string, `transition` string | プレイリストを編集 | 編集の利用・再生設定 | アプリ動作中のみ | 1.8.2（`play_order`/`transition` は1.8.1） |
 | `playlist_render_failed` | `reason` string（no_tracks/too_long/render_failed/write_failed/missing_playlist） | プレイリストの書き出し失敗 | 失敗原因 | アプリ動作中のみ | 1.8.2 |
 | `playlist_render_fallback` | — | 書き出し失敗時に1曲目／既定音で鳴らした | フォールバックの頻度 | アプリ動作中のみ | 1.8.2 |
@@ -159,6 +160,12 @@
 - 「空の状態を見た人のうち作った人の割合」は、`playlist_empty_viewed.source` と `playlist_created.source` を同じ source で絞り、**ユニークユーザー（またはセッション）**で割ります。
   - 1回の起動で複数のプレイリストを作ると `playlist_created` は複数回送られるため、イベント数の単純な割り算ではなく、ユニーク数で見ます。
   - `has_own_sounds` で「自分の音がある人／ない人」に層別できます。
+
+## ライブラリを開く（#339 / 1.8.7）
+
+- `library_opened` は、**前面にいる間に1回**だけ送ります。アプリが裏に回ったらリセットし、次に前面でライブラリを開いたらまた1回です。タブを行き来するたびには送りません。
+- 見方: **ライブラリを開いた人のうち、同じ前面の間に `import_landed`（source=library）がある人の割合**で、上の取り込みボタンの使われ方を見ます。
+- `via` は `tab`（ユーザーがタブを押した）/ `auto`（アプリが切り替えた）です。`own_sounds_bucket` は取り込んだ自分の音の数（0 / 1 / 2-4 / 5+）です。
 
 ## プレイリスト先行公開（#151 / 1.8.2）
 
