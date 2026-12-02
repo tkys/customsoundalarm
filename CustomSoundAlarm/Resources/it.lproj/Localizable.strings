@@ -392,6 +392,8 @@
 "stack_offer_button_fmt" = "Altri %2$d, ogni %1$d min";
 "stack_offer_added_fmt" = "%d sveglie aggiunte";
 "stack_offer_undo" = "Annulla";
+"stack_menu_section_fmt" = "Altri %d";
+"stack_menu_item_fmt" = "Ogni %1$d min · %2$@, %3$@";
 "volume_notice" = "Alziamo il volume per farlo sentire meglio.";
 "permission_banner_title" = "L’autorizzazione alle sveglie è disattivata";
 "permission_banner_allow" = "Attiva";

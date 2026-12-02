@@ -47,6 +47,17 @@ private struct AlarmSpotlightRequest: Equatable {
     let scrollAnchorAlarmID: UUID?
 }
 
+/// 足した「あと2本」の取り消しに使う（#198 / #349）。
+private struct PendingStackAddition {
+    let ids: [UUID]
+    let intervalMinutes: Int
+    let count: Int
+    /// 長押しメニューから足したか（取り消しの計測を分ける）
+    let isFromMenu: Bool
+    /// 全体の休みに足した ID（#349）
+    let globalSkipAddedIDs: [UUID]
+}
+
 /// 自分で動かすスクロールの開始・終了位置（#282 レビュー）。
 private struct SpotlightScrollTarget {
     let from: CGFloat
@@ -79,8 +90,8 @@ struct ContentView: View {
     @State private var pendingStackOffer: StackOffer?
     /// いま画面に出している提案（#198）
     @State private var activeStackOffer: StackOffer?
-    /// 提案で足したアラームの ID。取り消しで使う（#198）
-    @State private var addedStackAlarmIDs: [UUID] = []
+    /// 足した「あと2本」の取り消し用（#198 / #349）
+    @State private var pendingStackAddition: PendingStackAddition?
     /// シートが閉じるまで一覧に出さない行（#282 レビュー）
     @State private var hiddenUntilDismissAlarmIDs: Set<UUID> = []
     /// 開く前の中身の自然な高さ（#282 レビュー）
@@ -1063,9 +1074,44 @@ struct ContentView: View {
                         if !alarm.repeatWeekdays.isEmpty {
                             skipMenuButton(for: alarm)
                         }
+                        // メニューを開くたびに、今の一覧から項目を作る（#349）
+                        let stackMenu = StackMenuLogic.menu(
+                            for: alarm,
+                            alarms: alarmStore.alarms,
+                            now: Date(),
+                            registeredAlarmCount: AlarmScheduler.shared.registeredAlarmCount
+                        )
+                        if let stackMenu, !stackMenu.options.isEmpty {
+                            Section {
+                                ForEach(
+                                    Array(stackMenu.options.enumerated()),
+                                    id: \.element.id
+                                ) { index, option in
+                                    Button {
+                                        addStackMenuOption(
+                                            for: alarm,
+                                            menu: stackMenu,
+                                            optionIndex: index
+                                        )
+                                    } label: {
+                                        Text(stackMenuItemTitle(option))
+                                    }
+                                }
+                            } header: {
+                                Text(String(
+                                    format: String(localized: "stack_menu_section_fmt"),
+                                    StackOfferLogic.addedCount
+                                ))
+                            }
+                        }
                         Button {
-                            alarmStore.duplicate(alarm)
-                            AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
+                            let copy = alarmStore.duplicate(alarm)
+                            AlarmScheduler.shared.syncAlarms(
+                                alarmStore.alarms,
+                                trigger: .edit
+                            )
+                            // 複製した行も、足した行と同じ入り方で光らせる（#349）
+                            revealAddedAlarms([copy.id], anchorID: alarm.id)
                         } label: {
                             Label("duplicate_alarm", systemImage: "plus.square.on.square")
                         }
@@ -1190,7 +1236,7 @@ struct ContentView: View {
         pendingUntilRing = nil
         pendingStackOffer = stackOffer
         activeStackOffer = nil
-        addedStackAlarmIDs = []
+        pendingStackAddition = nil
         if shouldAnnounce,
            let message = NextRingAnnouncement.message(for: alarm) {
             pendingUntilRing = PendingUntilRing(
@@ -1324,7 +1370,7 @@ struct ContentView: View {
     ) {
         if let stackOffer {
             activeStackOffer = stackOffer
-            addedStackAlarmIDs = []
+            pendingStackAddition = nil
             AnalyticsService.shared.capture(.stackOfferShown(
                 interval: stackOffer.intervalMinutes,
                 count: stackOffer.count
@@ -1347,7 +1393,7 @@ struct ContentView: View {
         case .offer:
             acceptStackOffer()
         case .undo:
-            undoStackOffer()
+            undoStackAddition()
         }
     }
 
@@ -1359,12 +1405,99 @@ struct ContentView: View {
             activeStackOffer = nil
             return
         }
-        let listBefore = alarmStore.alarms
         let entries = StackOfferLogic.entries(for: saved, offer: offer)
+        activeStackOffer = nil
         guard !entries.isEmpty else {
             untilRingNotice.hide()
-            activeStackOffer = nil
             return
+        }
+        addStackEntries(
+            entries,
+            anchorID: saved.id,
+            source: .stackOffer,
+            batchID: offer.batchID,
+            intervalMinutes: offer.intervalMinutes,
+            isFromMenu: false,
+            menuOption: nil
+        )
+    }
+
+    /// 長押しメニューの「あと2本」を押した（#349）。
+    private func addStackMenuOption(
+        for pressed: AlarmEntry,
+        menu: StackMenu,
+        optionIndex: Int
+    ) {
+        guard menu.options.indices.contains(optionIndex),
+              let anchor = alarmStore.alarms.first(where: { $0.id == menu.anchorID })
+        else { return }
+        let option = menu.options[optionIndex]
+        let batchID = UUID()
+        let entries = StackMenuLogic.entries(
+            for: anchor,
+            option: option,
+            batchID: batchID
+        )
+        addStackEntries(
+            entries,
+            anchorID: anchor.id,
+            source: .stackMenu,
+            batchID: batchID,
+            intervalMinutes: option.intervalMinutes,
+            isFromMenu: true,
+            menuOption: (index: optionIndex, chained: menu.isChained)
+        )
+    }
+
+    /// メニューの1行。間隔と2つの時刻を、端末の12/24時間表示で出す（#349）。
+    private func stackMenuItemTitle(_ option: StackMenuOption) -> String {
+        let times = option.addedTimes.prefix(2).map(Self.menuTimeText)
+        guard times.count == 2 else { return "" }
+        return String(
+            format: String(localized: "stack_menu_item_fmt"),
+            option.intervalMinutes,
+            times[0],
+            times[1]
+        )
+    }
+
+    private static func menuTimeText(_ time: StackOfferTime) -> String {
+        var components = DateComponents()
+        components.hour = time.hour
+        components.minute = time.minute
+        let date = Calendar.current.date(from: components) ?? Date()
+        return date.formatted(.dateTime.hour().minute())
+    }
+
+    /// 「あと2本」で足したアラームを入れ、演出と取り消しの帯まで出す（#198 / #349）。
+    /// 足す処理と演出を2か所に書かないための共通の入口。
+    private func addStackEntries(
+        _ entries: [AlarmEntry],
+        anchorID: UUID,
+        source: AlarmCreatedSource,
+        batchID: UUID,
+        intervalMinutes: Int,
+        isFromMenu: Bool,
+        menuOption: (index: Int, chained: Bool)?
+    ) {
+        guard !entries.isEmpty else { return }
+        let listBefore = alarmStore.alarms
+
+        // 全体の休み中なら、足した2本も休みに入れる（#349）。
+        // 入れないと、休み中に起点だけ鳴らず、足した行だけ鳴る。
+        var skipAddedIDs: [UUID] = []
+        if isFromMenu, var skip = AppGroup.globalSkip {
+            let updated = StackMenuLogic.globalSkipEntryIDsAfterAdding(
+                current: skip.entryIDs,
+                anchorID: anchorID,
+                addedIDs: entries.map(\.id)
+            )
+            if updated != skip.entryIDs {
+                skip.entryIDs = updated
+                AppGroup.globalSkip = skip
+                refreshGlobalSkip()
+                skipAddedIDs = entries.map(\.id)
+            }
         }
 
         for (index, entry) in entries.enumerated() {
@@ -1375,61 +1508,83 @@ struct ContentView: View {
                 AlarmSaveAnalytics.createdEvent(
                     entry: entry,
                     context: context,
-                    source: .stackOffer,
-                    batchID: offer.batchID,
+                    source: source,
+                    batchID: batchID,
                     batchIndex: index + 1
                 ),
                 properties: AlarmSaveAnalytics.hoursUntilProperties(for: entry)
             )
         }
+
         let addedIDs = entries.map(\.id)
-        addedStackAlarmIDs = addedIDs
+        pendingStackAddition = PendingStackAddition(
+            ids: addedIDs,
+            intervalMinutes: intervalMinutes,
+            count: entries.count,
+            isFromMenu: isFromMenu,
+            globalSkipAddedIDs: skipAddedIDs
+        )
         AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
 
-        // 足した行は、保存したときと同じ「すき間が開いて光る」入り方にする（#336）。
-        // 前の演出（保存した行）が残っていたら、その行は出し切ってから次へ。
+        revealAddedAlarms(addedIDs, anchorID: anchorID)
+        untilRingNotice.show(
+            String(
+                format: String(localized: "stack_offer_added_fmt"),
+                entries.count
+            ),
+            for: anchorID,
+            stackAction: .undo
+        )
+
+        if isFromMenu, let menuOption {
+            AnalyticsService.shared.capture(.stackMenuAdded(
+                interval: intervalMinutes,
+                count: entries.count,
+                chained: menuOption.chained,
+                optionIndex: menuOption.index
+            ))
+        } else {
+            AnalyticsService.shared.capture(.stackOfferAccepted(
+                interval: intervalMinutes,
+                count: entries.count
+            ))
+        }
+    }
+
+    /// 足した行を「すき間が開いて光る」入り方で見せる（#336 / #198 / #349）。
+    private func revealAddedAlarms(_ ids: [UUID], anchorID: UUID) {
+        // 前の演出（保存した行）が残っていたら、その行は出し切ってから次へ
         if !pendingRevealAlarmIDs.isEmpty {
             revealedAlarmIDs.formUnion(pendingRevealAlarmIDs)
             shownRevealAlarmIDs.formUnion(pendingRevealAlarmIDs)
             pendingRevealAlarmIDs.removeAll()
         }
-        addedIDs.forEach { measuredRevealHeights.removeValue(forKey: $0) }
-        shownRevealAlarmIDs.subtract(addedIDs)
-        revealedAlarmIDs.subtract(addedIDs)
-        pendingRevealAlarmIDs.formUnion(addedIDs)
+        ids.forEach { measuredRevealHeights.removeValue(forKey: $0) }
+        shownRevealAlarmIDs.subtract(ids)
+        revealedAlarmIDs.subtract(ids)
+        pendingRevealAlarmIDs.formUnion(ids)
         syncDisplayedAlarms()
 
-        AnalyticsService.shared.capture(.stackOfferAccepted(
-            interval: offer.intervalMinutes,
-            count: offer.count
-        ))
-
-        let text = String(
-            format: String(localized: "stack_offer_added_fmt"),
-            offer.count
-        )
-        untilRingNotice.show(
-            text,
-            for: saved.id,
-            stackAction: .undo
-        )
-
-        // 保存した行から足した最後の行までを、スクロールしてから開いて光らせる（#336）
+        // 起点の行から足した最後の行までを、スクロールしてから開いて光らせる（#336）
         spotlightRequest = AlarmSpotlightRequest(
-            alarmIDs: addedIDs,
+            alarmIDs: ids,
             startOffset: listScrollView?.contentOffset.y ?? 0,
             insertAfterScroll: false,
             revealInPlace: true,
             untilRing: nil,
             stackOffer: nil,
-            scrollAnchorAlarmID: saved.id
+            scrollAnchorAlarmID: anchorID
         )
     }
 
-    private func undoStackOffer() {
+    private func undoStackAddition() {
         // 足した行の演出中なら止める。取り消しではスクロールしない（#336）
         spotlightRequest = nil
-        let ids = Set(addedStackAlarmIDs)
+        guard let addition = pendingStackAddition else {
+            untilRingNotice.hide()
+            return
+        }
+        let ids = Set(addition.ids)
         pendingRevealAlarmIDs.subtract(ids)
         revealedAlarmIDs.subtract(ids)
         shownRevealAlarmIDs.subtract(ids)
@@ -1442,14 +1597,27 @@ struct ContentView: View {
             AlarmScheduler.shared.syncAlarms(alarmStore.alarms, trigger: .edit)
             syncDisplayedAlarms()
         }
-        if let offer = activeStackOffer {
+        // 全体の休みに足した ID も外す（#349）
+        if !addition.globalSkipAddedIDs.isEmpty, var skip = AppGroup.globalSkip {
+            skip.entryIDs = StackMenuLogic.globalSkipEntryIDsAfterRemoving(
+                current: skip.entryIDs,
+                addedIDs: addition.globalSkipAddedIDs
+            )
+            AppGroup.globalSkip = skip.entryIDs.isEmpty ? nil : skip
+            refreshGlobalSkip()
+        }
+        if addition.isFromMenu {
+            AnalyticsService.shared.capture(.stackMenuUndone(
+                interval: addition.intervalMinutes,
+                count: addition.count
+            ))
+        } else {
             AnalyticsService.shared.capture(.stackOfferUndone(
-                interval: offer.intervalMinutes,
-                count: offer.count
+                interval: addition.intervalMinutes,
+                count: addition.count
             ))
         }
-        addedStackAlarmIDs = []
-        activeStackOffer = nil
+        pendingStackAddition = nil
         untilRingNotice.hide()
     }
 

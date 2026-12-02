@@ -392,6 +392,8 @@
 "stack_offer_button_fmt" = "%1$d분마다 %2$d개 더";
 "stack_offer_added_fmt" = "알람 %d개 추가됨";
 "stack_offer_undo" = "실행 취소";
+"stack_menu_section_fmt" = "%d개 더";
+"stack_menu_item_fmt" = "%1$d분마다 · %2$@, %3$@";
 "volume_notice" = "소리를 키워 잘 들리게 했습니다.";
 "permission_banner_title" = "알람 권한이 꺼져 있습니다";
 "permission_banner_allow" = "켜기";

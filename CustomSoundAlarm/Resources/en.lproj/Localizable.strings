@@ -392,6 +392,8 @@
 "stack_offer_button_fmt" = "%2$d more, every %1$d min";
 "stack_offer_added_fmt" = "%d alarms added";
 "stack_offer_undo" = "Undo";
+"stack_menu_section_fmt" = "%d more";
+"stack_menu_item_fmt" = "Every %1$d min · %2$@, %3$@";
 "volume_notice" = "Made louder so it's easy to hear.";
 "permission_banner_title" = "Alarm permission is off";
 "permission_banner_allow" = "Turn On";
