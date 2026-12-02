@@ -7,7 +7,7 @@
   },
   "us": {
     "big": ["alarm", "alarm clock", "alarm app", "wake up", "ringtone", "ringtones", "clock"],
-    "mid": ["custom alarm", "custom alarm sound", "alarm custom sound", "music alarm", "music alarm clock", "song alarm", "alarm song", "alarm sound", "alarm sounds", "alarm mp3", "alarm from video", "video to alarm", "voice alarm", "record alarm", "alarm loop", "loud alarm", "alarm silent mode", "alarm playlist", "chorus alarm", "ringtone maker", "ringtone mp3", "long ringtone"],
+    "mid": ["custom alarm", "custom alarm sound", "alarm custom sound", "music alarm", "music alarm clock", "song alarm", "alarm song", "alarm sound", "alarm sounds", "alarm mp3", "alarm from video", "video to alarm", "voice alarm", "record alarm", "alarm loop", "loud alarm", "alarm silent mode", "alarm playlist", "chorus alarm", "ringtone maker", "ringtone mp3", "long ringtone", "alarm trim", "clip alarm", "video clip alarm"],
     "long": ["wake up song", "heavy sleeper alarm", "oversleep", "garageband ringtone", "alarmkit", "wake up to music"]
   },
   "gb": {
