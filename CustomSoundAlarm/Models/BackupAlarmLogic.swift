@@ -18,14 +18,17 @@ enum BackupAlarmLogic {
 
     /// 次の最終アラーム時刻。
     ///
-    /// - `skippingCurrentOccurrence == false`: いまの本体サイクルの締め切りがまだ未来ならそれを返す
-    ///   （本体が鳴動/スヌーズ中でも、今日の締め切りを維持する）
+    /// - `skippingCurrentOccurrence == false`: いまの本体サイクルの締め切りがまだ未来ならそれを返す。
+    ///   ただし本体の時刻を過ぎているときは、本体が鳴動/スヌーズ中（`primaryCycleActive`）の場合だけ
+    ///   今日の締め切りを維持する。本体が次回（明日以降）に回っているのに今日の締め切りだけ
+    ///   登録すると、本体なしで寝過ごし防止だけが鳴る（#388）。
     /// - `skippingCurrentOccurrence == true`: いまのサイクルを飛ばして、次の本体発火 + N 分を返す
     ///   （停止時に次回分を登録する用）。一回限りは次回が無いので nil。
     static func nextBackupDate(
         for entry: AlarmEntry,
         after referenceDate: Date,
         skippingCurrentOccurrence: Bool,
+        primaryCycleActive: Bool = false,
         calendar: Calendar = .current
     ) -> Date? {
         guard entry.isEnabled, let minutes = entry.backupMinutes else { return nil }
@@ -37,7 +40,9 @@ enum BackupAlarmLogic {
                minutes: minutes,
                calendar: calendar
            ),
-           current > referenceDate {
+           current > referenceDate,
+           primaryCycleActive
+            || current.addingTimeInterval(-TimeInterval(minutes * 60)) > referenceDate {
             return current
         }
 
@@ -90,6 +95,12 @@ enum BackupAlarmLogic {
         let total = hour * 60 + minute + backupMinutes
         let wrapped = ((total % (24 * 60)) + (24 * 60)) % (24 * 60)
         return (hour, minute, wrapped / 60, wrapped % 60)
+    }
+
+    /// 本体がいまのサイクルで鳴動中・スヌーズ中か（#388）。
+    /// このときだけ、本体の時刻を過ぎていても今日の締め切りを維持する。
+    static func isPrimaryCycleActive(_ state: Alarm.State?) -> Bool {
+        state == .alerting || state == .countdown || state == .paused
     }
 
     /// 停止で取り消した締め切りを復活させないための抑制時間（秒）。
