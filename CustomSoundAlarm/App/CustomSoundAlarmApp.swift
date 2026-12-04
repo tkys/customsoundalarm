@@ -10,6 +10,9 @@ struct CustomSoundAlarmApp: App {
         // タブの選択中だけはブランドのオレンジ（図形・装飾・#174）。
         // 文字・押せるアイコンは RootTabView の .tint(Color.actionText) を使う。
         UITabBar.appearance().tintColor = UIColor(named: "AccentColor") ?? .systemOrange
+        // 入力中だけ出る iOS 標準の × ボタン（#386）。
+        // SwiftUI の1行 TextField は UITextField なので、まとめて付く。
+        UITextField.appearance().clearButtonMode = .whileEditing
     }
 
     var body: some Scene {
