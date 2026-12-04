@@ -76,4 +76,68 @@ final class PermissionBannerUITests: XCTestCase {
         )
         XCTAssertTrue(app.buttons["permissionSettings.open"].exists)
     }
+
+    /// 保存直後に、まだ出していない denied なら設定のシートを自動で出す（#383）。
+    /// 2回目の保存では出さない。
+    func testDeniedAfterSaveShowsSettingsSheetOnlyOnce() {
+        app.launchArguments = [
+            "-uitest-open-add-alarm",
+            "-uitest-clear-alarms",
+            "-uitest-add-time=07:30",
+            "-uitest-save-alarm-disabled",
+            "-uitest-alarm-permission-denied",
+            "-uitest-reset-permission-after-save",
+            "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"
+        ]
+        app.launch()
+
+        XCTAssertTrue(
+            app.collectionViews["addAlarm.root"].waitForExistence(timeout: 15),
+            app.debugDescription
+        )
+        app.buttons["addAlarm.save"].tap()
+
+        XCTAssertTrue(
+            app.staticTexts["permissionSettings.hint"].waitForExistence(timeout: 10),
+            "settings sheet should appear after saving: \(app.debugDescription)"
+        )
+        XCTAssertTrue(app.buttons["permissionSettings.open"].exists)
+
+        // シートを閉じる（設定は開かない）
+        swipeDownFromSheet()
+        XCTAssertTrue(
+            app.staticTexts["permissionSettings.hint"].waitForNonExistence(timeout: 5),
+            app.debugDescription
+        )
+
+        // もう一度保存しても、2回目は出さない
+        let add = app.buttons["alarmList.add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5), app.debugDescription)
+        add.tap()
+        XCTAssertTrue(
+            app.collectionViews["addAlarm.root"].waitForExistence(timeout: 10),
+            app.debugDescription
+        )
+        app.buttons["addAlarm.save"].tap()
+        XCTAssertTrue(
+            app.collectionViews["addAlarm.root"].waitForNonExistence(timeout: 10),
+            app.debugDescription
+        )
+        XCTAssertFalse(
+            app.staticTexts["permissionSettings.hint"].waitForExistence(timeout: 5),
+            "the sheet should not appear twice: \(app.debugDescription)"
+        )
+    }
+
+    private func swipeDownFromSheet() {
+        // シートの上端から下へ払う（中身の上だとスクロールになる）
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))
+        start.press(
+            forDuration: 0.5,
+            thenDragTo: end,
+            withVelocity: .slow,
+            thenHoldForDuration: 0.3
+        )
+    }
 }

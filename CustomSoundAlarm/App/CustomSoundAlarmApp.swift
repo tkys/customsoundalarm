@@ -92,6 +92,9 @@ struct CustomSoundAlarmApp: App {
                         AlarmStore.shared.resetForUITest()
                         SoundStore.shared.resetForUITest()
                     }
+                    if AppGroup.isUITestResetPermissionAfterSave {
+                        AppGroup.permissionPromptedAfterSave = false
+                    }
                     if AppGroup.isUITestResetPlaylists {
                         PlaylistStore.shared.resetForUITest()
                     }
