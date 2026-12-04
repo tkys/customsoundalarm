@@ -1,0 +1,5 @@
+CFBundleDisplayName = "My Sound Alarm";
+NSAlarmKitUsageDescription = "Alarmları sevdiğin seslerle çalmak için kullanılır.";
+NSMicrophoneUsageDescription = "Alarm seslerini mikrofonla kaydetmek için kullanılır.";
+NSPhotoLibraryUsageDescription = "Videolardan ses almak için fotoğraf arşivine erişmekte kullanılır.";
+NSAppleMusicUsageDescription = "Müzik arşivinden bir şarkıyı alarm sesi olarak seçmek için kullanılır.";

@@ -46,7 +46,7 @@ struct LocalizationCopyTests {
     // MARK: - #197 休みの回数表記
 
     private static let languages = [
-        "en", "ja", "fr", "de", "es", "pt-BR", "it", "nl", "ko", "zh-Hans", "ar", "pl", "cs"
+        "en", "ja", "fr", "de", "es", "pt-BR", "it", "nl", "ko", "zh-Hans", "ar", "pl", "cs", "tr"
     ]
 
     private func strings(for language: String) throws -> [String: String] {
@@ -91,6 +91,7 @@ struct LocalizationCopyTests {
             "ar": "حتى %@",
             "pl": "do %@",
             "cs": "do %@",
+            "tr": "%@ tarihine kadar",
         ]
         for language in Self.languages {
             let strings = try strings(for: language)
@@ -118,6 +119,7 @@ struct LocalizationCopyTests {
             "ar": ("إيقاف 24 ساعة", "إيقاف 7 أيام"),
             "pl": ("Wstrzymaj na 24 godziny", "Wstrzymaj na 7 dni"),
             "cs": ("Pozastavit na 24 hodin", "Pozastavit na 7 dní"),
+            "tr": ("24 saat ara ver", "7 gün ara ver"),
         ]
         let until = [
             "en": "no alarms until then",
@@ -133,6 +135,7 @@ struct LocalizationCopyTests {
             "ar": "لا منبهات حتى ذلك الحين",
             "pl": "bez alarmów do tego czasu",
             "cs": "žádný budík do té doby",
+            "tr": "o zamana kadar alarm yok",
         ]
         for language in Self.languages {
             let strings = try strings(for: language)
@@ -196,6 +199,7 @@ struct LocalizationCopyTests {
             "ar": ["zero", "one", "two", "few", "many", "other"],
             "pl": ["one", "few", "many", "other"],
             "cs": ["one", "few", "many", "other"],
+            "tr": ["one", "other"],
         ]
         for language in Self.languages {
             let dict = try stringsDict(for: language)
@@ -238,6 +242,7 @@ struct LocalizationCopyTests {
             "ar": "%1$d مقاطع · %2$@",
             "pl": "%1$d utworów · %2$@",
             "cs": "%1$d skladeb · %2$@",
+            "tr": "%1$d parça · %2$@",
         ]
         for language in Self.languages {
             let strings = try strings(for: language)
@@ -280,6 +285,7 @@ struct LocalizationCopyTests {
             "ar": "بدون العطلات",
             "pl": "bez świąt",
             "cs": "bez svátků",
+            "tr": "tatiller hariç",
         ]
         let skipDays = [
             "en": "%d days off",
@@ -295,6 +301,7 @@ struct LocalizationCopyTests {
             "ar": "%d أيام راحة",
             "pl": "%d dni przerwy",
             "cs": "%d dní pauzy",
+            "tr": "%d gün ara",
         ]
         for language in Self.languages {
             let strings = try strings(for: language)

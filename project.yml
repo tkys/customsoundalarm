@@ -19,6 +19,7 @@ options:
     - nl
     - pl
     - pt-BR
+    - tr
     - zh-Hans
 
 packages:
