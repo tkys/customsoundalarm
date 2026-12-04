@@ -19,6 +19,7 @@ struct PlaylistEditorView: View {
     @State private var transition: PlaylistTransition
     @State private var showingTrackPicker = false
     @State private var audioPlayer = AudioPlayer.shared
+    @State private var soundStore = SoundStore.shared
     @State private var isRenderingPreview = false
     @State private var previewTask: Task<Void, Never>?
 
@@ -65,29 +66,18 @@ struct PlaylistEditorView: View {
 
             Section {
                 ForEach(tracks) { track in
-                    HStack(spacing: 10) {
-                        Image(systemName: "music.note")
-                            .foregroundStyle(Color.textSecondary)
-                        Text(store.trackDisplayName(for: track.soundFileName))
-                        Spacer()
-                        if let duration = store.durationsByFileName[track.soundFileName] {
-                            Text(Self.durationText(duration))
-                                .font(.caption)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-                        Button {
-                            previewTrack(track)
-                        } label: {
-                            Image(systemName: isTrackPlaying(track)
-                                ? "stop.circle.fill" : "play.circle")
-                                .foregroundStyle(Color.actionText)
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel(Text("preview"))
-                        .accessibilityIdentifier(
-                            "playlist.trackPlay.\(track.soundFileName)"
-                        )
-                    }
+                    SoundRowContent(
+                        sound: soundStore.sounds.first {
+                            $0.fileName == track.soundFileName
+                        },
+                        name: store.trackDisplayName(for: track.soundFileName),
+                        showsSelectionMark: false,
+                        isSelected: false,
+                        rowIdentifier: "playlist.trackRow.\(track.soundFileName)",
+                        playIdentifier: "playlist.trackPlay.\(track.soundFileName)",
+                        onTap: { previewTrack(track) },
+                        onPlay: { previewTrack(track) }
+                    )
                 }
                 .onDelete { offsets in
                     let removed = offsets.map { tracks[$0] }
@@ -340,6 +330,7 @@ struct PlaylistTrackPickerView: View {
     @State private var store = PlaylistStore.shared
     @State private var soundStore = SoundStore.shared
     @State private var showingLimitAlert = false
+    @State private var audioPlayer = AudioPlayer.shared
 
     private var totalSeconds: TimeInterval {
         Playlist(name: "", tracks: selected)
@@ -401,37 +392,25 @@ struct PlaylistTrackPickerView: View {
             $0.soundFileName == sound.fileName
         }
 
-        return Button {
-            toggle(sound)
-        } label: {
-            HStack(spacing: 12) {
-                SoundThumbnail(sound: sound, size: 40)
+        return SoundRowContent(
+            sound: sound,
+            name: sound.name,
+            showsSelectionMark: true,
+            isSelected: isSelected,
+            rowIdentifier: "playlist.track.\(sound.fileName)",
+            playIdentifier: "playlist.preview.\(sound.fileName)",
+            selectionMarkIdentifier: "playlist.trackSelected.\(sound.fileName)",
+            onTap: { toggle(sound) },
+            onPlay: { togglePreview(sound) }
+        )
+    }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(sound.name)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let duration = sound.durationSeconds {
-                        Text(PlaylistEditorView.durationText(duration))
-                            .font(.caption)
-                            .foregroundStyle(Color.textSecondary)
-                    }
-                }
-
-                Spacer(minLength: 8)
-
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Brand.orange)
-                        .accessibilityIdentifier(
-                            "playlist.trackSelected.\(sound.fileName)"
-                        )
-                }
-            }
-            .contentShape(Rectangle())
+    private func togglePreview(_ sound: AlarmSound) {
+        if audioPlayer.playingFileName == sound.fileName {
+            audioPlayer.stop()
+        } else {
+            audioPlayer.play(sound, source: .playButton)
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("playlist.track.\(sound.fileName)")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func toggle(_ sound: AlarmSound) {

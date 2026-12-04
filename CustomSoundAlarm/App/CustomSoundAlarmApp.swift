@@ -352,6 +352,69 @@ struct CustomSoundAlarmApp: App {
                     if AppGroup.isUITestOpenLibrary {
                         AppGroup.hasCompletedOnboarding = true
                     }
+                    // UIテスト・スクショ用: 音の1行（#387）を20個ぶんで見る
+                    if AppGroup.isUITestSeedManySounds {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        PlaylistStore.shared.resetForUITest()
+                        AppGroup.dismissedPresetFileNames = []
+                        SoundStore.shared.resetForUITest()
+                        SoundStore.shared.resetPresetNamesForUITest()
+
+                        let japanese = Locale.current.language.languageCode?.identifier == "ja"
+                        if let source = Bundle.main.url(
+                            forResource: "PresetBell",
+                            withExtension: "caf"
+                        ) {
+                            for index in 1...20 {
+                                let fileName = "ManySound\(index).caf"
+                                let url = AudioConverter.shared.soundsDirectory
+                                    .appendingPathComponent(fileName)
+                                try? FileManager.default.removeItem(at: url)
+                                try? FileManager.default.copyItem(at: source, to: url)
+                                SoundStore.shared.add(AlarmSound(
+                                    name: japanese
+                                        ? "音 \(String(format: "%02d", index))"
+                                        : "Sound \(String(format: "%02d", index))",
+                                    fileName: fileName,
+                                    isPreset: false
+                                ))
+                            }
+                        }
+
+                        let tracks = (1...5).map {
+                            PlaylistTrack(soundFileName: "ManySound\($0).caf")
+                        }
+                        _ = PlaylistStore.shared.add(
+                            name: japanese ? "モーニング" : "Morning mix",
+                            tracks: tracks,
+                            playOrder: .shuffle,
+                            transition: .crossfade
+                        )
+
+                        // アラームの数（2本・1本）が2行目に出ることを見る
+                        AlarmStore.shared.add(AlarmEntry(
+                            hour: 7,
+                            minute: 0,
+                            isEnabled: true,
+                            label: japanese ? "朝" : "Morning",
+                            soundFileName: "ManySound1.caf"
+                        ))
+                        AlarmStore.shared.add(AlarmEntry(
+                            hour: 8,
+                            minute: 30,
+                            isEnabled: false,
+                            label: japanese ? "ジョギング" : "Jogging",
+                            soundFileName: "ManySound1.caf"
+                        ))
+                        AlarmStore.shared.add(AlarmEntry(
+                            hour: 22,
+                            minute: 15,
+                            isEnabled: false,
+                            label: japanese ? "読書" : "Reading",
+                            soundFileName: "ManySound20.caf"
+                        ))
+                    }
                     // UIテスト用: 取り込んだ音が1つある状態（#216）
                     if AppGroup.isUITestSeedOneSound {
                         AppGroup.hasCompletedOnboarding = true
