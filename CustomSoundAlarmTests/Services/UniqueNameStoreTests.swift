@@ -30,7 +30,9 @@ struct UniqueNameStoreTests {
         #expect(store.sounds.first { $0.fileName == file1 }?.name == base)
 
         // 大文字小文字と前後の空白を無視して重複を判定する
-        store.add(AlarmSound(name: base.uppercased(), fileName: file2))
+        let saved = store.add(AlarmSound(name: base.uppercased(), fileName: file2))
+        // 取り込み画面が選ぶのは、番号の付いた保存後の音
+        #expect(saved.name == "\(base.uppercased()) 2")
         #expect(
             store.sounds.first { $0.fileName == file2 }?.name
                 == "\(base.uppercased()) 2"

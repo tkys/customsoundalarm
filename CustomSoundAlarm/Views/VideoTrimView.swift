@@ -586,8 +586,8 @@ struct VideoImportFlow: View {
             lufsAtImport: result.lufsBefore,
             gainDbAtImport: result.gainDb
         )
-        soundStore.add(sound)
-        selectedSound = sound
+        let saved = soundStore.add(sound)
+        selectedSound = saved
         let showsVolumeNotice = LoudnessNormalizer.shouldShowVolumeNotice(
             gainDb: result.gainDb
         )
