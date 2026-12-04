@@ -60,23 +60,6 @@ struct PlaylistSuggestionLogicTests {
     }
 
     @Test
-    func availableNameUsesTheSmallestFreeNumber() {
-        let base = "マイプレイリスト"
-        #expect(PlaylistSuggestionLogic.availableName(
-            base: base, existingNames: []
-        ) == base)
-        #expect(PlaylistSuggestionLogic.availableName(
-            base: base, existingNames: [base]
-        ) == "\(base) 2")
-        #expect(PlaylistSuggestionLogic.availableName(
-            base: base, existingNames: [base, "\(base) 2"]
-        ) == "\(base) 3")
-        #expect(PlaylistSuggestionLogic.availableName(
-            base: base, existingNames: ["\(base) 2"]
-        ) == base)
-    }
-
-    @Test
     func planPreviewMatchesTheFirstThreeTracks() throws {
         let imported = (1...5).map { sound("sound\($0)") }
         let plan = try #require(PlaylistSuggestionLogic.plan(

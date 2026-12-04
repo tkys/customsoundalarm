@@ -186,7 +186,7 @@ struct LibraryView: View {
             }
         } else {
             Section {
-                ForEach(store.playlists) { playlist in
+                ForEach(PlaylistOrdering.newestFirst(store.playlists)) { playlist in
                     NavigationLink(value: playlist.id) {
                         PlaylistRowLabel(playlist: playlist)
                     }

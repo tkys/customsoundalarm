@@ -29,7 +29,10 @@ final class PlaylistStore {
         transition: PlaylistTransition = .off
     ) -> Playlist {
         let playlist = Playlist(
-            name: name,
+            name: UniqueNameLogic.availableName(
+                base: name,
+                existingNames: playlists.map(\.name)
+            ),
             tracks: tracks,
             playOrder: playOrder,
             transition: transition
@@ -48,6 +51,13 @@ final class PlaylistStore {
 
     /// 新規・既存を問わず保存する（#151 の編集画面用）。
     func upsert(_ playlist: Playlist) {
+        var playlist = playlist
+        // 同じ名前があれば番号を付ける。自分自身は比べる相手から外す（#372）
+        let others = playlists.filter { $0.id != playlist.id }.map(\.name)
+        playlist.name = UniqueNameLogic.availableName(
+            base: playlist.name,
+            existingNames: others
+        )
         if let index = playlists.firstIndex(where: { $0.id == playlist.id }) {
             playlists[index] = playlist
         } else {

@@ -42,15 +42,8 @@ struct SoundLibrarySections: View {
     @Environment(\.openURL) private var openURL
 
     private var importedSounds: [AlarmSound] {
-        let existing = Set(soundStore.sounds.map(\.fileName))
-        let recentNames = SoundUsageHistory.recentFileNames(
-            limit: soundStore.sounds.count,
-            existingFileNames: existing
-        )
-        return SoundPickerLogic.mySoundsByRecentUse(
-            in: soundStore.sounds,
-            recentFileNames: recentNames
-        )
+        // 新しく取り込んだものを一番上に（#372）。保存の順番は変えない。
+        SoundPickerLogic.mySoundsNewestFirst(in: soundStore.sounds)
     }
 
     private var presets: [AlarmSound] {
@@ -294,9 +287,15 @@ struct SoundLibrarySections: View {
                 }
                 .onDelete { indexSet in
                     guard !isSelecting else { return }
-                    let targets = imported
+                    // 逆順でも違う音を消さないよう、表示している配列から引く（#372）。
+                    // 消すたびに imported が変わるので、先に固定する。
+                    let displayed = imported
                     for index in indexSet {
-                        soundStore.remove(targets[index])
+                        guard let sound = SoundPickerLogic.soundToDelete(
+                            in: displayed,
+                            at: index
+                        ) else { continue }
+                        soundStore.remove(sound)
                     }
                 }
             }
