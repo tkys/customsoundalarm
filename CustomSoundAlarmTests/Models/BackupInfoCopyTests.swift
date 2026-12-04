@@ -6,7 +6,7 @@ import Foundation
 struct BackupInfoCopyTests {
 
     private static let languages = [
-        "en", "ja", "fr", "de", "es", "pt-BR", "it", "nl", "ko", "zh-Hans", "ar", "pl", "cs"
+        "en", "ja", "fr", "de", "es", "pt-BR", "it", "nl", "ko", "zh-Hans", "ar", "pl", "cs", "tr"
     ]
 
     private func strings(for language: String) throws -> [String: String] {

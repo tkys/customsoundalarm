@@ -7,7 +7,7 @@ import Foundation
 struct LocalizationCompletenessTests {
 
     private static let languages = [
-        "en", "ja", "fr", "de", "es", "pt-BR", "it", "nl", "ko", "zh-Hans", "ar", "pl", "cs"
+        "en", "ja", "fr", "de", "es", "pt-BR", "it", "nl", "ko", "zh-Hans", "ar", "pl", "cs", "tr"
     ]
 
     private static let addedLanguages = [
@@ -89,6 +89,41 @@ struct LocalizationCompletenessTests {
         }
     }
 
+    /// 共有の拡張とウィジェットにも、en にあるキーが tr でそろっている（#377）。
+    /// ほかの言語は en とそろっていない既存のキーがあるため、今回足した tr を見る。
+    @Test
+    func extensionTurkishKeysMatchEnglish() throws {
+        let plugIns = Bundle.main.bundleURL.appendingPathComponent("PlugIns")
+        for name in ["ShareExtension.appex", "CustomSoundAlarmWidget.appex"] {
+            let bundle = try #require(
+                Bundle(url: plugIns.appendingPathComponent(name)),
+                "\(name) が見つからない"
+            )
+            let english = try strings(in: bundle, language: "en")
+            let turkish = try strings(in: bundle, language: "tr")
+            let missing = Set(english.keys)
+                .subtracting(turkish.keys)
+                .sorted()
+            #expect(
+                missing.isEmpty,
+                "\(name) tr に足りないキー: \(missing)"
+            )
+        }
+    }
+
+    private func strings(in bundle: Bundle, language: String) throws -> [String: String] {
+        let path = try #require(
+            bundle.path(
+                forResource: "Localizable",
+                ofType: "strings",
+                inDirectory: nil,
+                forLocalization: language
+            ),
+            "\(bundle.bundleURL.lastPathComponent) Localizable.strings for \(language)"
+        )
+        return try #require(NSDictionary(contentsOfFile: path) as? [String: String])
+    }
+
     @Test
     func pluralDeleteMessageExistsInEveryLanguage() throws {
         for language in Self.languages {
@@ -163,6 +198,7 @@ struct LocalizationCompletenessTests {
             "ko": ["video": "사진 앱의 동영상", "audio": "파일 앱의 오디오", "preset": "앱 사운드로 시험하기"],
             "zh-Hans": ["video": "“照片”中的视频", "audio": "“文件”中的音频", "preset": "试试 App 内的声音"],
             "ar": ["video": "فيديوهات في الصور", "audio": "صوت في الملفات", "preset": "جرّب صوتًا من التطبيق"],
+            "tr": ["video": "Fotoğraflar'daki videolar", "audio": "Dosyalar'daki sesler", "preset": "Uygulamadaki bir sesi dene"],
         ]
 
         for language in Self.languages {

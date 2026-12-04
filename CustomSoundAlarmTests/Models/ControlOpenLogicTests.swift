@@ -36,7 +36,7 @@ struct ControlOpenLogicTests {
         let widgetBundle = try #require(Bundle(url: widgetURL))
         let languages = [
             "en", "ja", "ar", "cs", "de", "es", "fr", "it", "ko", "nl", "pl",
-            "pt-BR", "zh-Hans"
+            "pt-BR", "tr", "zh-Hans"
         ]
         for language in languages {
             let path = try #require(
