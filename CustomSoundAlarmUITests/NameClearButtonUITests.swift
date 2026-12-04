@@ -66,4 +66,37 @@ final class NameClearButtonUITests: XCTestCase {
             "saving with a name should close the crop screen: \(app.debugDescription)"
         )
     }
+
+    /// ライブラリの「名前を変更」のアラートにも、同じ × が付く。
+    func testRenameAlertHasClearButton() {
+        app.launchArguments = [
+            "-uitest-open-library",
+            "-uitest-seed-one-sound",
+            "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"
+        ]
+        app.launch()
+        XCTAssertTrue(
+            app.collectionViews["library.root"].waitForExistence(timeout: 15),
+            app.debugDescription
+        )
+
+        let row = app.buttons["library.sound.UnlockFirst.caf"]
+        for _ in 0..<8 where !row.exists {
+            app.collectionViews["library.root"].swipeUp()
+        }
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        row.press(forDuration: 1.0)
+
+        let rename = app.buttons["名前を変更"]
+        XCTAssertTrue(rename.waitForExistence(timeout: 5), app.debugDescription)
+        rename.tap()
+
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
+        field.tap()
+        XCTAssertTrue(
+            field.buttons.firstMatch.waitForExistence(timeout: 5),
+            "the alert field should get the clear button: \(field.debugDescription)"
+        )
+    }
 }
