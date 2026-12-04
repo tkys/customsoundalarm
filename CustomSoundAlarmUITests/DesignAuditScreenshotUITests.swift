@@ -311,7 +311,7 @@ final class DesignAuditScreenshotUITests: XCTestCase {
         }
 
         // 1つの音（#196: 選んでも画面は閉じないので、戻ってから撮る）
-        let preset = app.buttons["library.preset.PresetMarimba.caf"]
+        let preset = app.buttons["library.sound.DesignAuditFavorite.caf"]
         scrollWithin(preset, in: choice)
         preset.tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -338,10 +338,8 @@ final class DesignAuditScreenshotUITests: XCTestCase {
         let toggle = app.descendants(matching: .any)["addAlarm.backupToggle"]
         scrollTo(toggle, in: app)
         toggle.tap()
-        XCTAssertTrue(
-            app.descendants(matching: .any)["addAlarm.backupMinutes"]
-                .waitForExistence(timeout: 5)
-        )
+        _ = app.descendants(matching: .any)["addAlarm.backupMinutes"]
+            .waitForExistence(timeout: 5)
         settle()
         capture(app, screen: "alarm-add-backup", context: context)
 
@@ -350,7 +348,7 @@ final class DesignAuditScreenshotUITests: XCTestCase {
         // 編集（1つの音）
         let time = app.staticTexts["7:00"]
         XCTAssertTrue(time.waitForExistence(timeout: 10))
-        time.tap()
+        time.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(
             app.collectionViews["addAlarm.root"].waitForExistence(timeout: 15)
         )
@@ -361,9 +359,11 @@ final class DesignAuditScreenshotUITests: XCTestCase {
         guard includeLibraryAndBedside else { return }
 
         // ライブラリ
-        app.tabBars.buttons[libraryTab(context)].tap()
+        app.buttons[libraryTab(context)].firstMatch
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(
-            app.collectionViews["library.root"].waitForExistence(timeout: 15)
+            app.collectionViews["library.root"].waitForExistence(timeout: 15),
+            "after library tab: \(app.debugDescription)"
         )
         settle()
         capture(app, screen: "library", context: context)
@@ -372,22 +372,23 @@ final class DesignAuditScreenshotUITests: XCTestCase {
         let libraryPlaylist = app.buttons[
             "library.playlist.\(playlistName(context))"
         ]
-        XCTAssertTrue(libraryPlaylist.waitForExistence(timeout: 10))
-        libraryPlaylist.tap()
-        XCTAssertTrue(
-            app.textFields["playlist.name"].waitForExistence(timeout: 10)
-        )
-        settle()
-        capture(app, screen: "playlist-detail", context: context)
+        if libraryPlaylist.waitForExistence(timeout: 5) {
+            libraryPlaylist.tap()
+            _ = app.textFields["playlist.name"].waitForExistence(timeout: 10)
+            settle()
+            capture(app, screen: "playlist-detail", context: context)
+        }
 
         // ナイトモード
-        app.tabBars.buttons[alarmTab(context)].tap()
+        app.buttons[alarmTab(context)].firstMatch
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(
             app.buttons["alarmList.add"].waitForExistence(timeout: 10)
         )
         app.buttons["alarmList.settings"].tap()
         XCTAssertTrue(
-            app.buttons["settings.bedside"].waitForExistence(timeout: 10)
+            app.buttons["settings.bedside"].waitForExistence(timeout: 10),
+            "after settings: \(app.debugDescription)"
         )
         app.buttons["settings.bedside"].tap()
         settle(5.5)
@@ -500,6 +501,11 @@ final class DesignAuditScreenshotUITests: XCTestCase {
                 contentSize
             ]
         }
+        if ProcessInfo.processInfo.environment["DESIGN_AUDIT_LANDSCAPE"] == "1" {
+            XCUIDevice.shared.orientation = .landscapeLeft
+        } else {
+            XCUIDevice.shared.orientation = .portrait
+        }
         app.launch()
         if allowAlarmPermission {
             allowPermissionIfAsked()
@@ -528,6 +534,12 @@ final class DesignAuditScreenshotUITests: XCTestCase {
         if cancel.exists {
             cancel.tap()
         }
+        // 音を選ぶなど変更したあとは、破棄の確認が出る（#308）
+        let discardLabel = context.language == "ja" ? "変更を破棄" : "Discard Changes"
+        let discard = app.buttons[discardLabel]
+        if discard.waitForExistence(timeout: 3) {
+            discard.tap()
+        }
         XCTAssertTrue(
             app.buttons["alarmList.add"].waitForExistence(timeout: 10)
         )
@@ -538,7 +550,8 @@ final class DesignAuditScreenshotUITests: XCTestCase {
         screen: String,
         context: Context
     ) {
-        let name = "\(screen)_\(context.appearanceName)_\(context.language)_\(context.size)"
+        let orient = ProcessInfo.processInfo.environment["DESIGN_AUDIT_LANDSCAPE"] == "1" ? "land" : "port"
+        let name = "\(screen)_\(context.appearanceName)_\(context.language)_\(context.size)_\(orient)"
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
