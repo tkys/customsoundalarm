@@ -621,6 +621,8 @@ struct AlarmDetailView: View {
                 )
                 .datePickerStyle(.wheel)
                 .labelsHidden()
+                // iPad でも候補と同じ幅で中央に置く（#384）
+                .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("addAlarm.timePicker")
             }
         }

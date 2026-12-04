@@ -168,6 +168,7 @@ struct ContentView: View {
     @ScaledMetric(relativeTo: .body) private var skipActionIconSize: CGFloat = 17
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -186,6 +187,8 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ZStack {
+                Color.warmListBackground
+                    .ignoresSafeArea()
                 Group {
                     if alarmStore.alarms.isEmpty {
                         emptyState
@@ -193,6 +196,13 @@ struct ContentView: View {
                         alarmList
                     }
                 }
+                // 大きな iPad では行を読みやすい幅に収めて中央に置く（#384）
+                .frame(
+                    maxWidth: horizontalSizeClass == .regular
+                        ? 680
+                        : .infinity
+                )
+                .frame(maxWidth: .infinity)
                 .navigationTitle(String(localized: "alarm_title"))
                 .toolbar(showingOnboarding ? .hidden : .visible, for: .tabBar)
                 // オンボーディング中は、押せる所をオンボーディングの中だけにする（#357）
@@ -302,6 +312,7 @@ struct ContentView: View {
                         )
                     }
                 )
+                    .modifier(PadPageSheet())
                     .onDisappear {
                         addScreenVisible = false
                         addAlarmRequest = nil
@@ -330,6 +341,7 @@ struct ContentView: View {
                         )
                     }
                 )
+                    .modifier(PadPageSheet())
                     .onDisappear {
                         editScreenVisible = false
                         selectedAlarm = nil
@@ -2979,5 +2991,17 @@ struct AlarmRow: View {
 
     private var repeatSummary: String {
         AlarmRepeatSummary.text(for: alarm.repeatWeekdays)
+    }
+}
+
+/// iPad では追加・編集のシートを、中身が入る大きさ（page）にする（#384）。
+/// iPhone の見た目は変えない。
+private struct PadPageSheet: ViewModifier {
+    func body(content: Content) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            content.presentationSizing(.page)
+        } else {
+            content
+        }
     }
 }
