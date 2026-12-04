@@ -1,14 +1,17 @@
-■ Yedek alarmlar tek dokunuşla
-Bir alarma uzun basıp «Duplicate» (çoğalt) menüsünü açın; 5, 1 veya 10 dakika arayla iki alarm daha tek seferde eklensin. Tek tek oluşturup saatini düzeltmeniz gerekmez.
+■ Yeni içe aktardığınız sesi hemen bulun
+• Kütüphane ve çalma listeleri artık en yenileri önce gösteriyor.
+• Seslerin görselleri daha büyük; adın altında süre ve onu kullanan alarm sayısı görünüyor.
+• Aynı adlı seslere numara verilir, böylece karıştırmazsınız.
 
-■ Sesiniz daha az adımda alarm olsun
-• İçe aktardıktan sonra doğrudan alarm düzenlemeye dönersiniz. Kendiniz geri dönmeniz gerekmez.
-• Kırpma ekranı daha sade, dalga formu daha büyük; kesme yerini ayarlamak daha kolay.
+■ Çalamayan alarm kalmasın
+Alarmlara izin vermeden ilk alarmınızı kaydederseniz, uygulama sizi hemen Ayarlar'a yönlendirir (yalnızca bir kez).
 
 ■ Diğer değişiklikler
-• Yarının şarkısı artık sadece uygulamayı açtığınız için değişmiyor. Karışık çalma listeleri, alarmı durdurduğunuzda sıra değiştirir.
-• Çalan alarm uygulamanın renginde görünür; My Sound Alarm'ı bir bakışta tanırsınız.
-• Listedeki açma/kapama düğmelerine dokunmak daha kolay.
-• İkinci alarmı kaydettikten sonraki öneri artık görünür kalıyor, ekranın altında gizlenmiyor.
+• Çalma listesinde bir şarkı satırına dokunarak dinleyin. Şarkı seçerken ▶︎ ile de dinleyebilirsiniz.
+• Ad alanlarında tek dokunuşla temizlemek için × düğmesi var.
+• iPad'de saat çarkı ve listeler artık ekrana uyuyor.
+• Düzeltildi: Alarm saatinden sonra kaydetmek, bugün yalnızca uyuyakalma korumasının çalmasına yol açabiliyordu.
+• Widget'taki "Ertelendi" ifadesi artık sizin dilinizde görünüyor.
+• Türkçe desteği eklendi.
 
 My Sound Alarm'ı kullandığınız için teşekkürler.

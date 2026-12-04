@@ -1,14 +1,17 @@
-■ Alarmas de respaldo con un toque
-Mantén pulsada una alarma y abre «Duplicar» para añadir dos más, separadas 5, 1 o 10 minutos, de una vez. Ya no tienes que crearlas una a una y corregir la hora.
+■ Encuentra al momento el sonido que acabas de importar
+• La biblioteca y las playlists muestran ahora primero lo más reciente.
+• Las imágenes de los sonidos son más grandes, con la duración y el número de alarmas que lo usan bajo el nombre.
+• Los sonidos con el mismo nombre llevan un número, para que no los confundas.
 
-■ Tu sonido como alarma, en menos pasos
-• Después de importar, vuelves directamente a editar la alarma. No hace falta volver atrás.
-• La pantalla de recorte es más clara y la forma de onda más grande, así es más fácil ajustar dónde cortar.
+■ Se acabaron las alarmas que no pueden sonar
+Si guardas tu primera alarma sin permitir las alarmas, la app te lleva a Ajustes en ese momento (solo una vez).
 
 ■ Otros cambios
-• La canción de mañana ya no cambia solo por abrir la app. Las listas aleatorias cambian de orden cuando detienes la alarma.
-• Una alarma que suena usa el color de la app, para reconocer My Sound Alarm de un vistazo.
-• Los interruptores de la lista son más fáciles de pulsar.
-• La sugerencia tras guardar una segunda alarma ahora se ve, en lugar de quedar oculta al final de la pantalla.
+• Toca una fila de la playlist para escuchar la canción. También puedes escuchar con ▶︎ al elegir canciones.
+• Los campos de nombre tienen un botón × para borrarlos de un toque.
+• En iPad, la rueda de la hora y las listas se ajustan a la pantalla.
+• Corregido: guardar después de la hora de la alarma podía hacer sonar hoy solo la alarma antisueño.
+• El texto «Pospuesta» del widget aparece ahora en tu idioma.
+• Añadido el turco.
 
 Gracias por usar My Sound Alarm.

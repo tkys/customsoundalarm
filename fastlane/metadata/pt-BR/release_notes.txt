@@ -1,14 +1,17 @@
-■ Alarmes reserva com um toque
-Toque e segure um alarme e abra “Duplicar” para adicionar mais dois, com 5, 1 ou 10 minutos de diferença, de uma vez. Não precisa criar um por um e acertar o horário.
+■ Encontre na hora o som que você acabou de importar
+• A biblioteca e as playlists agora mostram os mais recentes primeiro.
+• As imagens dos sons estão maiores, com a duração e o número de alarmes que o usam abaixo do nome.
+• Sons com o mesmo nome recebem um número, para você não confundir.
 
-■ Seu som como alarme, em menos passos
-• Depois de importar, você volta direto para a edição do alarme. Não precisa voltar sozinho.
-• A tela de corte ficou mais limpa e a forma de onda maior, então é mais fácil acertar onde cortar.
+■ Chega de alarme que não pode tocar
+Se você salvar o primeiro alarme sem permitir alarmes, o app leva você aos Ajustes na hora (só uma vez).
 
 ■ Outras mudanças
-• A música de amanhã não muda mais só porque você abriu o app. Playlists aleatórias mudam de ordem quando você para o alarme.
-• Um alarme tocando usa a cor do app, para reconhecer o My Sound Alarm de relance.
-• Os botões de ligar e desligar da lista ficaram mais fáceis de tocar.
-• A sugestão depois de salvar um segundo alarme agora fica visível, em vez de se esconder na parte de baixo da tela.
+• Toque numa linha da playlist para ouvir a música. Ao escolher músicas, você também pode ouvir com ▶︎.
+• Os campos de nome têm um botão × para apagar tudo com um toque.
+• No iPad, a roda de horário e as listas agora se ajustam à tela.
+• Corrigido: salvar depois do horário do alarme podia fazer tocar hoje só o alarme contra sono pesado.
+• O aviso "Soneca ativada" do widget agora aparece no seu idioma.
+• Adicionado o turco.
 
 Obrigado por usar o My Sound Alarm.

@@ -1,14 +1,17 @@
-■ Zapasowe budziki jednym dotknięciem
-Przytrzymaj budzik i otwórz „Duplikuj”, aby od razu dodać dwa kolejne, co 5, 1 lub 10 minut. Nie trzeba tworzyć ich po kolei i poprawiać godziny.
+■ Dopiero co zaimportowany dźwięk od razu pod ręką
+• Biblioteka i playlisty pokazują teraz najnowsze na początku.
+• Obrazy dźwięków są większe, a pod nazwą widać długość i liczbę alarmów, które go używają.
+• Dźwięki o tej samej nazwie dostają numer, więc ich nie pomylisz.
 
-■ Twój dźwięk jako budzik w mniejszej liczbie kroków
-• Po imporcie wracasz od razu do edycji budzika. Nie musisz się cofać.
-• Ekran przycinania jest przejrzystszy, a przebieg fali większy, więc łatwiej ustawić miejsce cięcia.
+■ Koniec z alarmami, które nie mogą zadzwonić
+Jeśli zapiszesz pierwszy alarm bez zezwolenia na alarmy, aplikacja od razu zaprowadzi Cię do Ustawień (tylko raz).
 
 ■ Inne zmiany
-• Jutrzejsza piosenka nie zmienia się już tylko dlatego, że otworzysz aplikację. Losowe playlisty zmieniają kolejność po wyłączeniu budzika.
-• Dzwoniący budzik ma kolor aplikacji, więc od razu rozpoznasz My Sound Alarm.
-• Przełączniki na liście łatwiej trafić.
-• Propozycja po zapisaniu drugiego budzika jest teraz widoczna i nie chowa się na dole ekranu.
+• Stuknij wiersz utworu na playliście, by go posłuchać. Przy wybieraniu utworów możesz też odsłuchać przez ▶︎.
+• Pola nazwy mają przycisk ×, który czyści je jednym stuknięciem.
+• Na iPadzie koło godziny i listy dopasowują się do ekranu.
+• Naprawiono: zapisanie po godzinie alarmu mogło sprawić, że dziś dzwonił tylko alarm przeciw zaspaniu.
+• Napis „Drzemka” w widżecie pojawia się teraz w Twoim języku.
+• Dodano turecki.
 
 Dziękujemy za korzystanie z My Sound Alarm.

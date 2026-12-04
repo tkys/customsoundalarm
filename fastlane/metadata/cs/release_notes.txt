@@ -1,14 +1,17 @@
-■ Záložní budíky jedním klepnutím
-Podrž budík a otevři „Duplikovat“ – najednou přidáš další dva po 5, 1 nebo 10 minutách. Nemusíš je vytvářet po jednom a opravovat čas.
+■ Právě importovaný zvuk najdete hned
+• Knihovna a playlisty teď ukazují nejnovější jako první.
+• Obrázky zvuků jsou větší a pod názvem je délka a počet budíků, které ho používají.
+• Zvuky se stejným názvem dostanou číslo, takže si je nespletete.
 
-■ Tvůj zvuk jako budík na méně kroků
-• Po importu se vrátíš rovnou k úpravě budíku. Nemusíš se vracet sám.
-• Obrazovka střihu je přehlednější a průběh zvuku větší, takže se snáz trefíš, kde stříhat.
+■ Už žádné budíky, které nemůžou zazvonit
+Když uložíte první budík bez povolení budíků, aplikace vás hned navede do Nastavení (jen jednou).
 
 ■ Další změny
-• Zítřejší písnička se už nezmění jen tím, že otevřeš aplikaci. Náhodné playlisty mění pořadí, když budík vypneš.
-• Zvonící budík má barvu aplikace, takže My Sound Alarm poznáš na první pohled.
-• Přepínače v seznamu se snáz trefují.
-• Návrh po uložení druhého budíku je teď vidět a neschovává se na spodku obrazovky.
+• Klepnutím na řádek skladby v playlistu si ji poslechnete. Při výběru skladeb můžete poslouchat i přes ▶︎.
+• Pole pro název mají tlačítko × pro smazání jedním klepnutím.
+• Na iPadu se kolečko času a seznamy přizpůsobí obrazovce.
+• Opraveno: uložení po čase budíku mohlo dnes spustit jen pojistku proti zaspání.
+• Nápis „Odloženo“ ve widgetu se teď zobrazuje ve vašem jazyce.
+• Přidána turečtina.
 
-Děkujeme, že používáš My Sound Alarm.
+Děkujeme, že používáte My Sound Alarm.

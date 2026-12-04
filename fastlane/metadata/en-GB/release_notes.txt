@@ -1,14 +1,17 @@
-■ Backup alarms in one tap
-Long-press an alarm and open "Duplicate" to add two more, 5, 1 or 10 minutes apart, at once. No need to create each one and fix its time.
+■ Find the sound you just imported, right away
+• Your library and playlists now show the newest first.
+• Sound images are larger, with the length and the number of alarms using it under the name.
+• Sounds with the same name get a number, so you won't mix them up.
 
-■ Your sound to an alarm in fewer steps
-• After you import, you go straight back to the alarm editor. No need to go back yourself.
-• The trim screen is cleaner, with a larger waveform, so it is easier to set where to cut.
+■ No more alarms that can't ring
+If you save your first alarm without allowing alarms, the app takes you to Settings right there (only once).
 
 ■ Other changes
-• Tomorrow's song no longer changes just because you open the app. Shuffle and random playlists change order when you stop the alarm.
-• A ringing alarm now uses the app's colour, so you can tell it is My Sound Alarm at a glance.
-• The on/off switches in the list are easier to tap.
-• The suggestion after saving a second alarm now stays visible instead of hiding at the bottom of the screen.
+• Tap a song row in a playlist to hear it. You can also preview with ▶︎ when choosing songs.
+• Name fields now have an × button to clear them in one tap.
+• On iPad, the time wheel and lists now fit the screen.
+• Fixed an issue where saving after the alarm time could make only the oversleep guard ring today.
+• The widget's "Snoozing" label now appears in your language.
+• Added Turkish.
 
 Thank you for using My Sound Alarm.

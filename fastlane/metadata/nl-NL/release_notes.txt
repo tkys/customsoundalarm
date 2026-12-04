@@ -1,14 +1,17 @@
-■ Reservewekkers met één tik
-Houd een wekker ingedrukt en open ‘Dupliceer’ om er in één keer twee bij te zetten, 5, 1 of 10 minuten uit elkaar. Je hoeft ze niet meer een voor een te maken en de tijd aan te passen.
+■ Het geluid dat je net importeerde, meteen terugvinden
+• Bibliotheek en playlists tonen nu de nieuwste eerst.
+• Afbeeldingen van geluiden zijn groter, met de lengte en het aantal wekkers dat het gebruikt onder de naam.
+• Geluiden met dezelfde naam krijgen een nummer, zodat je ze niet verwisselt.
 
-■ Je eigen geluid als wekker, in minder stappen
-• Na het importeren ga je meteen terug naar het bewerken van de wekker. Zelf teruggaan is niet nodig.
-• Het knipscherm is rustiger en de golfvorm groter, zodat je makkelijker kiest waar je knipt.
+■ Geen wekkers meer die niet kunnen afgaan
+Bewaar je je eerste wekker zonder wekkers toe te staan, dan brengt de app je meteen naar Instellingen (maar één keer).
 
 ■ Overige wijzigingen
-• Het nummer van morgen verandert niet meer alleen omdat je de app opent. Willekeurige playlists veranderen van volgorde als je de wekker stopt.
-• Een afgaande wekker heeft de kleur van de app, zodat je My Sound Alarm meteen herkent.
-• De schakelaars in de lijst zijn makkelijker aan te tikken.
-• De suggestie na het bewaren van een tweede wekker blijft nu zichtbaar en verdwijnt niet meer onder in het scherm.
+• Tik op een rij in een playlist om het nummer te horen. Ook bij het kiezen van nummers kun je luisteren met ▶︎.
+• Naamvelden hebben nu een ×-knop om alles in één tik te wissen.
+• Op iPad passen het tijdwiel en de lijsten nu bij het scherm.
+• Opgelost: bewaren na de wektijd kon vandaag alleen de verslaapbeveiliging laten afgaan.
+• „Sluimert” in de widget verschijnt nu in jouw taal.
+• Turks toegevoegd.
 
-Bedankt dat je My Sound Alarm gebruikt.
+Bedankt voor het gebruik van My Sound Alarm.

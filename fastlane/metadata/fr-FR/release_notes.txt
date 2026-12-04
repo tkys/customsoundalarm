@@ -1,14 +1,17 @@
-■ Des alarmes de secours en un appui
-Appuie longuement sur une alarme et ouvre « Dupliquer » pour en ajouter deux de plus, à 5, 1 ou 10 minutes d’écart, d’un coup. Plus besoin de les créer une par une et de corriger l’heure.
+■ Retrouvez tout de suite le son que vous venez d'importer
+• La bibliothèque et les playlists affichent désormais les plus récents en premier.
+• Les images des sons sont plus grandes, avec la durée et le nombre d'alarmes qui l'utilisent sous le nom.
+• Les sons portant le même nom reçoivent un numéro : plus de confusion.
 
-■ Ton son en alarme, en moins d’étapes
-• Après l’import, tu reviens directement à l’édition de l’alarme. Plus besoin de revenir en arrière.
-• L’écran de découpe est plus clair, avec une forme d’onde plus grande : il est plus facile de placer la coupe.
+■ Plus d'alarme qui ne peut pas sonner
+Si vous enregistrez votre première alarme sans avoir autorisé les alarmes, l'app vous mène aussitôt aux Réglages (une seule fois).
 
 ■ Autres changements
-• La chanson de demain ne change plus simplement parce que tu ouvres l’app. Les playlists aléatoires changent d’ordre quand tu arrêtes l’alarme.
-• Une alarme qui sonne prend la couleur de l’app, pour reconnaître My Sound Alarm d’un coup d’œil.
-• Les interrupteurs de la liste sont plus faciles à toucher.
-• La suggestion après l’enregistrement d’une deuxième alarme reste visible au lieu de se cacher en bas de l’écran.
+• Touchez une ligne de la playlist pour écouter le morceau. Vous pouvez aussi écouter avec ▶︎ en choisissant les morceaux.
+• Les champs de nom ont un bouton × pour tout effacer d'un geste.
+• Sur iPad, la roue de l'heure et les listes s'adaptent à l'écran.
+• Correction : enregistrer après l'heure de l'alarme pouvait faire sonner aujourd'hui seulement l'alarme anti-rendormissement.
+• L'indication « Rappel en cours » du widget s'affiche dans votre langue.
+• Ajout du turc.
 
 Merci d'utiliser My Sound Alarm.

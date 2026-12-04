@@ -1,14 +1,17 @@
-■ Sicherheitswecker mit einem Tippen
-Halte einen Wecker gedrückt und öffne „Duplizieren“, um zwei weitere im Abstand von 5, 1 oder 10 Minuten auf einmal hinzuzufügen. Du musst nicht jeden einzeln anlegen und die Zeit anpassen.
+■ Gerade importierte Töne sofort finden
+• Bibliothek und Playlists zeigen jetzt die neuesten zuerst.
+• Die Bilder der Töne sind größer, mit Länge und Anzahl der Wecker, die ihn nutzen, unter dem Namen.
+• Töne mit gleichem Namen erhalten eine Nummer, damit du sie nicht verwechselst.
 
-■ Dein Sound als Wecker – mit weniger Schritten
-• Nach dem Import kommst du direkt zurück zum Bearbeiten des Weckers. Kein Zurücktippen nötig.
-• Der Zuschneide-Bildschirm ist aufgeräumter und die Wellenform größer, so triffst du die Schnittstelle leichter.
+■ Kein Wecker mehr, der nicht klingeln kann
+Speicherst du deinen ersten Wecker, ohne Wecker erlaubt zu haben, führt dich die App direkt zu den Einstellungen (nur einmal).
 
 ■ Weitere Änderungen
-• Der Song für morgen ändert sich nicht mehr, nur weil du die App öffnest. Playlists mit Zufallswiedergabe wechseln die Reihenfolge, wenn du den Wecker stoppst.
-• Ein klingelnder Wecker erscheint jetzt in der Farbe der App, so erkennst du My Sound Alarm auf einen Blick.
-• Die Schalter in der Liste sind leichter zu treffen.
-• Der Vorschlag nach dem Speichern eines zweiten Weckers bleibt jetzt sichtbar und verschwindet nicht mehr unten am Bildschirm.
+• Tippe in einer Playlist auf eine Zeile, um den Song zu hören. Auch beim Auswählen von Songs kannst du mit ▶︎ reinhören.
+• Namensfelder haben jetzt eine ×-Taste zum Löschen mit einem Tipp.
+• Auf dem iPad passen Zeitrad und Listen jetzt zum Bildschirm.
+• Behoben: Speichern nach der Weckzeit konnte heute nur den Verschlafschutz klingeln lassen.
+• „Schlummert“ im Widget erscheint jetzt in deiner Sprache.
+• Türkisch hinzugefügt.
 
 Danke, dass du My Sound Alarm nutzt.
