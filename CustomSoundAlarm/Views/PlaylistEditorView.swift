@@ -346,17 +346,9 @@ struct PlaylistTrackPickerView: View {
             .totalSeconds(durations: store.durationsByFileName)
     }
 
-    /// ライブラリ・音の選択と同じ並び（最近使った順→新しい順）。
+    /// ライブラリ・音の選択と同じ並び（新しい順・#372）。
     private var importedSounds: [AlarmSound] {
-        let existing = Set(soundStore.sounds.map(\.fileName))
-        let recentNames = SoundUsageHistory.recentFileNames(
-            limit: soundStore.sounds.count,
-            existingFileNames: existing
-        )
-        return SoundPickerLogic.mySoundsByRecentUse(
-            in: soundStore.sounds,
-            recentFileNames: recentNames
-        )
+        SoundPickerLogic.mySoundsNewestFirst(in: soundStore.sounds)
     }
 
     private var presets: [AlarmSound] {

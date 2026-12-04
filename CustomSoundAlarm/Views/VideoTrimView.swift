@@ -246,7 +246,8 @@ struct VideoImportFlow: View {
 
     /// 「この範囲を追加」が押せる条件
     private var canSave: Bool {
-        extractedAudioURL != nil && endTime > startTime && !soundName.isEmpty
+        extractedAudioURL != nil && endTime > startTime
+            && NameInputLogic.canUse(soundName)
     }
 
     /// 波形UIの選択範囲（再生のくり返しにも使う・#303）
@@ -577,16 +578,16 @@ struct VideoImportFlow: View {
         extractedAudioURL = nil
 
         let sound = AlarmSound(
-            name: soundName.isEmpty
+            name: NameInputLogic.trimmed(soundName).isEmpty
                 ? videoURL.deletingPathExtension().lastPathComponent
-                : soundName,
+                : NameInputLogic.trimmed(soundName),
             fileName: cafName,
             thumbnailFileName: thumbnailFileName,
             lufsAtImport: result.lufsBefore,
             gainDbAtImport: result.gainDb
         )
-        soundStore.add(sound)
-        selectedSound = sound
+        let saved = soundStore.add(sound)
+        selectedSound = saved
         let showsVolumeNotice = LoudnessNormalizer.shouldShowVolumeNotice(
             gainDb: result.gainDb
         )
@@ -689,6 +690,7 @@ struct VideoImportFlow: View {
             TextField("sound_name_placeholder", text: $soundName)
                 .textFieldStyle(.plain)
                 .submitLabel(.done)
+                .accessibilityIdentifier("videoCrop.name")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -724,6 +726,7 @@ struct VideoImportFlow: View {
             .foregroundStyle(.white)
         }
         .disabled(isProcessing || !canSave)
+        .accessibilityIdentifier("videoCrop.cropAndSave")
     }
 }
 

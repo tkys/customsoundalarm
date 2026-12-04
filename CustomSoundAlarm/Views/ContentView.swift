@@ -152,6 +152,10 @@ struct ContentView: View {
     @State private var reportedPermissionBannerStatus: AlarmPermissionStatus?
     /// 設定アプリへ移る前のシート（#239）
     @State private var showingPermissionSettings = false
+    /// いま出しているシートの入口（計測・#383）
+    @State private var permissionSettingsOrigin: PermissionBannerOrigin = .listBanner
+    /// 保存後に許可を確かめる（#383）
+    @State private var pendingPermissionCheckAfterSave = false
     /// 許可がオンになったときの触覚（#239）
     @State private var permissionFeedbackTrigger = 0
     @State private var skipToast: String?
@@ -398,11 +402,15 @@ struct ContentView: View {
                     )
                 }
             }
-            .sheet(isPresented: $showingPermissionSettings) {
+            .sheet(isPresented: $showingPermissionSettings, onDismiss: {
+                // 保存後に出したシートなら、閉じてから行を光らせる（#383）
+                startPendingSpotlight()
+            }) {
                 PermissionSettingsSheet {
                     AnalyticsService.shared.capture(.permissionBannerTapped(
                         status: .denied,
-                        step: .settingsOpened
+                        step: .settingsOpened,
+                        origin: permissionSettingsOrigin
                     ))
                     showingPermissionSettings = false
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -428,6 +436,10 @@ struct ContentView: View {
             presentNextShareImportIfNeeded()
             let wasAuthorized = scheduler.permissionStatus == .authorized
             scheduler.refreshPermissionStatus()
+            if scheduler.permissionStatus == .authorized {
+                // 許可されたら、保存後の案内の記録を消す（#383）
+                AppGroup.permissionPromptedAfterSave = false
+            }
             if !wasAuthorized, scheduler.permissionStatus == .authorized {
                 scheduler.syncAlarms(alarmStore.alarms, trigger: .foreground)
                 permissionFeedbackTrigger += 1
@@ -1241,11 +1253,16 @@ struct ContentView: View {
         shouldAnnounce: Bool,
         stackOffer: StackOffer?
     ) {
+        // 保存が済んだので、シートが閉じたら許可を確かめる（#383）
+        pendingPermissionCheckAfterSave = true
         pendingUntilRing = nil
         pendingStackOffer = stackOffer
         activeStackOffer = nil
         pendingStackAddition = nil
         if shouldAnnounce,
+           PermissionPromptAfterSaveLogic.showsUntilRing(
+               status: scheduler.permissionStatus
+           ),
            let message = NextRingAnnouncement.message(for: alarm) {
             pendingUntilRing = PendingUntilRing(
                 alarmID: alarm.id,
@@ -1273,8 +1290,66 @@ struct ContentView: View {
         #endif
     }
 
-    /// シートが閉じきってから、行を入れてスクロール・光り方を始める（#282 レビュー）。
+    /// シートが閉じきってから、許可を確かめて、行を入れてスクロール・光り方を始める
+    /// （#282 レビュー / #383）。
     private func startPendingSpotlight() {
+        guard pendingPermissionCheckAfterSave else {
+            performPendingSpotlight()
+            return
+        }
+        pendingPermissionCheckAfterSave = false
+
+        #if DEBUG
+        // UIテストで許可の状態を指定していないときは、システムのダイアログを出さない（#383）。
+        // 指定したとき（denied / authorized など）は、その状態で試す。
+        if AppGroup.isUITestRun, AlarmScheduler.uiTestAlarmPermissionOverride == nil {
+            performPendingSpotlight()
+            return
+        }
+        #endif
+
+        scheduler.refreshPermissionStatus()
+        let decision = PermissionPromptAfterSaveLogic.decide(
+            status: scheduler.permissionStatus,
+            hasPrompted: AppGroup.permissionPromptedAfterSave
+        )
+        if decision.clearsRecord {
+            AppGroup.permissionPromptedAfterSave = false
+        }
+
+        switch decision.action {
+        case .settingsSheet:
+            // 出したら記録する。denied が続く間は、あとは一覧の1行に任せる。
+            AppGroup.permissionPromptedAfterSave = true
+            permissionSettingsOrigin = .afterSave
+            AnalyticsService.shared.capture(.permissionBannerTapped(
+                status: .denied,
+                step: .sheetShown,
+                origin: .afterSave
+            ))
+            showingPermissionSettings = true
+        case .requestAuthorization:
+            Task {
+                let granted = await scheduler.requestAuthorization()
+                scheduler.refreshPermissionStatus()
+                if PermissionPromptAfterSaveLogic.recordsAfterAuthorizationRequest(
+                    granted: granted
+                ) {
+                    AppGroup.permissionPromptedAfterSave = true
+                } else {
+                    AppGroup.permissionPromptedAfterSave = false
+                    scheduler.syncAlarms(alarmStore.alarms, trigger: .foreground)
+                }
+                // ダイアログが閉じてから、行を入れて光らせる。
+                startPendingSpotlight()
+            }
+        case .none:
+            performPendingSpotlight()
+        }
+    }
+
+    /// シートが閉じきってから、行を入れてスクロール・光り方を始める（#282 レビュー）。
+    private func performPendingSpotlight() {
         let untilRing = pendingUntilRing
         pendingUntilRing = nil
         let stackOffer = pendingStackOffer
@@ -2313,9 +2388,11 @@ struct ContentView: View {
     private func handlePermissionBannerTap(_ status: AlarmPermissionStatus) {
         switch PermissionBannerLogic.action(for: status) {
         case .openSettings:
+            permissionSettingsOrigin = .listBanner
             AnalyticsService.shared.capture(.permissionBannerTapped(
                 status: status,
-                step: .sheetShown
+                step: .sheetShown,
+                origin: .listBanner
             ))
             showingPermissionSettings = true
         case .requestAuthorization:
@@ -2324,6 +2401,7 @@ struct ContentView: View {
                 let granted = await scheduler.requestAuthorization()
                 scheduler.refreshPermissionStatus()
                 if granted {
+                    AppGroup.permissionPromptedAfterSave = false
                     scheduler.syncAlarms(alarmStore.alarms, trigger: .foreground)
                     permissionFeedbackTrigger += 1
                 }

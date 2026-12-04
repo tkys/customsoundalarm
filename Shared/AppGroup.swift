@@ -160,6 +160,15 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト用: 保存後の許可案内の記録を消す（DEBUGのみ・#383）。
+    static var isUITestResetPermissionAfterSave: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-reset-permission-after-save")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト・スクリーンショット用: 自分の音（取り込み音）を空にする（DEBUGのみ・#183）
     static var isUITestResetSounds: Bool {
     #if DEBUG
@@ -729,6 +738,13 @@ enum AppGroup {
     #else
         false
     #endif
+    }
+
+    /// 保存後に許可の案内を出したか（#383）。
+    /// denied が続く間は一度きり。authorized になったら消す。
+    static var permissionPromptedAfterSave: Bool {
+        get { userDefaults.bool(forKey: "permission_prompted_after_save") }
+        set { userDefaults.set(newValue, forKey: "permission_prompted_after_save") }
     }
 
     /// オンボーディングを完了したか（#98）。

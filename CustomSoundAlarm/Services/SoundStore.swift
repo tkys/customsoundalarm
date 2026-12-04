@@ -23,9 +23,18 @@ final class SoundStore {
         registerPresets()
     }
 
-    func add(_ sound: AlarmSound) {
+    /// - Returns: 保存した音（同じ名前があれば番号が付いている・#372）
+    @discardableResult
+    func add(_ sound: AlarmSound) -> AlarmSound {
         var sound = sound
         let previousCustomCount = customSoundCount
+        // 同じ名前があれば番号を付ける（プリセットは除く・#372）
+        if !sound.isPreset {
+            sound.name = UniqueNameLogic.availableName(
+                base: sound.name,
+                existingNames: sounds.map(\.name)
+            )
+        }
         // 追加時に秒数を記録する（起動のたびに全ファイルを AVURLAsset で読まない・#68）
         if !sound.isPreset && sound.durationSeconds == nil {
             sound.durationSeconds = AudioConverter.shared.measureDurationSeconds(fileName: sound.fileName)
@@ -45,6 +54,7 @@ final class SoundStore {
                 AppGroup.hasPendingPlaylistUnlock = true
             }
         }
+        return sound
     }
 
     /// 解放の待ち状態を消す（表示したとき・#216 / #324）。
@@ -109,7 +119,12 @@ final class SoundStore {
 
     func rename(_ sound: AlarmSound, to newName: String) {
         guard let index = sounds.firstIndex(where: { $0.id == sound.id }) else { return }
-        sounds[index].name = newName
+        // 自分の名前は比べる相手から外す（#372）
+        let others = sounds.filter { $0.id != sound.id }.map(\.name)
+        sounds[index].name = UniqueNameLogic.availableName(
+            base: newName,
+            existingNames: others
+        )
         save()
     }
 

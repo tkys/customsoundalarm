@@ -217,6 +217,33 @@ struct SoundPickerLogicTests {
         #expect(sorted.map(\.fileName) == ["m.caf"])
     }
 
+    // MARK: - 新しい順（#372）
+
+    @Test
+    func mySoundsNewestFirst_returnsReverseWithoutPresets() {
+        let preset = AlarmSound(name: "Preset", fileName: "p.caf", isPreset: true)
+        let old = AlarmSound(name: "Old", fileName: "old.caf")
+        let new = AlarmSound(name: "New", fileName: "new.caf")
+
+        let displayed = SoundPickerLogic.mySoundsNewestFirst(
+            in: [preset, old, new]
+        )
+
+        #expect(displayed.map(\.fileName) == ["new.caf", "old.caf"])
+    }
+
+    @Test
+    func soundToDelete_usesTheDisplayedIndex() {
+        let old = AlarmSound(name: "Old", fileName: "old.caf")
+        let new = AlarmSound(name: "New", fileName: "new.caf")
+        let displayed = SoundPickerLogic.mySoundsNewestFirst(in: [old, new])
+
+        // 表示の先頭は後から取り込んだ音。index 0 で古い音を消さない。
+        #expect(SoundPickerLogic.soundToDelete(in: displayed, at: 0)?.id == new.id)
+        #expect(SoundPickerLogic.soundToDelete(in: displayed, at: 1)?.id == old.id)
+        #expect(SoundPickerLogic.soundToDelete(in: displayed, at: 2) == nil)
+    }
+
     // MARK: - 行タップの試し聴き（#196）
 
     private var marimba: AlarmSound {

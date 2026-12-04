@@ -231,7 +231,8 @@ struct AudioCropView: View {
     }
 
     private var canSave: Bool {
-        duration > 0 && endTime > startTime && !soundName.isEmpty
+        duration > 0 && endTime > startTime
+            && NameInputLogic.canUse(soundName)
     }
 
     /// 波形UIの選択範囲（再生のくり返しにも使う・#303）
@@ -355,14 +356,14 @@ struct AudioCropView: View {
     ) async throws {
         let fileName = result.fileName
         let sound = AlarmSound(
-            name: soundName,
+            name: NameInputLogic.trimmed(soundName),
             fileName: fileName,
             thumbnailFileName: thumbnailFileName,
             lufsAtImport: result.lufsBefore,
             gainDbAtImport: result.gainDb
         )
-        soundStore.add(sound)
-        selectedSound = sound
+        let saved = soundStore.add(sound)
+        selectedSound = saved
         let showsVolumeNotice = LoudnessNormalizer.shouldShowVolumeNotice(
             gainDb: result.gainDb
         )

@@ -120,7 +120,7 @@ struct AlarmSoundChoiceView: View {
             }
         } else {
             Section {
-                ForEach(store.playlists) { playlist in
+                ForEach(PlaylistOrdering.newestFirst(store.playlists)) { playlist in
                     HStack(spacing: 12) {
                         Button {
                             select(playlist)
