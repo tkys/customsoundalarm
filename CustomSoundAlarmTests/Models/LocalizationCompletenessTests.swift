@@ -89,10 +89,9 @@ struct LocalizationCompletenessTests {
         }
     }
 
-    /// 共有の拡張とウィジェットにも、en にあるキーが tr でそろっている（#377）。
-    /// ほかの言語は en とそろっていない既存のキーがあるため、今回足した tr を見る。
+    /// 共有の拡張とウィジェットも、全言語に en と同じキーがそろっている（#377 / #398）。
     @Test
-    func extensionTurkishKeysMatchEnglish() throws {
+    func extensionKeysMatchEnglishInEveryLanguage() throws {
         let plugIns = Bundle.main.bundleURL.appendingPathComponent("PlugIns")
         for name in ["ShareExtension.appex", "CustomSoundAlarmWidget.appex"] {
             let bundle = try #require(
@@ -100,14 +99,18 @@ struct LocalizationCompletenessTests {
                 "\(name) が見つからない"
             )
             let english = try strings(in: bundle, language: "en")
-            let turkish = try strings(in: bundle, language: "tr")
-            let missing = Set(english.keys)
-                .subtracting(turkish.keys)
-                .sorted()
-            #expect(
-                missing.isEmpty,
-                "\(name) tr に足りないキー: \(missing)"
-            )
+            let languages = bundle.localizations.filter { $0 != "en" && $0 != "Base" }
+            #expect(!languages.isEmpty, "\(name) に en 以外の言語がない")
+            for language in languages {
+                let translated = try strings(in: bundle, language: language)
+                let missing = Set(english.keys)
+                    .subtracting(translated.keys)
+                    .sorted()
+                #expect(
+                    missing.isEmpty,
+                    "\(name) \(language) に足りないキー: \(missing)"
+                )
+            }
         }
     }
 
