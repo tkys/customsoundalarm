@@ -140,8 +140,11 @@ struct SoundLibrarySections: View {
             )) {
                 TextField("sound_name_placeholder", text: $renameText)
                 Button("save") {
-                    if let sound = renamingSound, !renameText.isEmpty {
-                        soundStore.rename(sound, to: renameText)
+                    if let sound = renamingSound, NameInputLogic.canUse(renameText) {
+                        soundStore.rename(
+                            sound,
+                            to: NameInputLogic.trimmed(renameText)
+                        )
                         if selectedSound?.id == sound.id {
                             selectedSound = soundStore.sounds.first { $0.id == sound.id }
                         }
