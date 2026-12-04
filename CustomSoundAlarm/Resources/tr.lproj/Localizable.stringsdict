@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>playlist_delete_message_count_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>Bu çalma listesini 1 alarm kullanıyor. Silersen o alarm, listenin ilk parçasıyla çalar.</string>
+            <key>other</key>
+            <string>Bu çalma listesini %d alarm kullanıyor. Silersen bu alarmlar, listenin ilk parçasıyla çalar.</string>
+        </dict>
+    </dict>
+    <key>playlist_apply_confirm_fmt</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@alarms@</string>
+        <key>alarms</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>1 alarmda çal</string>
+            <key>other</key>
+            <string>%d alarmda çal</string>
+        </dict>
+    </dict>
+</dict>
+</plist>

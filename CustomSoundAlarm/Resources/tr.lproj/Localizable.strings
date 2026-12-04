@@ -1,0 +1,425 @@
+/* ContentView */
+"alarm_title" = "Alarmlar";
+"empty_title" = "Sevdiğin Sesle Uyan";
+"empty_description" = "Videolardan veya ses dosyalarından ses al\nve alarmın olarak kullan";
+"add_alarm" = "Alarm Ekle";
+"default_sound" = "Varsayılan";
+
+/* Day labels (short) */
+"day_sun" = "Paz";
+"day_mon" = "Pzt";
+"day_tue" = "Sal";
+"day_wed" = "Çar";
+"day_thu" = "Per";
+"day_fri" = "Cum";
+"day_sat" = "Cmt";
+
+/* Repeat summaries */
+"every_day" = "Her Gün";
+"weekdays" = "Hafta İçi";
+"weekends" = "Hafta Sonu";
+"never" = "Asla";
+
+/* AlarmDetailView */
+"edit_alarm" = "Alarmı Düzenle";
+"cancel" = "Vazgeç";
+"save" = "Kaydet";
+"time" = "Saat";
+"sound" = "Ses";
+"none" = "Yok";
+"repeat" = "Tekrar";
+"label" = "Etiket";
+"alarm_placeholder" = "Alarm";
+"delete_alarm" = "Alarmı Sil";
+"delete_alarm_confirm" = "Bu alarmı silmek istediğine emin misin?";
+"delete" = "Sil";
+
+/* RepeatSelectionView - Weekday labels (full) */
+"every_monday" = "Her Pazartesi";
+"every_tuesday" = "Her Salı";
+"every_wednesday" = "Her Çarşamba";
+"every_thursday" = "Her Perşembe";
+"every_friday" = "Her Cuma";
+"every_saturday" = "Her Cumartesi";
+"every_sunday" = "Her Pazar";
+
+/* SoundPickerView */
+"rename" = "Yeniden Adlandır";
+"sound_name_placeholder" = "Ses Adı";
+"presets" = "Hazır Sesler";
+"imported_sounds" = "Seslerim";
+"converting" = "Dönüştürülüyor...";
+"add_from_video" = "Videodan Ekle";
+"add_from_audio" = "Ses Dosyası Ekle";
+"add_section" = "Ekle";
+"add_section_footer" = "MP3, AAC, WAV, M4A veya videodan (MOV, MP4) alabilirsin.";
+
+/* Waveform Crop (#77 / #79) */
+"waveform_loading" = "Ses dalgası oluşturuluyor...";
+"crop_and_save" = "Seçimi Ekle";
+"import_whole_audio" = "Tüm Dosyayı Ekle";
+"time_start" = "Başlangıç";
+"time_end" = "Bitiş";
+"time_length" = "Süre";
+
+/* Discard confirmation (#82) */
+"close" = "Kapat";
+"discard" = "Vazgeç";
+"discard_edits_title" = "Değişikliklerden vazgeçilsin mi?";
+"discard_edits_message" = "Seçtiğin bölüm kaydedilmeyecek.";
+
+/* Closing the alarm editor with unsaved changes (#308) */
+"discard_changes" = "Değişikliklerden Vazgeç";
+"keep_editing" = "Düzenlemeye Devam Et";
+
+/* Sound name formatting (#93) */
+"imported_sound_default" = "Alınan ses";
+"my_sounds_empty_title" = "İstediğin Sesi Alarm Yap";
+"my_sounds_empty_description" = "Videolardan veya sevdiğin ses dosyalarından\nmüzik alıp alarm sesi olarak kullan";
+"file_access_denied" = "Dosyaya erişim reddedildi";
+
+/* VideoTrimView */
+"add_from_video_title" = "Videodan Ses Ekle";
+"loading" = "Yükleniyor...";
+"preview" = "Önizleme";
+"selected_duration" = "Seçilen: %@";
+"stop" = "Durdur";
+"preview_selection" = "Çal";
+"start" = "Başlangıç";
+"end" = "Bitiş";
+"range" = "Aralık";
+"duration_warning" = "Seçim 30 saniyeyi aşıyor. 30 saniye veya daha kısa alarm sesleri önerilir.";
+
+/* ShareExtension */
+"saving" = "Kaydediliyor...";
+"no_data_received" = "Veri alınamadı";
+"no_audio_found" = "Uygun ses dosyası bulunamadı";
+"file_load_failed" = "Dosya yüklenemedi";
+"saved_format" = "\"%@\" kaydedildi";
+
+/* AlarmScheduler */
+"stop_alarm" = "Durdur";
+"snooze" = "Ertele";
+
+/* AlarmIntents */
+"dismiss_alarm_intent" = "Alarmı Durdur";
+"snooze_intent" = "Ertele";
+
+/* AudioConverter errors */
+"error_buffer_creation" = "Ses arabelleği oluşturulamadı";
+"error_converter_creation" = "Ses dönüştürücü oluşturulamadı";
+"error_conversion_failed" = "Ses dönüştürülemedi: %@";
+"error_conversion_status" = "Dönüştürme durumu hatası";
+"error_empty_file" = "Dönüştürülen dosya boş";
+
+/* VideoAudioExtractor errors */
+"error_no_audio_track" = "Bu videoda ses yok";
+"error_export_session" = "Dışa aktarma oturumu oluşturulamadı";
+"error_extraction_failed" = "Ses çıkarılamadı: %@";
+"error_unknown" = "Bilinmeyen hata";
+
+/* Sound missing (fallback when the referenced sound is deleted) */
+"sound_missing" = "Ses bulunamadı";
+
+/* Preset sound names */
+"preset_marimba" = "Marimba";
+"preset_bell" = "Yumuşak Zil";
+"preset_crescendo" = "Kreşendo";
+"preset_beep" = "Retro Bip";
+"preset_ascending" = "Yükselen";
+"preset_dual_tone" = "Çift Ton";
+"preset_music_box" = "Müzik Kutusu";
+
+/* Bedside Clock */
+"bedside_today" = "Bugün";
+"bedside_tomorrow" = "Yarın";
+"bedside_no_alarm" = "Kurulu alarm yok";
+"bedside_theme_white" = "Beyaz";
+"bedside_theme_amber" = "Kehribar";
+"bedside_brightness" = "Parlaklık";
+"bedside_show_countdown" = "Geri Sayım";
+"bedside_show_sound_name" = "Ses Adı";
+"bedside_show_date" = "Tarih";
+"bedside_show_seconds" = "Saniye";
+"bedside_font_size" = "Yazı Boyutu";
+"bedside_layout" = "Saat Stili";
+"bedside_layout_digital_large" = "Dijital";
+"bedside_layout_minimal" = "Sade";
+"bedside_layout_digital_bold" = "Kalın";
+"bedside_layout_flip" = "Kartlı (Pro)";
+"bedside_exit" = "Gece Modundan Çık";
+"bedside_exit_hint" = "Çıkmak için basılı tut";
+
+/* Live Activity */
+"snoozing" = "Ertelendi";
+
+/* Snooze */
+"snooze_off" = "Kapalı";
+"snooze_minutes_fmt" = "%d dk";
+
+/* Convenience Phase 1 (duplicate / countdown / save toast) */
+"duplicate_alarm" = "Kopyala";
+"countdown_minutes" = "%ld dk";
+"countdown_hours_minutes" = "%1$ld sa %2$ld dk";
+"countdown_days_hours" = "%1$ld g %2$ld sa";
+"countdown_until" = "%@ sonra";
+"alarm_will_ring_in" = "%@ sonra çalacak";
+"alarm_will_ring_on_weekday_fmt" = "%1$@ %2$@ saatinde çalacak";
+
+/* Alarm Edit */
+"alarm_is_off" = "Bu alarm kapalı";
+
+/* Video Trimmer */
+"no_video" = "Video yok";
+
+/* Video Import Source */
+"error_file_access_denied" = "Dosyaya erişim reddedildi.";
+"error_file_copy_failed" = "Dosya kopyalanamadı.";
+"error_unsupported_video_format" = "Bu video biçimi desteklenmiyor.";
+
+/* Onboarding (#98) */
+"onb.hero.title" = "Sevdiğin kısımla uyan";
+"onb.loop.title" = "Nakaratı seç. Sen kalkana kadar çalar.";
+"onb.next" = "İleri";
+"onb.silent.title" = "Sessiz modda bile çalsın diye";
+"onb.continue" = "Devam";
+"onb.source.title" = "Sevdiğin ses nerede?";
+"onb.source.video" = "Fotoğraflar'daki videolar";
+"onb.source.audio" = "Dosyalar'daki sesler";
+"onb.source.preset" = "Uygulamadaki bir sesi dene";
+"onb.later" = "Sonra";
+
+/* Trial ring (#109) */
+"test_ring_title" = "Deneme Çalması";
+"test_ring_waiting" = "Birazdan çalacak";
+"test_ring_ringing" = "Çalıyor";
+"test_ring_failed" = "Deneme alarmı kurulamadı. Lütfen tekrar dene.";
+"test_ring_simulator_unavailable" = "Deneme çalması yalnızca gerçek cihazda kullanılabilir.";
+"test_ring_alarm_title" = "Deneme Alarmı";
+
+/* Why the trial ring can't ring (#150) */
+"test_ring_reason_not_authorized" = "Alarmlara henüz izin verilmedi. İzin verene kadar çalmazlar.";
+"test_ring_reason_denied" = "My Sound Alarm için Alarmlar kapalı, bu yüzden çalmayacaklar. Ayarlar'ı açıp Alarmlar'ı aç.";
+"test_ring_status_alarms_off" = "Alarmlar çalmayacak";
+"allow_alarms" = "Alarmlara İzin Ver";
+
+/* Loudness (#109 C) */
+
+/* Backup alarm (#110) */
+"backup_alarm_toggle" = "Uyuyakalma koruması";
+"backup_alarm_title_fmt" = "Uyuyakalma koruması: %@";
+"backup_alarm_summary_fmt" = "%@ saatinde daha yüksek sesle tekrar çalar";
+"backup_try" = "Dene";
+"backup_alarm_minutes" = "Tekrar çalma";
+"backup_alarm_minutes_fmt" = "%d dk sonra";
+"backup_alarm_before_snooze" = "Bu, ertelemen bitmeden çalar.";
+"backup_alarm_row_badge" = "Uyuyakalma koruması açık";
+
+/* Update gate (#116) */
+"update_required_title" = "Güncelleme Gerekli";
+"update_required_message" = "My Sound Alarm'ı kullanmaya devam etmek için lütfen son sürüme güncelle. Kurduğun alarmlar, güncelleyene kadar çalmaya devam eder.";
+"update_recommended_title" = "Yeni Bir Sürüm Var";
+"update_button" = "App Store'da Güncelle";
+"update_later" = "Sonra";
+
+/* Volume guide (#121) */
+"volume_guide_title" = "Alarmların sesi nasıl açılır";
+"volume_guide_step1" = "Ayarlar → Sesler ve Dokunuş → Zil Sesi ve Uyarılar sürgüsünü sağa kaydır";
+"volume_guide_step2" = "Ses düğmelerini de kullanmak için Düğmelerle Değiştir'i aç (başka bir şey çalmıyorken)";
+"volume_guide_image_label" = "Ayarlar, Sesler ve Dokunuş; Zil Sesi ve Uyarılar sürgüsü ile Düğmelerle Değiştir anahtarı işaretli";
+"volume_guide_warning" = "Denetim Merkezi'ndeki ses müzik ve videolar içindir. Alarm sesini değiştirmez.";
+"alarm_permission_required" = "Alarm izni gerekli";
+"open_settings" = "Ayarlar'ı Aç";
+"volume_guide_link" = "Sesi çok mu kısık?";
+"backup_alarm_info_title" = "Uyuyakalma koruması";
+"backup_alarm_info_volume" = "Gerçekte ne kadar yüksek çalacağı, Ayarlar'daki Zil Sesi ve Uyarılar ses düzeyine bağlıdır.";
+"backup_alarm_info_accessibility" = "Uyuyakalma koruması hakkında";
+
+"night_mode" = "Gece modu";
+"size_warning" = "Uzun sesler yaklaşık %@ yer kaplar.";
+
+/* Playlist (#151) */
+"sound_mode" = "Ses";
+"sound_mode_single" = "Tek ses";
+"sound_mode_playlist_order" = "Çalma listesi (sırayla)";
+"sound_mode_playlist_shuffle" = "Çalma listesi (karışık)";
+"sound_mode_playlist_random" = "Çalma listesi (rastgele bir tane)";
+"playlist" = "Çalma listesi";
+"playlist_select" = "Bir çalma listesi seç";
+"playlist_missing" = "Çalma listesi bulunamadı";
+"playlist_required_title" = "Bir çalma listesi seç";
+"playlist_required_message" = "Bir çalma listesi seç veya tek sese geç.";
+"fade_settings" = "Geçişler";
+"fade_summary_off" = "Kapalı";
+"fade_in" = "Yumuşak başlangıç";
+"fade_off" = "Kapalı";
+"fade_in_5" = "5 saniye";
+"fade_in_15" = "15 saniye";
+"fade_in_30" = "30 saniye";
+"fade_in_seconds_fmt" = "%d saniye";
+"fade_in_footer" = "Her sona gelip başa döndüğünde yeniden kısık başlar.";
+"gap_fade" = "Parçalar arası";
+"gap_fade_short" = "Kısa (0,5 sn)";
+"gap_fade_long" = "Uzun (2 sn)";
+"gap_fade_crossfade" = "Çapraz geçiş";
+"gap_fade_footer" = "Yalnızca çalma listeleri için. Çapraz geçiş, bir parçanın sonunu sonrakinin başıyla üst üste bindirir.";
+"end_fade" = "Sonu yavaşça kıs";
+"end_fade_footer" = "Döngünün sonunda kısa bir kısılma.";
+"fade_backup_note" = "Yumuşak başlangıç uyuyakalma korumasına uygulanmaz.";
+"playlist_backup_note" = "Çalma listeli alarmlarda uyuyakalma koruması, ilk parçayı daha yüksek sesle çalar.";
+"playlist_title" = "Çalma Listeleri";
+"playlist_new" = "Yeni çalma listesi";
+"playlist_new_default_name" = "Yeni çalma listesi";
+"playlist_name_placeholder" = "Çalma listesi adı";
+"playlist_tracks" = "Parçalar";
+"playlist_add_track" = "Parça ekle";
+"playlist_empty" = "Henüz çalma listesi yok";
+"playlist_empty_explanation" = "Birkaç sesi birleştirip sırayla veya karışık çal. Her sabah farklı bir sesle uyanmak için ideal.";
+"playlist_empty_import_hint" = "Sevdiğin parçalardan bir çalma listesi yapmak için bir ses al.";
+"playlist_total_fmt" = "Toplam: %@";
+"playlist_limit_note" = "Toplam en fazla 10 dakika.";
+"playlist_limit_exceeded" = "Toplam 10 dakikayı aşıyor.";
+"playlist_track_count_fmt" = "%d parça";
+"playlist_select_track" = "Parça ekle";
+"edit" = "Düzenle";
+"ok" = "Tamam";
+
+/* OOUI playback (#160) */
+"play_order" = "Çalma sırası";
+"play_order_in_order" = "Sırayla";
+"play_order_shuffle" = "Karışık";
+"play_order_one_random" = "Rastgele bir tane";
+"transition" = "Parçalar Arası";
+"transition_off" = "Yok";
+"transition_short" = "Kısa geçiş (0,5 sn)";
+"transition_long" = "Uzun geçiş (2 sn)";
+"transition_crossfade" = "Çapraz geçiş (önceki parçayla üst üste)";
+"transition_footer" = "Bir parçadan diğerine nasıl geçileceği.";
+"playlist_playback" = "Çalma";
+"playlist_summary_fmt" = "%d parça · %@";
+
+/* Library (#160 PR-2) */
+"library_title" = "Kütüphane";
+"playlist_delete_title" = "Bu çalma listesi silinsin mi?";
+"playlist_delete_message_unused" = "Bu çalma listesi silinecek.";
+
+/* Playlist polish (#169) */
+"playlist_preview" = "Çalma listesini dinle";
+// #207 library order
+"standard_sounds_fmt" = "Hazır sesler (%d)";
+"standard_sounds_title" = "Hazır sesler";
+"playlist_suggestion_title" = "%d sesinle her seferinde şarkıyı değiştir";
+"playlist_suggestion_library_subtitle" = "Bir çalma listesi oluşturur.";
+"playlist_suggestion_alarm_subtitle" = "Bir çalma listesi oluşturup bu alarmda kullanır.";
+"playlist_suggestion_name" = "Çalma Listem";
+"play_order_when_in_order" = "Her seferinde aynı sıra";
+"play_order_when_shuffle" = "Her seferinde yeni bir sıra";
+"play_order_when_one_random" = "Her seferinde bir şarkı seçilir, tekrar tekrar çalar";
+// #204 settings
+"settings" = "Ayarlar";
+"settings_contact" = "Hata bildir veya soru sor";
+"settings_review" = "Değerlendirme yaz";
+"settings_howto" = "Nasıl kullanılır";
+"settings_privacy" = "Gizlilik Politikası";
+"settings_version" = "Sürüm";
+"settings_mail_subject" = "My Sound Alarm hakkında";
+"settings_mail_body" = "\n\n---\nUygulama: My Sound Alarm %@\niOS: %@\nCihaz: %@";
+"video_source_header" = "Bir video seç";
+"video_source_photo_row" = "Fotoğraf Arşivi'nden Seç";
+"video_source_file_row" = "Dosyalar'dan Seç";
+
+// #197 skip days
+"skip_one_time_warning" = "Tek seferlik bir alarm (%d) çalmayacak.";
+"skip_resume" = "Devam ettir";
+"skip_apply" = "Ara ver";
+"holiday_skip_toggle" = "Resmî tatillerde çalma";
+"holiday_next_skipped" = "%@ atlanıyor";
+"holiday_mark" = "Tatil";
+"skip_alarms_intent" = "Alarmlara ara ver";
+
+// #197 skip redesign
+"skip_all_button" = "Alarmlara ara ver";
+"skip_all_title" = "Alarmlara ara ver";
+"skip_all_24h" = "24 saat ara ver";
+"skip_all_7d" = "7 gün ara ver";
+"skip_all_row_fmt" = "%@ tarihine kadar";
+"skip_all_until" = "o zamana kadar alarm yok";
+"skip_all_custom" = "Tarih seç";
+"skip_row_paused_a11y_fmt" = "%@ tarihine kadar çalmayacak.";
+"skip_row_skip_fmt" = "%@ günü ara ver";
+"skip_row_undo" = "Arayı iptal et";
+"skip_row_summary_fmt" = "%@ günü ara · sonraki %@";
+"skip_row_summary_no_next_fmt" = "%@ günü ara";
+"skip_dates_title" = "Ara verilecek tarihleri seç";
+"skip_dates_none" = "Yok";
+"skip_dates_count_fmt" = "%d gün";
+"skip_dates_selected" = "Ara günleri";
+"skip_dates_empty" = "Ara günü yok";
+"skip_dates_footer" = "Seçilen günlerde çalmaz.";
+"skip_calendar_title" = "Tarih seç";
+"skip_calendar_hint" = "Bir başlangıç ve bitiş tarihine dokun. En fazla 8 hafta sonrasını seçebilirsin.";
+"skip_calendar_range_fmt" = "%@ – %@";
+"skip_calendar_previous_month" = "Önceki ay";
+"skip_calendar_next_month" = "Sonraki ay";
+"holiday_others_message_fmt" = "Aynı günlerde %d alarm daha var.";
+"holiday_apply_to_others_fmt" = "Diğer %d alarma da uygula";
+"holiday_apply_only_this" = "Yalnızca bu alarm";
+"repeat_summary_holiday_suffix" = "tatiller hariç";
+"repeat_summary_skip_days_fmt" = "%d gün ara";
+"holiday_skip_section_title" = "Ara günleri";
+"repeat_summary_holiday_and_days_fmt" = "tatiller ve %d gün hariç";
+"repeat_summary_days_only_fmt" = "%d gün hariç";
+"skip_all_silenced_title" = "Çalmayacak alarmlar";
+"skip_all_more_fmt" = "%d tane daha";
+
+// #197 result list
+"skip_result_section_title" = "Yaklaşan sessiz günler";
+"skip_result_off" = "Sessiz";
+"skip_result_on" = "Çalar";
+"skip_result_picked" = "Seçilen gün";
+"skip_result_more" = "Daha fazla göster";
+"skip_result_remove" = "Kaldır";
+"skip_result_footer" = "Yalnızca alarmın çaldığı günlere denk gelen tatiller gösterilir.";
+"skip_row_toast_skipped_fmt" = "%@ çalmayacak";
+"skip_row_toast_undone_fmt" = "%@ çalacak";
+"playlist_unlock_title" = "Nakarat üstüne nakarat";
+"playlist_unlock_create" = "Çalma listesi yap";
+"playlist_unlock_later" = "Şimdi değil";
+"playlist_unlock_summary_fmt" = "%1$d parça · %2$@";
+"playlist_apply_title" = "Alarmları seç";
+"playlist_apply_later" = "Şimdi değil";
+"playlist_apply_apply" = "Kullan";
+"stack_offer_button_fmt" = "Alarmları duymuyor musun? %1$d dakikada bir, %2$d tane ekle";
+"stack_offer_added_fmt" = "%d alarm eklendi";
+"stack_offer_undo" = "Geri al";
+"duplicate_same_time" = "Aynı saat";
+"stack_menu_item_subtitle_fmt" = "%2$d tane daha, %1$d dk arayla";
+"stack_menu_times_fmt" = "%1$@, %2$@";
+"volume_notice" = "Kolay duyulsun diye sesi yükseltildi.";
+"permission_banner_title" = "Alarm izni kapalı";
+"permission_banner_allow" = "Aç";
+"permission_settings_hint" = "“Alarmlar”ı aç";
+"permission_settings_open" = "Ayarlar'ı Aç";
+"received_title" = "Alındı";
+"received_detail" = "Çalacak kısmı seçmek için My Sound Alarm'ı aç.";
+"empty_quick_title" = "Kaçta uyanıyorsun?";
+"empty_quick_other" = "Başka bir saat";
+"empty_quick_hint" = "Bir alarm oluşturur.";
+"silent_sound_message" = "Bu kısım neredeyse sessiz. Başka bir kısım veya başka bir ses seç.";
+"silent_sound_reselect" = "Başka bir kısım seç";
+"silent_sound_other" = "Başka bir ses seç";
+"silent_sound_use_anyway" = "Yine de kullan";
+"silent_alarm_warning" = "Ses zor duyuluyor";
+"silent_sound_whole_file_message" = "Bu ses dosyasında ses yok. Başka bir ses seç.";
+"settings_mail_diagnostics_notice" = "İncelememize yardımcı olması için uygulamanın durumu eklendi (şarkı adları ve ses dosyaları dahil değildir). Göndermeden önce eki kaldırabilirsin.\n";
+"settings_support_page" = "Destek sayfası";
+"add_from_music" = "Müzik'ten Ekle";
+"music_library_unavailable" = "Bu şarkı alınamıyor.";
+"music_library_permission_denied" = "Ayarlar'dan Müzik'e erişime izin ver.";
+"more" = "Diğer";
+"more_label_fmt" = "Etiket: %@";
+"more_no_label" = "Etiket yok";
+"more_separator" = " · ";
+"more_accessibility_fmt" = "%1$@, %2$@";
+
+"control_open_list" = "My Sound Alarm";

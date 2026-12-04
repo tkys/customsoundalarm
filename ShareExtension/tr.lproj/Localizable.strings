@@ -1,0 +1,7 @@
+"saving" = "Kaydediliyor...";
+"no_data_received" = "Veri alınamadı";
+"no_audio_found" = "Uygun ses dosyası bulunamadı";
+"file_load_failed" = "Dosya yüklenemedi";
+"saved_format" = "\"%@\" kaydedildi";
+"received_title" = "Alındı";
+"received_detail" = "Çalacak kısmı seçmek için My Sound Alarm'ı aç.";
