@@ -663,12 +663,25 @@ final class AlarmScheduler {
         // 停止 Intent が次回分を登録している場合があるので、永続化された最新マップを読む。
         backupAlarmIDMap = AlarmIDMaps.loadBackup()
         let backupNow = Date()
+        // 本体が鳴動中・スヌーズ中の entry だけ、今日の締め切りを維持する（#388）。
+        // この同期で登録し直した本体は新しい ID なので、ここでは「鳴っていない」と扱われる。
+        // 休みの補完（#197）で鳴っている1回きりも、その日の本体として数える。
+        let skipCoverage = AlarmIDMaps.loadSkipCoverage()
+        let primaryCycleActiveIDs = Set(entries.compactMap { entry -> UUID? in
+            let primaryIDs = [newMap[entry.id]].compactMap { $0 }
+                + (skipCoverage[entry.id].map { Array($0.keys) } ?? [])
+            guard primaryIDs.contains(where: {
+                BackupAlarmLogic.isPrimaryCycleActive(activeStates[$0])
+            }) else { return nil }
+            return entry.id
+        })
         let suppressedEntryIDs = Set(entries.compactMap { entry -> UUID? in
             guard let canceledAt = AppGroup.backupCanceledAt[entry.id],
                   let nextDate = BackupAlarmLogic.nextBackupDate(
                       for: entry,
                       after: backupNow,
-                      skippingCurrentOccurrence: false
+                      skippingCurrentOccurrence: false,
+                      primaryCycleActive: primaryCycleActiveIDs.contains(entry.id)
                   ),
                   BackupAlarmLogic.isSuppressed(nextFireDate: nextDate, canceledAt: canceledAt)
             else { return nil }
@@ -688,7 +701,8 @@ final class AlarmScheduler {
             guard let nextDate = BackupAlarmLogic.nextBackupDate(
                 for: entry,
                 after: backupNow,
-                skippingCurrentOccurrence: false
+                skippingCurrentOccurrence: false,
+                primaryCycleActive: primaryCycleActiveIDs.contains(entry.id)
             ) else { continue }
             let source = backupSourceFileName(for: entry) ?? ""
             let soundFileName = BackupLoudVariantService.resolvedSoundFileName(
@@ -729,7 +743,10 @@ final class AlarmScheduler {
         var newlyScheduledBackupIDs = Set<UUID>()
         for entry in backupDiff.scheduleEntries {
             guard !Task.isCancelled else { break }
-            if let backupID = await scheduleBackupAlarm(for: entry) {
+            if let backupID = await scheduleBackupAlarm(
+                for: entry,
+                primaryCycleActive: primaryCycleActiveIDs.contains(entry.id)
+            ) {
                 newBackupMap[entry.id] = backupID
                 newlyScheduledBackupIDs.insert(entry.id)
             }
@@ -1242,14 +1259,18 @@ final class AlarmScheduler {
     #endif
 
     /// 最終アラームを登録（停止のみ・スヌーズなし・次の1回だけ）（#110）
-    private func scheduleBackupAlarm(for entry: AlarmEntry) async -> Alarm.ID? {
+    private func scheduleBackupAlarm(
+        for entry: AlarmEntry,
+        primaryCycleActive: Bool
+    ) async -> Alarm.ID? {
         guard entry.backupMinutes != nil else { return nil }
 
         let now = Date()
         let nextDate = BackupAlarmLogic.nextBackupDate(
             for: entry,
             after: now,
-            skippingCurrentOccurrence: false
+            skippingCurrentOccurrence: false,
+            primaryCycleActive: primaryCycleActive
         )
         guard let nextDate else { return nil }
 

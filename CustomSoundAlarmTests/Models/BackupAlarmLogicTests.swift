@@ -18,11 +18,17 @@ struct BackupAlarmLogicTests {
         return Self.cal.date(from: c)!
     }
 
-    private func next(_ entry: AlarmEntry, after ref: Date, skipping: Bool) -> Date? {
+    private func next(
+        _ entry: AlarmEntry,
+        after ref: Date,
+        skipping: Bool,
+        primaryActive: Bool = false
+    ) -> Date? {
         BackupAlarmLogic.nextBackupDate(
             for: entry,
             after: ref,
             skippingCurrentOccurrence: skipping,
+            primaryCycleActive: primaryActive,
             calendar: Self.cal
         )
     }
@@ -44,7 +50,52 @@ struct BackupAlarmLogicTests {
         let entry = AlarmEntry(hour: 7, minute: 0, repeatWeekdays: [2], backupMinutes: 15)
         let ref = date(2024, 1, 15, 7, 5)
 
-        #expect(next(entry, after: ref, skipping: false) == date(2024, 1, 15, 7, 15))
+        #expect(next(entry, after: ref, skipping: false, primaryActive: true) == date(2024, 1, 15, 7, 15))
+    }
+
+    // MARK: - nextBackupDate: 本体の時刻を過ぎてから保存（#388）
+
+    @Test
+    func nextBackupDate_savedAfterPrimaryTime_daily_usesTomorrow() {
+        // 18:57 に「18:56・寝過ごし防止15分・毎日」を保存。本体は明日なので、寝過ごし防止も明日
+        let entry = AlarmEntry(hour: 18, minute: 56, repeatWeekdays: [1, 2, 3, 4, 5, 6, 7], backupMinutes: 15)
+        let ref = date(2024, 1, 15, 18, 57)
+
+        #expect(next(entry, after: ref, skipping: false) == date(2024, 1, 16, 19, 11))
+    }
+
+    @Test
+    func nextBackupDate_savedAfterPrimaryTime_oneTime_usesTomorrow() {
+        // 一回限りでも、本体が明日なら寝過ごし防止も明日（2026-12-03 の iPad の再現）
+        let entry = AlarmEntry(hour: 18, minute: 56, repeatWeekdays: [], backupMinutes: 15)
+        let ref = date(2024, 1, 15, 18, 57)
+
+        #expect(next(entry, after: ref, skipping: false) == date(2024, 1, 16, 19, 11))
+    }
+
+    @Test
+    func nextBackupDate_savedAfterPrimaryTime_weekly_usesNextWeek() {
+        let entry = AlarmEntry(hour: 7, minute: 0, repeatWeekdays: [2], backupMinutes: 15)
+        let ref = date(2024, 1, 15, 7, 5) // 月曜。本体は過ぎていて、鳴っていない
+
+        #expect(next(entry, after: ref, skipping: false) == date(2024, 1, 22, 7, 15))
+    }
+
+    @Test
+    func nextBackupDate_atPrimaryTimeExactly_withoutActivePrimary_usesNextOccurrence() {
+        let entry = AlarmEntry(hour: 7, minute: 0, repeatWeekdays: [2], backupMinutes: 15)
+        let ref = date(2024, 1, 15, 7, 0)
+
+        #expect(next(entry, after: ref, skipping: false) == date(2024, 1, 22, 7, 15))
+    }
+
+    @Test
+    func isPrimaryCycleActive_onlyWhileRingingOrSnoozed() {
+        #expect(BackupAlarmLogic.isPrimaryCycleActive(.alerting))
+        #expect(BackupAlarmLogic.isPrimaryCycleActive(.countdown))
+        #expect(BackupAlarmLogic.isPrimaryCycleActive(.paused))
+        #expect(!BackupAlarmLogic.isPrimaryCycleActive(.scheduled))
+        #expect(!BackupAlarmLogic.isPrimaryCycleActive(nil))
     }
 
     @Test
@@ -77,10 +128,11 @@ struct BackupAlarmLogicTests {
     @Test
     func nextBackupDate_crossesMidnight() {
         // 23:50 + 20分 = 翌日 00:10
+        // 本体（23:50）が鳴動中なら、日付をまたいだ 00:10 の締め切りを維持する
         let entry = AlarmEntry(hour: 23, minute: 50, repeatWeekdays: [2], backupMinutes: 20)
         let ref = date(2024, 1, 15, 23, 55)
 
-        #expect(next(entry, after: ref, skipping: false) == date(2024, 1, 16, 0, 10))
+        #expect(next(entry, after: ref, skipping: false, primaryActive: true) == date(2024, 1, 16, 0, 10))
     }
 
     @Test
