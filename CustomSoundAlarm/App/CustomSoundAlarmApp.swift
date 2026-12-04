@@ -352,7 +352,6 @@ struct CustomSoundAlarmApp: App {
                     if AppGroup.isUITestOpenLibrary {
                         AppGroup.hasCompletedOnboarding = true
                     }
-                    // UIテスト用: 取り込んだ音が1つある状態（#216）
                     // UIテスト・スクショ用: 音の1行（#387）を20個ぶんで見る
                     if AppGroup.isUITestSeedManySounds {
                         AppGroup.hasCompletedOnboarding = true
@@ -416,6 +415,7 @@ struct CustomSoundAlarmApp: App {
                             soundFileName: "ManySound20.caf"
                         ))
                     }
+                    // UIテスト用: 取り込んだ音が1つある状態（#216）
                     if AppGroup.isUITestSeedOneSound {
                         AppGroup.hasCompletedOnboarding = true
                         AlarmStore.shared.resetForUITest()
