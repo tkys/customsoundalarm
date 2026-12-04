@@ -113,6 +113,19 @@ struct AnalyticsEventsDocTests {
     }
 
     @Test
+    func permissionBannerOriginIsDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let row = try #require(
+            doc.split(separator: "\n").first {
+                $0.hasPrefix("| `permission_banner_tapped` |")
+            }
+        )
+        #expect(row.contains("origin"))
+        #expect(row.contains("list_banner"))
+        #expect(row.contains("after_save"))
+    }
+
+    @Test
     func featureUnlockFiredBeforeIsDocumented() throws {
         let doc = try String(contentsOf: docURL, encoding: .utf8)
         let row = try #require(

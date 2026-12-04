@@ -52,6 +52,14 @@ enum PermissionBannerStep: String, Sendable, CaseIterable {
     case settingsOpened = "settings_opened"
 }
 
+/// 許可バナーの入口（#383）。
+enum PermissionBannerOrigin: String, Sendable, CaseIterable {
+    /// 一覧の1行（#230）
+    case listBanner = "list_banner"
+    /// アラームの保存後（#383）
+    case afterSave = "after_save"
+}
+
 // MARK: - AnalyticsEvent
 
 /// 型安全なアナリティクスイベント定義。
@@ -166,7 +174,11 @@ enum AnalyticsEvent: Sendable {
     case permissionBannerShown(status: AlarmPermissionStatus)
 
     /// アラーム一覧の許可バナーのボタンを押した（#230 / #239）
-    case permissionBannerTapped(status: AlarmPermissionStatus, step: PermissionBannerStep? = nil)
+    case permissionBannerTapped(
+        status: AlarmPermissionStatus,
+        step: PermissionBannerStep? = nil,
+        origin: PermissionBannerOrigin = .listBanner
+    )
 
     /// 取り込みを保存したあとの着地先（#246）
     case importLanded(source: ImportLandingSource, destination: ShareImportDestination)
@@ -681,8 +693,11 @@ enum AnalyticsEvent: Sendable {
             return ["status": status.rawValue]
         case let .permissionBannerShown(status):
             return ["status": status.rawValue]
-        case let .permissionBannerTapped(status, step):
-            var d: [String: Any] = ["status": status.rawValue]
+        case let .permissionBannerTapped(status, step, origin):
+            var d: [String: Any] = [
+                "status": status.rawValue,
+                "origin": origin.rawValue
+            ]
             if let step { d["step"] = step.rawValue }
             return d
         case let .importLanded(source, destination):

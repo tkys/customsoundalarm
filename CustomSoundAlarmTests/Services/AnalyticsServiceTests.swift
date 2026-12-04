@@ -357,18 +357,31 @@ struct AnalyticsEventTests {
         ).properties
         #expect(tapped["status"] as? String == "not_determined")
         #expect(tapped["step"] == nil)
+        // 一覧の1行からの操作が既定（#383）
+        #expect(tapped["origin"] as? String == "list_banner")
 
         let sheet = AnalyticsEvent.permissionBannerTapped(
             status: .denied,
             step: .sheetShown
         ).properties
         #expect(sheet["step"] as? String == "sheet_shown")
+        #expect(sheet["origin"] as? String == "list_banner")
 
         let settings = AnalyticsEvent.permissionBannerTapped(
             status: .denied,
-            step: .settingsOpened
+            step: .settingsOpened,
+            origin: .afterSave
         ).properties
         #expect(settings["step"] as? String == "settings_opened")
+        #expect(settings["origin"] as? String == "after_save")
+
+        let afterSaveSheet = AnalyticsEvent.permissionBannerTapped(
+            status: .denied,
+            step: .sheetShown,
+            origin: .afterSave
+        ).properties
+        #expect(afterSaveSheet["step"] as? String == "sheet_shown")
+        #expect(afterSaveSheet["origin"] as? String == "after_save")
     }
 
     // MARK: share import landing (#246)
