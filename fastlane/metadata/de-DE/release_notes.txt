@@ -7,7 +7,7 @@
 Speicherst du deinen ersten Wecker, ohne Wecker erlaubt zu haben, führt dich die App direkt zu den Einstellungen (nur einmal).
 
 ■ Weitere Änderungen
-• Tippe in einer Playlist auf eine Zeile, um den Song zu hören. Auch beim Auswählen von Songs kannst du mit ▶︎ reinhören.
+• Tippe in einer Playlist auf eine Zeile, um den Song zu hören. Auch beim Auswählen von Songs kannst du mit ▶ reinhören.
 • Namensfelder haben jetzt eine ×-Taste zum Löschen mit einem Tipp.
 • Auf dem iPad passen Zeitrad und Listen jetzt zum Bildschirm.
 • Behoben: Speichern nach der Weckzeit konnte heute nur den Verschlafschutz klingeln lassen.

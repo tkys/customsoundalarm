@@ -7,7 +7,7 @@
 Když uložíte první budík bez povolení budíků, aplikace vás hned navede do Nastavení (jen jednou).
 
 ■ Další změny
-• Klepnutím na řádek skladby v playlistu si ji poslechnete. Při výběru skladeb můžete poslouchat i přes ▶︎.
+• Klepnutím na řádek skladby v playlistu si ji poslechnete. Při výběru skladeb můžete poslouchat i přes ▶.
 • Pole pro název mají tlačítko × pro smazání jedním klepnutím.
 • Na iPadu se kolečko času a seznamy přizpůsobí obrazovce.
 • Opraveno: uložení po čase budíku mohlo dnes spustit jen pojistku proti zaspání.

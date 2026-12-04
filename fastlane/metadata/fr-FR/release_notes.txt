@@ -7,7 +7,7 @@
 Si vous enregistrez votre première alarme sans avoir autorisé les alarmes, l'app vous mène aussitôt aux Réglages (une seule fois).
 
 ■ Autres changements
-• Touchez une ligne de la playlist pour écouter le morceau. Vous pouvez aussi écouter avec ▶︎ en choisissant les morceaux.
+• Touchez une ligne de la playlist pour écouter le morceau. Vous pouvez aussi écouter avec ▶ en choisissant les morceaux.
 • Les champs de nom ont un bouton × pour tout effacer d'un geste.
 • Sur iPad, la roue de l'heure et les listes s'adaptent à l'écran.
 • Correction : enregistrer après l'heure de l'alarme pouvait faire sonner aujourd'hui seulement l'alarme anti-rendormissement.

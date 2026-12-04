@@ -7,7 +7,7 @@
 If you save your first alarm without allowing alarms, the app takes you to Settings right there (only once).
 
 ■ Other changes
-• Tap a song row in a playlist to hear it. You can also preview with ▶︎ when choosing songs.
+• Tap a song row in a playlist to hear it. You can also preview with ▶ when choosing songs.
 • Name fields now have an × button to clear them in one tap.
 • On iPad, the time wheel and lists now fit the screen.
 • Fixed an issue where saving after the alarm time could make only the oversleep guard ring today.

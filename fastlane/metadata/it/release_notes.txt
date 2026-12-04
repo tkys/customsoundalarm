@@ -7,7 +7,7 @@
 Se salvi la prima sveglia senza aver consentito le sveglie, l'app ti porta subito in Impostazioni (una sola volta).
 
 ■ Altre modifiche
-• Tocca una riga della playlist per ascoltare il brano. Puoi ascoltare con ▶︎ anche mentre scegli i brani.
+• Tocca una riga della playlist per ascoltare il brano. Puoi ascoltare con ▶ anche mentre scegli i brani.
 • I campi del nome hanno un pulsante × per cancellare tutto con un tocco.
 • Su iPad, la rotella dell'ora e gli elenchi si adattano allo schermo.
 • Risolto: salvare dopo l'orario della sveglia poteva far suonare oggi solo la sveglia anti-ritardo.

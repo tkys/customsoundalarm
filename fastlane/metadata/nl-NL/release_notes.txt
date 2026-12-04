@@ -7,7 +7,7 @@
 Bewaar je je eerste wekker zonder wekkers toe te staan, dan brengt de app je meteen naar Instellingen (maar één keer).
 
 ■ Overige wijzigingen
-• Tik op een rij in een playlist om het nummer te horen. Ook bij het kiezen van nummers kun je luisteren met ▶︎.
+• Tik op een rij in een playlist om het nummer te horen. Ook bij het kiezen van nummers kun je luisteren met ▶.
 • Naamvelden hebben nu een ×-knop om alles in één tik te wissen.
 • Op iPad passen het tijdwiel en de lijsten nu bij het scherm.
 • Opgelost: bewaren na de wektijd kon vandaag alleen de verslaapbeveiliging laten afgaan.

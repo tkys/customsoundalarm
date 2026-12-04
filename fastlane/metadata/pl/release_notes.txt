@@ -7,7 +7,7 @@
 Jeśli zapiszesz pierwszy alarm bez zezwolenia na alarmy, aplikacja od razu zaprowadzi Cię do Ustawień (tylko raz).
 
 ■ Inne zmiany
-• Stuknij wiersz utworu na playliście, by go posłuchać. Przy wybieraniu utworów możesz też odsłuchać przez ▶︎.
+• Stuknij wiersz utworu na playliście, by go posłuchać. Przy wybieraniu utworów możesz też odsłuchać przez ▶.
 • Pola nazwy mają przycisk ×, który czyści je jednym stuknięciem.
 • Na iPadzie koło godziny i listy dopasowują się do ekranu.
 • Naprawiono: zapisanie po godzinie alarmu mogło sprawić, że dziś dzwonił tylko alarm przeciw zaspaniu.

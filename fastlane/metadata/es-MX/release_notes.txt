@@ -7,7 +7,7 @@
 Si guardas tu primera alarma sin permitir las alarmas, la app te lleva a Ajustes en ese momento (solo una vez).
 
 ■ Otros cambios
-• Toca una fila de la playlist para escuchar la canción. También puedes escuchar con ▶︎ al elegir canciones.
+• Toca una fila de la playlist para escuchar la canción. También puedes escuchar con ▶ al elegir canciones.
 • Los campos de nombre tienen un botón × para borrarlos de un toque.
 • En iPad, la rueda de la hora y las listas se ajustan a la pantalla.
 • Corregido: guardar después de la hora de la alarma podía hacer sonar hoy solo la alarma antisueño.

@@ -7,7 +7,7 @@
 Alarmlara izin vermeden ilk alarmınızı kaydederseniz, uygulama sizi hemen Ayarlar'a yönlendirir (yalnızca bir kez).
 
 ■ Diğer değişiklikler
-• Çalma listesinde bir şarkı satırına dokunarak dinleyin. Şarkı seçerken ▶︎ ile de dinleyebilirsiniz.
+• Çalma listesinde bir şarkı satırına dokunarak dinleyin. Şarkı seçerken ▶ ile de dinleyebilirsiniz.
 • Ad alanlarında tek dokunuşla temizlemek için × düğmesi var.
 • iPad'de saat çarkı ve listeler artık ekrana uyuyor.
 • Düzeltildi: Alarm saatinden sonra kaydetmek, bugün yalnızca uyuyakalma korumasının çalmasına yol açabiliyordu.

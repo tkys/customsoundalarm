@@ -7,7 +7,7 @@
 Se você salvar o primeiro alarme sem permitir alarmes, o app leva você aos Ajustes na hora (só uma vez).
 
 ■ Outras mudanças
-• Toque numa linha da playlist para ouvir a música. Ao escolher músicas, você também pode ouvir com ▶︎.
+• Toque numa linha da playlist para ouvir a música. Ao escolher músicas, você também pode ouvir com ▶.
 • Os campos de nome têm um botão × para apagar tudo com um toque.
 • No iPad, a roda de horário e as listas agora se ajustam à tela.
 • Corrigido: salvar depois do horário do alarme podia fazer tocar hoje só o alarme contra sono pesado.
