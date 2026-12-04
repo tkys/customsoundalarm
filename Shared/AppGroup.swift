@@ -399,6 +399,15 @@ enum AppGroup {
 #endif
     }
 
+    /// UIテスト・スクショ用: 自分の音を20個と、その一部のプレイリストを作る（DEBUGのみ・#387）。
+    static var isUITestSeedManySounds: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-many-sounds")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト用: 朝のアラームを10本並べる（DEBUGのみ・#282）
     static var isUITestSeedMorningAlarms: Bool {
 #if DEBUG

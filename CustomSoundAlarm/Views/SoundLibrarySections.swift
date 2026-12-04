@@ -441,10 +441,6 @@ struct SoundSelectionRow: View {
 
     @State private var audioPlayer = AudioPlayer.shared
 
-    private var isPlaying: Bool {
-        sound != nil && audioPlayer.playingFileName == sound?.fileName
-    }
-
     private var isSelected: Bool {
         isSelecting
             && selectionActive
@@ -453,69 +449,26 @@ struct SoundSelectionRow: View {
     }
 
     var body: some View {
-        HStack {
-            ZStack {
-                if isPlaying {
-                    Circle()
-                        .fill(Brand.orange.opacity(0.25))
-                        .frame(width: 38, height: 38)
-                        .blur(radius: 4)
-                }
-
-                SoundThumbnail(sound: sound, size: 34)
-
-                if isPlaying {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(Brand.orange, lineWidth: 1.5)
-                        .frame(width: 34, height: 34)
-                }
-            }
-            .frame(width: 38)
-
-            Button {
+        SoundRowContent(
+            sound: sound,
+            name: name,
+            showsSelectionMark: isSelecting,
+            isSelected: isSelected,
+            rowIdentifier: isPreset
+                ? "library.preset.\(sound?.fileName ?? "default")"
+                : "library.sound.\(sound?.fileName ?? "")",
+            playIdentifier: sound.map { "soundPicker.preview.\($0.fileName)" },
+            onTap: {
                 if isSelecting {
                     handleSelectionTap()
                 } else if let sound {
                     togglePreview(sound)
                 }
-            } label: {
-                HStack {
-                    Text(name)
-                    Spacer()
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .foregroundStyle(Brand.orange)
-                            .fontWeight(.semibold)
-                    }
-                }
-                .contentShape(Rectangle())
+            },
+            onPlay: sound.map { sound in
+                { togglePreview(sound) }
             }
-            .foregroundStyle(.primary)
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .accessibilityIdentifier(
-                isPreset
-                    ? "library.preset.\(sound?.fileName ?? "default")"
-                    : "library.sound.\(sound?.fileName ?? "")"
-            )
-
-            if let sound {
-                Button {
-                    if audioPlayer.playingFileName == sound.fileName {
-                        audioPlayer.stop()
-                    } else {
-                        audioPlayer.play(sound, source: .playButton)
-                    }
-                } label: {
-                    Image(systemName: isPlaying ? "stop.circle.fill" : "play.circle")
-                        .font(.title3)
-                        .foregroundStyle(Color.actionText)
-                        .symbolEffect(.variableColor.iterative, isActive: isPlaying)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isPlaying ? Text("stop") : Text("preview"))
-                .accessibilityIdentifier("soundPicker.preview.\(sound.fileName)")
-            }
-        }
+        )
     }
 
     private func handleSelectionTap() {
