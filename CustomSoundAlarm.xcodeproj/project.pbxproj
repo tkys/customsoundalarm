@@ -150,7 +150,9 @@
 		6DA24E6180F8C3DD24676BFF /* MusicLibraryImporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5483C0F54DAEEFC09362277 /* MusicLibraryImporterTests.swift */; };
 		6E7D7CC4D7FCE86A8E0965D8 /* ShareImportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD532AF6BD6C66C936D34A5 /* ShareImportUITests.swift */; };
 		704B4D18C56223A8CB576A53 /* AlarmSyncSafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EB5D9A95857A6D880DA45E /* AlarmSyncSafetyTests.swift */; };
+		70E88704A343F30A53459CF4 /* PlaylistOrderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B15C33A33A24F28A9133B37 /* PlaylistOrderingTests.swift */; };
 		728FA85D8060554A238044A2 /* StackMenuLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C41E1F26F38120B96A12EB6E /* StackMenuLogicTests.swift */; };
+		75BA5D572281A3A0CEEB2F8B /* UniqueNameLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E282375D27C4CEF8C1A241C /* UniqueNameLogic.swift */; };
 		7637ACACD7A7BD504F3BBD37 /* AlarmEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90C5CB204A2C060BFDFD18D /* AlarmEntry.swift */; };
 		76AA8590EB7C475474F3D115 /* AlarmListUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9BAB7FB702291B470B1E0B2 /* AlarmListUITests.swift */; };
 		7707D2B05CD4976D65EF1693 /* AlarmSchedulerOrphanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB873111EF75B337EF1F06BF /* AlarmSchedulerOrphanTests.swift */; };
@@ -191,6 +193,7 @@
 		90CF153B82027B10D79AB7A3 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 094094EEF39F159AACB04D42 /* ShareViewController.swift */; };
 		90ED447091BB8DBFB7445881 /* AlarmEditorScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F7F398C9CFF48D20778153 /* AlarmEditorScreenshotUITests.swift */; };
 		92B3E4A2F68037563FAD3A13 /* AlarmPresentationFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A77391F3973C3EBB5791D584 /* AlarmPresentationFactory.swift */; };
+		94CA4DAC51E5DFD881E4A8C9 /* UniqueNameLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CDD51E0C223FDF48D525B1 /* UniqueNameLogicTests.swift */; };
 		95369A7A6E9F31F07D9EDB57 /* Playlist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0CDAFA515E28C4A911A811 /* Playlist.swift */; };
 		95E98B35A83A93DB04F7B99B /* PendingAlarmEventTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8729BF3CEBACB08F2782F0 /* PendingAlarmEventTests.swift */; };
 		9696567ED3305FCCC1A153F4 /* SoundLoudnessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35487F34D14483915469499 /* SoundLoudnessTests.swift */; };
@@ -246,6 +249,7 @@
 		BBFB390CFE300B99FF03E0F6 /* PendingAlarmEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13164272F44EAF943FDAB6E2 /* PendingAlarmEvent.swift */; };
 		BC311E11CE1743F0ED79DB4F /* AlarmHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F8F830D231FA192F52ACEA3 /* AlarmHistory.swift */; };
 		BD27D06C47ECF2AB1EC1CCF4 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E62C58F84E3B37BAF9FC14C /* AppGroup.swift */; };
+		BE143878EAC6A5347B931F98 /* OrderAndNamesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 474B8E70516BD9139167A7EB /* OrderAndNamesUITests.swift */; };
 		BE7638DF04B5634591B9B7CB /* AlarmLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1771C15D3FEF8C2ECC1509 /* AlarmLiveActivity.swift */; };
 		BE94232EEAB1EDFC59B6409C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 384F12CA68E766816FFF4EB6 /* SettingsView.swift */; };
 		BF5716C7CE8A89ACA643611B /* TestRingLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BE5898324CCBE597E195B5F /* TestRingLogic.swift */; };
@@ -267,6 +271,7 @@
 		C59275DD89DD7183C9E6EC68 /* PlaylistRenderLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2D25582E5891BFB320CC1 /* PlaylistRenderLogic.swift */; };
 		C67A049F83FC06EB3EDF9B33 /* LoudnessMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9314AFCE6847B4B4D8A7AF2 /* LoudnessMeter.swift */; };
 		C6B768B7246257C8EE0725FB /* PendingSoundImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CBACC275B5CC8C65DB386E6 /* PendingSoundImport.swift */; };
+		C70C2367477398EFF4BA586C /* UniqueNameStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2154FF9EA09207B68323E8A /* UniqueNameStoreTests.swift */; };
 		C922F29058F49F14C29EE08F /* PlaylistApplyLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84AD94483B307A388E65FFC1 /* PlaylistApplyLogic.swift */; };
 		C92AB2DDB9D338F9195AA238 /* Localizable.stringsdict in Resources */ = {isa = PBXBuildFile; fileRef = 7800E7F19FF508932FA02F22 /* Localizable.stringsdict */; };
 		CA0EEECA616D5FD95C77EF8E /* AnalyticsServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9D35522AC999425CF7052E /* AnalyticsServiceTests.swift */; };
@@ -312,6 +317,7 @@
 		E2BB9F1A074C071DF1A5AC92 /* PlaylistSuggestionLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D0DD008E6FB33DB60396D37 /* PlaylistSuggestionLogic.swift */; };
 		E30958483AC7255DECF60F65 /* CustomAlarmMetadataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08EAAA2A211BCB98598A3FB2 /* CustomAlarmMetadataTests.swift */; };
 		E3D9000FAA6E9A9FB0EE6E9F /* StopActionPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C27A2CC78C9B9184B31B7A2 /* StopActionPlanner.swift */; };
+		E443920C161709FFA78F24F1 /* PlaylistOrdering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36596D703A99330CD9688201 /* PlaylistOrdering.swift */; };
 		E49876489CFF78962B42165F /* PresetRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF87781AE69B861793B5363A /* PresetRegistration.swift */; };
 		E5F69A1AF8546ADEE7E99A3B /* StackOfferUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF578111796B6AC1BE8941F /* StackOfferUITests.swift */; };
 		E7D70989DD795BD620BA010C /* SoundUsageHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 171400DBA98E9AB1A2F8A3EF /* SoundUsageHistoryTests.swift */; };
@@ -406,6 +412,7 @@
 		02D2B44E05538E6356E5E7D3 /* Issue386ScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Issue386ScreenshotUITests.swift; sourceTree = "<group>"; };
 		03CFDF58050B47CB37E32895 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		04CC2D170F5119D0BECAB880 /* AdsConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdsConfig.swift; sourceTree = "<group>"; };
+		04CDD51E0C223FDF48D525B1 /* UniqueNameLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniqueNameLogicTests.swift; sourceTree = "<group>"; };
 		052FC0455F69FED25F78BF88 /* AlarmSaveLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSaveLogicTests.swift; sourceTree = "<group>"; };
 		05D997460327EF0788815A8A /* BedsideSessionLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedsideSessionLogic.swift; sourceTree = "<group>"; };
 		05EBCB781E2E45347D34CECF /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -494,6 +501,7 @@
 		35A001003926BD1E82446655 /* UICleanupUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UICleanupUITests.swift; sourceTree = "<group>"; };
 		35B57896A41454BB62B6D473 /* AlarmTimeFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmTimeFormatTests.swift; sourceTree = "<group>"; };
 		364F1511F981E831323FC3B2 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
+		36596D703A99330CD9688201 /* PlaylistOrdering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistOrdering.swift; sourceTree = "<group>"; };
 		374A8C503A86A5148E1D285D /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		384F12CA68E766816FFF4EB6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		39989820052720055A683E8A /* SyncDiffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncDiffTests.swift; sourceTree = "<group>"; };
@@ -520,6 +528,7 @@
 		45D04531C9BB97BFCFBC7CE7 /* StackMenuLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackMenuLogic.swift; sourceTree = "<group>"; };
 		4624431BFD895A8C3EE23EEA /* FirstInstallBuild.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstInstallBuild.swift; sourceTree = "<group>"; };
 		47103A45BCF9A31D4891CA22 /* AnalyticsAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsAppearance.swift; sourceTree = "<group>"; };
+		474B8E70516BD9139167A7EB /* OrderAndNamesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderAndNamesUITests.swift; sourceTree = "<group>"; };
 		478FF0ACA4F2EDDFD24927AE /* WaveformCropMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformCropMath.swift; sourceTree = "<group>"; };
 		47E1971D8C3CA1BFD9E60604 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		47E2AD0812E2DA89D5DB86D7 /* UpdateGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateGateTests.swift; sourceTree = "<group>"; };
@@ -578,6 +587,7 @@
 		6C8C1415F3825EA19A5F8714 /* AlarmMetadataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmMetadataModel.swift; sourceTree = "<group>"; };
 		6D9F1EC8DD326F7DDF934760 /* AlarmEditorDismissUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmEditorDismissUITests.swift; sourceTree = "<group>"; };
 		6E15444B733C35F43A148C42 /* AlarmControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmControls.swift; sourceTree = "<group>"; };
+		6E282375D27C4CEF8C1A241C /* UniqueNameLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniqueNameLogic.swift; sourceTree = "<group>"; };
 		7023AEAF15F5D0D792D217E3 /* AlarmIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmIntents.swift; sourceTree = "<group>"; };
 		7070484DAE7EA0EEC071F6AF /* FilmstripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmstripView.swift; sourceTree = "<group>"; };
 		70D2D6C9D829470848C1EC22 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = de; path = de.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
@@ -610,6 +620,7 @@
 		86A719F4CDA0528AF47810B7 /* ShareImportLanding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareImportLanding.swift; sourceTree = "<group>"; };
 		872FBF179505FCC5A86A1197 /* AlarmSpotlightUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSpotlightUITests.swift; sourceTree = "<group>"; };
 		8B0D5FB2BAFE575463DA794F /* BedsideClockLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedsideClockLogicTests.swift; sourceTree = "<group>"; };
+		8B15C33A33A24F28A9133B37 /* PlaylistOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistOrderingTests.swift; sourceTree = "<group>"; };
 		8CDCD4DBBDF46DDC920E75C1 /* PresetCrescendo.caf */ = {isa = PBXFileReference; path = PresetCrescendo.caf; sourceTree = "<group>"; };
 		8D128D94B509E214BD5AD642 /* BackupAlarmAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupAlarmAccess.swift; sourceTree = "<group>"; };
 		8DC7AE1DCB46CC9D74413253 /* AlarmPresentationFactoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmPresentationFactoryTests.swift; sourceTree = "<group>"; };
@@ -672,6 +683,7 @@
 		B0AD80F0FCC1CDAC730857BE /* BackupLoudVariantServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupLoudVariantServiceTests.swift; sourceTree = "<group>"; };
 		B12EC528B64B6A6F5D389E5B /* SnoozeDebugTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnoozeDebugTests.swift; sourceTree = "<group>"; };
 		B141878E6C59D408ADDB2D9F /* SilentSoundLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilentSoundLogic.swift; sourceTree = "<group>"; };
+		B2154FF9EA09207B68323E8A /* UniqueNameStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniqueNameStoreTests.swift; sourceTree = "<group>"; };
 		B217DFCB39BC4494EC9FCB67 /* PlaylistUnlockCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistUnlockCoordinator.swift; sourceTree = "<group>"; };
 		B310D26A852FF2128CE87241 /* AudioConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioConverter.swift; sourceTree = "<group>"; };
 		B3C5F122CB36A012C496D3F1 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -848,6 +860,7 @@
 				85C3C9D3104F1C5ABC72B61F /* PermissionBannerLogicTests.swift */,
 				48E4C9E21AAB9303040D7D81 /* PermissionPromptAfterSaveLogicTests.swift */,
 				F1E90B1912FC8ED346E6BB7F /* PlaylistApplyLogicTests.swift */,
+				8B15C33A33A24F28A9133B37 /* PlaylistOrderingTests.swift */,
 				946551ED910B50A8B66B0830 /* PlaylistSuggestionLogicTests.swift */,
 				AF480CAF8CB3085A8C64FC4A /* PlaylistTests.swift */,
 				535DA3D6F894B98B663B1F5C /* PlaylistUnlockLogicTests.swift */,
@@ -871,6 +884,7 @@
 				DAD0AD12CEFDEBEAFCAA3BD8 /* TestRingReasonLogicTests.swift */,
 				14BD3A28BD97D198B5B969BB /* TestRingSoundLogicTests.swift */,
 				D2EDEE904CEA28891E63DDB4 /* TrimRangeTests.swift */,
+				04CDD51E0C223FDF48D525B1 /* UniqueNameLogicTests.swift */,
 				A7A66DA5B20AD761E11B0767 /* UnmappedAlarmSweepTests.swift */,
 				47E2AD0812E2DA89D5DB86D7 /* UpdateGateTests.swift */,
 				698201FC99D4305F48937BED /* UpdatePromptCopyTests.swift */,
@@ -908,6 +922,7 @@
 				B12EC528B64B6A6F5D389E5B /* SnoozeDebugTests.swift */,
 				85A905CD44F94EC80ECDCA40 /* SoundStoreTests.swift */,
 				39989820052720055A683E8A /* SyncDiffTests.swift */,
+				B2154FF9EA09207B68323E8A /* UniqueNameStoreTests.swift */,
 				0E4072828AB011408772D314 /* VideoAudioExtractorTests.swift */,
 				97D854DA734D6E9425CDE370 /* VideoFileImporterTests.swift */,
 			);
@@ -951,6 +966,7 @@
 				0A705C90A29D06ED819D1153 /* MusicLibraryUITests.swift */,
 				3452A1D3E76251B4D20BE0E3 /* NameClearButtonUITests.swift */,
 				BEF5EC40C9684D9E09E745BF /* OnboardingUITests.swift */,
+				474B8E70516BD9139167A7EB /* OrderAndNamesUITests.swift */,
 				E0D0AC2ED0C08B32FD9F4D76 /* PermissionBannerUITests.swift */,
 				C172CC4E8DD0E85C903D1702 /* PlaylistUITests.swift */,
 				553873A631647BC73655E006 /* PlaylistUnlockUITests.swift */,
@@ -1162,6 +1178,7 @@
 				795943C6DD69CEC50F3284A8 /* PlaylistAccess.swift */,
 				84AD94483B307A388E65FFC1 /* PlaylistApplyLogic.swift */,
 				F5CFF36945506899B0D47930 /* PlaylistDeletionLogic.swift */,
+				36596D703A99330CD9688201 /* PlaylistOrdering.swift */,
 				C1A2D25582E5891BFB320CC1 /* PlaylistRenderLogic.swift */,
 				8267931ECD28007465925431 /* PlaylistResyncLogic.swift */,
 				3D0DD008E6FB33DB60396D37 /* PlaylistSuggestionLogic.swift */,
@@ -1187,6 +1204,7 @@
 				342891BEFBC0EE2700050504 /* TestRingReasonLogic.swift */,
 				B49D42436A6E454C5C63EA28 /* TestRingSoundLogic.swift */,
 				7FDFF3E0BB74C0B6C048D867 /* TrimRange.swift */,
+				6E282375D27C4CEF8C1A241C /* UniqueNameLogic.swift */,
 				61412132E1633195A9AF83D5 /* UnmappedAlarmSweep.swift */,
 				562C2A8787A9B46E4B89EDE6 /* UpdateGate.swift */,
 				D2893DD8F8EDFC017FFCCC42 /* VolumeGuideLogic.swift */,
@@ -1578,6 +1596,7 @@
 				F56B9579F8E43638664B09C9 /* PlaylistApplyView.swift in Sources */,
 				3F5B028F0F866225DB544DFB /* PlaylistDeletionLogic.swift in Sources */,
 				AFCA325DB81293A481E6078E /* PlaylistEditorView.swift in Sources */,
+				E443920C161709FFA78F24F1 /* PlaylistOrdering.swift in Sources */,
 				C59275DD89DD7183C9E6EC68 /* PlaylistRenderLogic.swift in Sources */,
 				F212C2E106E33B7B13108F82 /* PlaylistRenderService.swift in Sources */,
 				2386C471E67DF4BBDB131B0B /* PlaylistRenderer.swift in Sources */,
@@ -1628,6 +1647,7 @@
 				00826992D978945FB8E00376 /* Theme.swift in Sources */,
 				3A1DC325DF036AB52A36EA0B /* TimeWheelPicker.swift in Sources */,
 				D9A54CD1724C2AAE6E2D2259 /* TrimRange.swift in Sources */,
+				75BA5D572281A3A0CEEB2F8B /* UniqueNameLogic.swift in Sources */,
 				16EE321F3FB5C8E460052103 /* UnmappedAlarmSweep.swift in Sources */,
 				DA61D4456A477AEE3E5EC491 /* UntilRingNoticeController.swift in Sources */,
 				F74C2F2D06E832333F67E2BB /* UpdateChecker.swift in Sources */,
@@ -1753,6 +1773,7 @@
 				E96D66420352A0A2A32F7F4D /* PermissionPromptAfterSaveLogicTests.swift in Sources */,
 				2C7CE2CD39E60BC8A1A238C7 /* PlaylistApplyLogicTests.swift in Sources */,
 				FC4035268F85AE59F20C0137 /* PlaylistBackupSoundTests.swift in Sources */,
+				70E88704A343F30A53459CF4 /* PlaylistOrderingTests.swift in Sources */,
 				FD0A5AF1BBF067AB5913A9C9 /* PlaylistRenderServiceTests.swift in Sources */,
 				7EB344595B81A4E5C79EBF83 /* PlaylistRendererTests.swift in Sources */,
 				103F9E66006264E7A26DEB14 /* PlaylistStoreTests.swift in Sources */,
@@ -1784,6 +1805,8 @@
 				1C78F8459FD9278AED11368F /* TestRingReasonLogicTests.swift in Sources */,
 				5A48771097969438C82C15DE /* TestRingSoundLogicTests.swift in Sources */,
 				280022EDB1A50B264A0C6287 /* TrimRangeTests.swift in Sources */,
+				94CA4DAC51E5DFD881E4A8C9 /* UniqueNameLogicTests.swift in Sources */,
+				C70C2367477398EFF4BA586C /* UniqueNameStoreTests.swift in Sources */,
 				6403115EAF8C934B877A02E7 /* UnmappedAlarmSweepTests.swift in Sources */,
 				3DA99C8E73246C84E2D1F9BE /* UpdateGateTests.swift in Sources */,
 				DA5DBE8FDF3B838CCE988D01 /* UpdatePromptCopyTests.swift in Sources */,
@@ -1820,6 +1843,7 @@
 				E88D2555432451A87589BC6A /* MusicLibraryUITests.swift in Sources */,
 				D39E6B23546A39339581104F /* NameClearButtonUITests.swift in Sources */,
 				357AE4A4448E50A66E43F0EC /* OnboardingUITests.swift in Sources */,
+				BE143878EAC6A5347B931F98 /* OrderAndNamesUITests.swift in Sources */,
 				D52FDA9F15E1FD65B61173FB /* PermissionBannerUITests.swift in Sources */,
 				516197BFADFF4537B6042F70 /* PlaylistUITests.swift in Sources */,
 				566D9841267E0F50F37F3280 /* PlaylistUnlockUITests.swift in Sources */,

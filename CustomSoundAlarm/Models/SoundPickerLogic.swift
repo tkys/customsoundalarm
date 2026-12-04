@@ -46,6 +46,18 @@ enum SoundPickerLogic {
         sounds.filter { !$0.isPreset }
     }
 
+    /// 「自分の音」を新しい順（保存順の逆）で返す（#372）。
+    /// 保存の配列は変えない。最近使った順の並べ替えはしない。
+    static func mySoundsNewestFirst(in sounds: [AlarmSound]) -> [AlarmSound] {
+        mySounds(in: sounds).reversed()
+    }
+
+    /// 一覧の削除で、表示している並びの index から消す音を返す（#372）。
+    /// 並びを逆にしても、違う音を消さないために表示中の配列から引く。
+    static func soundToDelete(in displayed: [AlarmSound], at index: Int) -> AlarmSound? {
+        displayed.indices.contains(index) ? displayed[index] : nil
+    }
+
     /// Preset セクションに表示する音源（#85 レビュー）。
     ///
     /// **プリセット音源の完全な一覧**を返す。mySounds と同じ規則（所有する音源の

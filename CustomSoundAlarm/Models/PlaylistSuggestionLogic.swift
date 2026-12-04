@@ -104,7 +104,10 @@ enum PlaylistSuggestionLogic {
         guard sounds.count >= 2 else { return nil }
         return PlaylistSuggestionPlan(
             sounds: sounds,
-            name: availableName(base: baseName, existingNames: existingNames)
+            name: UniqueNameLogic.availableName(
+                base: baseName,
+                existingNames: existingNames
+            )
         )
     }
 
@@ -112,18 +115,6 @@ enum PlaylistSuggestionLogic {
     static func formatDuration(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded()))
         return String(format: "%d:%02d", total / 60, total % 60)
-    }
-
-    /// 同じ名前が既にあるとき、空いている最小の番号を付ける。
-    /// 例: なし→「マイプレイリスト」、無印あり→「マイプレイリスト 2」。
-    static func availableName(base: String, existingNames: [String]) -> String {
-        let existing = Set(existingNames)
-        guard existing.contains(base) else { return base }
-        var number = 2
-        while existing.contains("\(base) \(number)") {
-            number += 1
-        }
-        return "\(base) \(number)"
     }
 
     /// 提案から作るプレイリストの鳴らし方。
