@@ -2,7 +2,8 @@ import SwiftUI
 
 /// 取り込み中の波形プレースホルダ（#399）。
 ///
-/// 本物の波形と同じ形・同じ色の棒を薄く出し、左から右へ明るさの山を流す。
+/// 本物の波形と同じ形・同じ色の棒を薄く出す。
+/// 本物の高さがまだ分からないときは高さを約30%にそろえ、左から右へ明るさの山だけを流す。
 /// 画像・動画・Lottie は使わず、図形だけで描く（共有の拡張でも使う）。
 struct WaveformPlaceholder: View {
     /// 棒の高さ（0...1）。nil なら決まった形を使う。
@@ -101,14 +102,12 @@ enum WaveformPlaceholderLogic {
         return 0.25 + 0.25 * pow(wave, 3)
     }
 
-    /// 本物の波形が無いときの、決まった形。
+    /// 本物の高さがまだ分からないときの、そろえた高さ（枠の約30%）。
+    static let defaultBarHeight: CGFloat = 0.3
+
+    /// 本物の波形が無いときの高さ。形は作らず、全部同じ高さにする。
     static func defaultHeights(count: Int) -> [CGFloat] {
         guard count > 0 else { return [] }
-        return (0..<count).map { index in
-            let x = count > 1 ? Double(index) / Double(count - 1) : 0
-            let a = abs(sin(x * .pi * 3.4 + 0.8))
-            let b = abs(sin(x * .pi * 8.1 + 1.7)) * 0.25
-            return CGFloat(min(1, 0.18 + 0.62 * a + b))
-        }
+        return Array(repeating: defaultBarHeight, count: count)
     }
 }

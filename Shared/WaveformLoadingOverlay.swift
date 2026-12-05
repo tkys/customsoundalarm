@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 読み込み中の棒を、0.3秒たってから出し、終わったら本物の波形へクロスフェードする（#399）。
+/// 読み込み中の棒を、0.3秒たってからフェードインし、終わったら本物の波形へクロスフェードする（#399）。
 ///
 /// 0.3秒より早く終わったときは棒を出さない（ちらつき防止）。
 /// 文字は出さず、VoiceOver には `accessibilityLabel` だけ残す。
@@ -43,10 +43,8 @@ struct WaveformLoadingOverlay<Content: View>: View {
                     )
                 )
                 guard !Task.isCancelled else { return }
-                // 出るときは動かさない。終わるときだけクロスフェードする。
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) {
+                // 出るときも、急に始めずにフェードインする。
+                withAnimation(RowSpotlightTiming.revealOpacityAnimation) {
                     showsPlaceholder = true
                 }
             } else {

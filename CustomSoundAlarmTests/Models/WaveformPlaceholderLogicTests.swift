@@ -49,8 +49,15 @@ struct WaveformPlaceholderLogicTests {
     }
 
     @Test
-    func theDefaultShapeHasTheRequestedNumberOfBars() {
-        #expect(WaveformPlaceholderLogic.defaultHeights(count: 40).count == 40)
+    func theDefaultBarsAreAllTheSameHeight() {
+        let heights = WaveformPlaceholderLogic.defaultHeights(count: 40)
+        #expect(heights.count == 40)
+        #expect(heights.allSatisfy { $0 == WaveformPlaceholderLogic.defaultBarHeight })
+        #expect(WaveformPlaceholderLogic.defaultBarHeight == 0.3)
+    }
+
+    @Test
+    func theDefaultShapeIsEmptyWhenThereAreNoBars() {
         #expect(WaveformPlaceholderLogic.defaultHeights(count: 0).isEmpty)
     }
 }
