@@ -45,6 +45,7 @@ struct AudioCropView: View {
     private struct PendingCropSave {
         let result: ConversionResult
         let thumbnailFileName: String?
+        let processingMsBucket: String
     }
 
     /// 編集内容の破棄確認（#82-2: 閉じる操作で黙って消えないようにする）
@@ -77,14 +78,13 @@ struct AudioCropView: View {
                             zoomExtraHeight: zoomExtraHeight
                         )
                     } else {
-                        HStack(spacing: 8) {
-                            ProgressView()
-                            Text("waveform_loading")
-                                .font(.caption)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 120)
+                        WaveformPlaceholder(color: Brand.orange)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 120)
+                            .padding(.horizontal, 20)
+                            .accessibilityElement()
+                            .accessibilityLabel(Text("waveform_loading"))
+                            .accessibilityHidden(false)
                     }
 
                     // 再生 / 停止と長さ（選択範囲をくり返し鳴らす・#303 / #357）
@@ -297,6 +297,7 @@ struct AudioCropView: View {
         isProcessing = true
         errorMessage = nil
         previewer.stop()
+        let processingStartedAt = Date()
 
         Task {
             defer { isProcessing = false }
@@ -315,6 +316,9 @@ struct AudioCropView: View {
                 let thumbnailFileName = await SoundThumbnailStore.shared
                     .artwork(from: source.url)
                     .flatMap { SoundThumbnailStore.shared.save($0) }
+                let processingMsBucket = AnalyticsBuckets.processingMillisecondsBucket(
+                    milliseconds: Int(Date().timeIntervalSince(processingStartedAt) * 1000)
+                )
 
                 let level = SilentSoundLogic.judge(
                     lufsBefore: result.lufsBefore,
@@ -333,14 +337,19 @@ struct AudioCropView: View {
                     }.value
                     pendingSilentSave = PendingCropSave(
                         result: result,
-                        thumbnailFileName: thumbnailFileName
+                        thumbnailFileName: thumbnailFileName,
+                        processingMsBucket: processingMsBucket
                     )
                     silentCoversWholeFile = wholeFileSilent
                     silentLevel = level
                     return
                 }
 
-                try await completeSave(result, thumbnailFileName: thumbnailFileName)
+                try await completeSave(
+                    result,
+                    thumbnailFileName: thumbnailFileName,
+                    processingMsBucket: processingMsBucket
+                )
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -349,7 +358,8 @@ struct AudioCropView: View {
 
     private func completeSave(
         _ result: ConversionResult,
-        thumbnailFileName: String?
+        thumbnailFileName: String?,
+        processingMsBucket: String
     ) async throws {
         let fileName = result.fileName
         let candidates = thumbnailFileName.map { [$0] } ?? []
@@ -380,7 +390,8 @@ struct AudioCropView: View {
                 gainDbBucket: LoudnessNormalizer.gainDbBucket(forGainDb: result.gainDb),
                 lufsBucket: LoudnessMeter.bucket(forLufs: result.lufsBefore),
                 shareMedia: shareMedia,
-                volumeNoticeShown: showsVolumeNotice
+                volumeNoticeShown: showsVolumeNotice,
+                processingMsBucket: processingMsBucket
             )
         )
         await AdPresenter.presentInterstitialIfAllowed(after: .importSaved)
@@ -422,7 +433,8 @@ struct AudioCropView: View {
             Task {
                 try? await completeSave(
                     pending.result,
-                    thumbnailFileName: pending.thumbnailFileName
+                    thumbnailFileName: pending.thumbnailFileName,
+                    processingMsBucket: pending.processingMsBucket
                 )
             }
         case .fixedExisting:

@@ -251,6 +251,12 @@ struct WaveformCropView: View {
 
     private func loadSamples() async {
         samples = nil
+        #if DEBUG
+        // UIテスト・スクショ用: プレースホルダを撮れるよう、読み込みを遅らせる（#399）
+        if AppGroup.isUITestSlowWaveform {
+            try? await Task.sleep(for: .seconds(8.0))
+        }
+        #endif
         // 波形サンプルの生成は重い（600秒≈2600万サンプル）ため非同期で。
         // ⚠️ WaveformAnalyzer の戻り値は 1 = 無音(-50dB) の反転正規化（#83）。
         // レベル値への変換は resample が担う（生値を直接 UI に使わないこと）。
@@ -276,15 +282,13 @@ struct WaveformCropView: View {
             let selectedWidth = width - leading - trailing
 
             ZStack(alignment: .leading) {
-                // 1. 全体波形（ストライプ表現・#80-2。読み込み中は自前のプレースホルダ）
-                ZStack {
+                // 1. 全体波形（ストライプ表現・#80-2。読み込み中は薄い棒・#399）
+                WaveformLoadingOverlay(
+                    isLoading: samples == nil,
+                    color: Brand.orange,
+                    accessibilityLabel: "waveform_loading"
+                ) {
                     WaveformView(audioURL: audioURL, configuration: stripedOverviewConfig)
-                    if samples == nil {
-                        ProgressView()
-                            .scaleEffect(0.8)
-                            .frame(width: width, height: overviewHeight)
-                            .background(Color.warmListBackground)
-                    }
                 }
                 .frame(width: width, height: overviewHeight)
 
@@ -429,7 +433,11 @@ struct WaveformCropView: View {
                     // 1. 窓内の拡大波形（自前 Canvas 描画・#81-1 / #82-1）
                     // バケット数＝バー本数（zoomBucketCount）で **1バケット＝1バー**。
                     // slice[i] をそのまま描き、再集約しない（ピークのピーク取りは飽和の原因）
-                    Group {
+                    WaveformLoadingOverlay(
+                        isLoading: samples == nil,
+                        color: Brand.orange,
+                        accessibilityLabel: "waveform_loading"
+                    ) {
                         if let samples {
                             let slice = WaveformCropMath.resample(
                                 samples,
@@ -439,9 +447,7 @@ struct WaveformCropView: View {
                             )
                             zoomWaveformCanvas(slice: slice, width: width)
                         } else {
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(Color.secondary.opacity(0.1))
-                                .overlay(ProgressView().scaleEffect(0.7))
+                            Color.clear
                         }
                     }
                     .frame(width: width, height: zoomHeight)

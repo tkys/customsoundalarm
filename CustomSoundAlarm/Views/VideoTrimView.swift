@@ -41,6 +41,7 @@ struct VideoImportFlow: View {
         let thumbnailFileName: String?
         let thumbnailCandidateFileNames: [String]
         let audioURL: URL
+        let processingMsBucket: String
     }
     @State private var showingPhotoPicker = false
     @State private var showingFilePicker = false
@@ -241,11 +242,11 @@ struct VideoImportFlow: View {
     @ViewBuilder
     private var loadingStatus: some View {
         if isProcessing {
-            VStack(spacing: 12) {
-                ProgressView()
-                Text("loading")
-                    .foregroundStyle(Color.textSecondary)
-            }
+            WaveformPlaceholder(color: Brand.orange)
+                .frame(width: 220, height: 36)
+                .accessibilityElement()
+                .accessibilityLabel(Text("loading"))
+                .accessibilityHidden(false)
         } else if let errorMessage {
             VStack(spacing: 12) {
                 Image(systemName: "exclamationmark.triangle")
@@ -294,15 +295,14 @@ struct VideoImportFlow: View {
                             zoomExtraHeight: zoomExtraHeight
                         )
                     } else {
-                        // 音声抽出中のプレースホルダ（UIはブロックしない）
-                        HStack(spacing: 8) {
-                            ProgressView()
-                            Text("waveform_loading")
-                                .font(.caption)
-                                .foregroundStyle(Color.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 120)
+                        // 音声抽出中のプレースホルダ（UIはブロックしない・#399）
+                        WaveformPlaceholder(color: Brand.orange)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 120)
+                            .padding(.horizontal, 20)
+                            .accessibilityElement()
+                            .accessibilityLabel(Text("waveform_loading"))
+                            .accessibilityHidden(false)
                     }
 
                     // 補助: サムネイル（通常の動画では位置の手がかりになる）
@@ -554,6 +554,7 @@ struct VideoImportFlow: View {
         guard let audioURL = extractedAudioURL else { return }
         isProcessing = true
         errorMessage = nil
+        let processingStartedAt = Date()
 
         AnalyticsService.shared.capture(.videoImportStarted(source: importSource))
 
@@ -579,6 +580,9 @@ struct VideoImportFlow: View {
                     endCardStart: endCardStart
                 )
 
+                let processingMsBucket = AnalyticsBuckets.processingMillisecondsBucket(
+                    milliseconds: Int(Date().timeIntervalSince(processingStartedAt) * 1000)
+                )
                 let level = SilentSoundLogic.judge(
                     lufsBefore: result.lufsBefore,
                     peakDb: result.peakDb,
@@ -598,7 +602,8 @@ struct VideoImportFlow: View {
                         cafName: cafName,
                         thumbnailFileName: images.thumbnail,
                         thumbnailCandidateFileNames: images.candidates,
-                        audioURL: audioURL
+                        audioURL: audioURL,
+                        processingMsBucket: processingMsBucket
                     )
                     silentCoversWholeFile = wholeFileSilent
                     silentLevel = level
@@ -611,7 +616,8 @@ struct VideoImportFlow: View {
                     thumbnailFileName: images.thumbnail,
                     thumbnailCandidateFileNames: images.candidates,
                     audioURL: audioURL,
-                    videoURL: url
+                    videoURL: url,
+                    processingMsBucket: processingMsBucket
                 )
             } catch {
                 errorMessage = error.localizedDescription
@@ -628,7 +634,8 @@ struct VideoImportFlow: View {
         thumbnailFileName: String?,
         thumbnailCandidateFileNames: [String],
         audioURL: URL,
-        videoURL: URL
+        videoURL: URL,
+        processingMsBucket: String
     ) async {
         try? FileManager.default.removeItem(at: audioURL)
         extractedAudioURL = nil
@@ -662,7 +669,8 @@ struct VideoImportFlow: View {
                 gainDbBucket: LoudnessNormalizer.gainDbBucket(forGainDb: result.gainDb),
                 lufsBucket: LoudnessMeter.bucket(forLufs: result.lufsBefore),
                 shareMedia: shareMedia,
-                volumeNoticeShown: showsVolumeNotice
+                volumeNoticeShown: showsVolumeNotice,
+                processingMsBucket: processingMsBucket
             )
         )
         await AdPresenter.presentInterstitialIfAllowed(after: .importSaved)
@@ -706,7 +714,8 @@ struct VideoImportFlow: View {
                     thumbnailFileName: pending.thumbnailFileName,
                     thumbnailCandidateFileNames: pending.thumbnailCandidateFileNames,
                     audioURL: pending.audioURL,
-                    videoURL: videoURL ?? pending.audioURL
+                    videoURL: videoURL ?? pending.audioURL,
+                    processingMsBucket: pending.processingMsBucket
                 )
             }
         case .fixedExisting:

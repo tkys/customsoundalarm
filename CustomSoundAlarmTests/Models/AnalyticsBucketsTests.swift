@@ -99,6 +99,21 @@ struct AnalyticsBucketsTests {
         #expect(AnalyticsBuckets.playlistSecondsBucket(seconds: 600) == "10min")
     }
 
+    // MARK: - processingMillisecondsBucket（#399）
+
+    @Test
+    func processingMillisecondsBucket_boundaries() {
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 0) == "under_300ms")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 299) == "under_300ms")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 300) == "300_1000ms")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 999) == "300_1000ms")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 1000) == "1_3s")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 2999) == "1_3s")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 3000) == "3_10s")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 9999) == "3_10s")
+        #expect(AnalyticsBuckets.processingMillisecondsBucket(milliseconds: 10000) == "over_10s")
+    }
+
     // MARK: - bpmBucket（#202）
 
     @Test

@@ -52,6 +52,25 @@ enum AnalyticsBuckets {
         }
     }
 
+    /// 取り込みの処理時間（ミリ秒）→ 区分（#399）。
+    ///
+    /// | 区分 | 範囲 |
+    /// |---|---|
+    /// | `under_300ms` | 0ms以上 300ms未満 |
+    /// | `300_1000ms` | 300ms以上 1秒未満 |
+    /// | `1_3s` | 1秒以上 3秒未満 |
+    /// | `3_10s` | 3秒以上 10秒未満 |
+    /// | `over_10s` | 10秒以上 |
+    static func processingMillisecondsBucket(milliseconds: Int) -> String {
+        switch milliseconds {
+        case ..<300: return "under_300ms"
+        case ..<1000: return "300_1000ms"
+        case ..<3000: return "1_3s"
+        case ..<10000: return "3_10s"
+        default: return "over_10s"
+        }
+    }
+
     /// 取り込んだ自分の音の数 → 区分（#339）。
     ///
     /// | 区分 | 範囲 |
