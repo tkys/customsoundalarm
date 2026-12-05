@@ -424,3 +424,22 @@
 "more_accessibility_fmt" = "%1$@، %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "تعيين كمنبه";
+"share_card_details" = "مزيد من الإعدادات";
+"share_card_later" = "لاحقًا";
+"share_card_done" = "تم";
+"share_card_retry" = "إعادة المحاولة";
+"share_card_range" = "نطاق التشغيل";
+"share_card_day_today_fmt" = "اليوم (%@)";
+"share_card_day_tomorrow_fmt" = "غدًا (%@)";
+"share_card_ring_tomorrow_fmt" = "يرن غدًا في %@";
+"share_card_load_failed" = "تعذّر تحميل الصوت.";
+"share_card_save_failed" = "تعذّر حفظ المنبه.";
+"share_card_play" = "تشغيل";
+"share_card_pause" = "إيقاف مؤقت";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "بعد %ld ساعة";
+"share_card_remaining_minutes_fmt" = "بعد %ld دقيقة";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "الإعداد في التطبيق";

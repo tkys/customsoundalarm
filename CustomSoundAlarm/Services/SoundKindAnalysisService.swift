@@ -122,8 +122,10 @@ final class SoundKindAnalysisService {
             complete(job, result: .unknown, soundExists: false)
             return
         }
-        let url = AudioConverter.shared.soundsDirectory
-            .appendingPathComponent(sound.fileName)
+        guard let url = AudioConverter.shared.resolveSoundURL(fileName: sound.fileName) else {
+            complete(job, result: .unknown, soundExists: false)
+            return
+        }
         let result = await SoundKindClassifier.analyze(
             fileURL: url,
             checksSilence: job.origin == .backfill

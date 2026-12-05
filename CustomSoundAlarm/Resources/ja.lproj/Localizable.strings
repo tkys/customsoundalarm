@@ -424,3 +424,22 @@
 "more_accessibility_fmt" = "%1$@、%2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "アラームにする";
+"share_card_details" = "詳しく設定";
+"share_card_later" = "あとで";
+"share_card_done" = "完了";
+"share_card_retry" = "もう一度";
+"share_card_range" = "鳴らす範囲";
+"share_card_day_today_fmt" = "今日（%@）";
+"share_card_day_tomorrow_fmt" = "明日（%@）";
+"share_card_ring_tomorrow_fmt" = "明日 %@ に鳴ります";
+"share_card_load_failed" = "音を読み込めませんでした";
+"share_card_save_failed" = "アラームを保存できませんでした";
+"share_card_play" = "再生";
+"share_card_pause" = "一時停止";
+"share_card_date_weekday_fmt" = "%1$@（%2$@）";
+"share_card_remaining_hours_fmt" = "あと%ld時間";
+"share_card_remaining_minutes_fmt" = "あと%ld分";
+"share_card_date_remaining_fmt" = "%1$@・%2$@";
+"share_card_repeat_date_fmt" = "%1$@・%2$@・%3$@";
+"share_card_open_app" = "アプリで細かく設定";

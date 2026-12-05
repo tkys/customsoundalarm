@@ -589,6 +589,24 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト・スクショ用: 共有カードを直接開く（DEBUGのみ・#393）。
+    static var isUITestOpenShareCard: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-open-share-card")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト・スクショ用: カードに渡す動画・音声のパス（DEBUGのみ・#393）。
+    static var uiTestShareCardMediaPath: String? {
+    #if DEBUG
+        UserDefaults.standard.string(forKey: "uitestShareCardMediaPath")
+    #else
+        nil
+    #endif
+    }
+
     /// UIテスト・スクショ用: 波形の読み込みをわざと遅らせる（DEBUGのみ・#399）。
     static var isUITestSlowWaveform: Bool {
     #if DEBUG
@@ -1118,6 +1136,30 @@ enum AppGroup {
                 userDefaults.removeObject(forKey: "preset_expanded_override")
             }
         }
+    }
+
+    /// 共有カードの取り込みで作り直すアラーム（#393）。次の同期で強制的に作り直す。
+    static var pendingShareCardRescheduleEntryIDs: Set<UUID> {
+        get {
+            guard let data = userDefaults.data(forKey: "share_card_reschedule_entry_ids"),
+                  let ids = try? JSONDecoder().decode(Set<UUID>.self, from: data)
+            else { return [] }
+            return ids
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            userDefaults.set(data, forKey: "share_card_reschedule_entry_ids")
+        }
+    }
+
+    /// 拡張が作った音を置く共有の Library/Sounds（#393）。
+    /// 本体の Library/Sounds とは別に置き、読み込みは両方を見る。
+    static var soundsDirectory: URL {
+        let url = containerURL
+            .appendingPathComponent("Library", isDirectory: true)
+            .appendingPathComponent("Sounds", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
     }
 
     /// Share Extensionからの受け渡し用ステージングディレクトリ

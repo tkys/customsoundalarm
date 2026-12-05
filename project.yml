@@ -56,6 +56,9 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: My Sound Alarm
+        CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - customsoundalarm
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UILaunchScreen: {}
@@ -114,6 +117,8 @@ targets:
     sources:
       - path: CustomSoundAlarmWidget
       - path: Shared
+        excludes:
+          - "ShareCard/**"
     info:
       path: CustomSoundAlarmWidget/Info.plist
       properties:
@@ -144,6 +149,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: My Sound Alarm
+        NSAlarmKitUsageDescription: "お気に入りの音でアラームを鳴らすために使用します。"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShareViewController"

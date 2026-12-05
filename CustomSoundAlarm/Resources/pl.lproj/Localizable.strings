@@ -424,3 +424,22 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "Ustaw jako budzik";
+"share_card_details" = "Więcej opcji";
+"share_card_later" = "Później";
+"share_card_done" = "Gotowe";
+"share_card_retry" = "Ponów";
+"share_card_range" = "Zakres odtwarzania";
+"share_card_day_today_fmt" = "Dziś (%@)";
+"share_card_day_tomorrow_fmt" = "Jutro (%@)";
+"share_card_ring_tomorrow_fmt" = "Dzwoni jutro o %@";
+"share_card_load_failed" = "Nie udało się wczytać dźwięku.";
+"share_card_save_failed" = "Nie udało się zapisać budzika.";
+"share_card_play" = "Odtwórz";
+"share_card_pause" = "Wstrzymaj";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "za %ld godz.";
+"share_card_remaining_minutes_fmt" = "za %ld min";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "Ustaw w aplikacji";

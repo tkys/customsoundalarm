@@ -424,3 +424,22 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "Imposta come sveglia";
+"share_card_details" = "Altre opzioni";
+"share_card_later" = "Più tardi";
+"share_card_done" = "Fine";
+"share_card_retry" = "Riprova";
+"share_card_range" = "Intervallo di riproduzione";
+"share_card_day_today_fmt" = "Oggi (%@)";
+"share_card_day_tomorrow_fmt" = "Domani (%@)";
+"share_card_ring_tomorrow_fmt" = "Suona domani alle %@";
+"share_card_load_failed" = "Impossibile caricare il suono.";
+"share_card_save_failed" = "Impossibile salvare la sveglia.";
+"share_card_play" = "Riproduci";
+"share_card_pause" = "Pausa";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "tra %ld h";
+"share_card_remaining_minutes_fmt" = "tra %ld min";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "Configura nell’app";

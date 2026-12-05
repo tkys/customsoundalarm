@@ -491,6 +491,7 @@ struct AnalyticsEventTests {
     @Test
     func emptyQuickAlarmSourceIsStable() {
         #expect(AlarmCreatedSource.emptyQuick.rawValue == "empty_quick")
+        #expect(AlarmCreatedSource.shareCard.rawValue == "share_card")
         let props = AnalyticsEvent.alarmCreated(
             hasCustomSound: false,
             isRepeating: false,
@@ -689,6 +690,13 @@ struct AnalyticsEventTests {
             volumeNoticeShown: true
         ).properties
         #expect(props["volume_notice_shown"] as? Bool == true)
+    }
+
+    @Test
+    func shareCardIngestedProperties() {
+        let props = AnalyticsEvent.shareCardIngested(delayBucket: "1_5min").properties
+        #expect(props.count == 1)
+        #expect(props["delay_bucket"] as? String == "1_5min")
     }
 
     @Test

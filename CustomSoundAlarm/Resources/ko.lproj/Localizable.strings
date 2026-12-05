@@ -424,3 +424,22 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "알람으로 설정";
+"share_card_details" = "자세히 설정";
+"share_card_later" = "나중에";
+"share_card_done" = "완료";
+"share_card_retry" = "다시 시도";
+"share_card_range" = "재생 범위";
+"share_card_day_today_fmt" = "오늘 (%@)";
+"share_card_day_tomorrow_fmt" = "내일 (%@)";
+"share_card_ring_tomorrow_fmt" = "내일 %@에 울립니다";
+"share_card_load_failed" = "사운드를 불러오지 못했습니다.";
+"share_card_save_failed" = "알람을 저장하지 못했습니다.";
+"share_card_play" = "재생";
+"share_card_pause" = "일시 정지";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "%ld시간 후";
+"share_card_remaining_minutes_fmt" = "%ld분 후";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "앱에서 자세히 설정";

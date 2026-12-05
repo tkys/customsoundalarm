@@ -1,164 +1,205 @@
 import UIKit
+import SwiftUI
 import UniformTypeIdentifiers
 import os
 
-/// Share Extension: 他アプリから音声ファイルを受け取りステージングに保存
-/// メインアプリがフォアグラウンド復帰時にCAF変換を行う
-class ShareViewController: UIViewController {
+/// Share Extension: 共有された音・動画をステージングに置き、カードを出す（#393）。
+///
+/// - 1件目だけカードに出す。
+/// - 残りは今までどおり Staging に残し、本体の切り取り画面に回す。
+/// - カードで成功したら、カード側が最初の1件を Staging から消す。
+/// - 「あとで」と下スワイプは、Staging を残したまま拡張を閉じる。
+final class ShareViewController: UIViewController {
+    private let logger = Logger(
+        subsystem: "com.tkysdev.customsoundalarm.share",
+        category: "ShareExt"
+    )
+    private var hostingController: UIViewController?
 
-    private let logger = Logger(subsystem: "com.tkysdev.customsoundalarm.share", category: "ShareExt")
-    private let statusLabel = UILabel()
-    private let detailLabel = UILabel()
-    private let spinner = UIActivityIndicatorView(style: .large)
+    private struct StagedItem {
+        let displayName: String
+        let mediaURL: URL
+        let metadataURL: URL
+        let mediaKind: ShareCardMediaKind
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        setupUI()
-        processSharedItems()
+        view.backgroundColor = .clear
+        Task { await stageAllAndPresent() }
     }
 
-    // MARK: - UI
+    // MARK: - Staging
 
-    private func setupUI() {
-        view.backgroundColor = .systemBackground
-
-        spinner.translatesAutoresizingMaskIntoConstraints = false
-        spinner.startAnimating()
-        view.addSubview(spinner)
-
-        statusLabel.translatesAutoresizingMaskIntoConstraints = false
-        statusLabel.text = NSLocalizedString("saving", comment: "")
-        statusLabel.textAlignment = .center
-        statusLabel.font = .preferredFont(forTextStyle: .headline)
-        statusLabel.numberOfLines = 0
-        statusLabel.lineBreakMode = .byWordWrapping
-        view.addSubview(statusLabel)
-
-        detailLabel.translatesAutoresizingMaskIntoConstraints = false
-        detailLabel.textAlignment = .center
-        detailLabel.font = .preferredFont(forTextStyle: .subheadline)
-        detailLabel.textColor = .secondaryLabel
-        detailLabel.numberOfLines = 0
-        detailLabel.lineBreakMode = .byWordWrapping
-        detailLabel.isHidden = true
-        view.addSubview(detailLabel)
-
-        NSLayoutConstraint.activate([
-            spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -20),
-            statusLabel.topAnchor.constraint(equalTo: spinner.bottomAnchor, constant: 16),
-            statusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            statusLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            detailLabel.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 6),
-            detailLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            detailLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-        ])
-    }
-
-    // MARK: - Processing
-
-    private func processSharedItems() {
-        guard let items = extensionContext?.inputItems as? [NSExtensionItem] else {
-            finish(error: NSLocalizedString("no_data_received", comment: ""))
+    private func stageAllAndPresent() async {
+        let providers = sharedProviders()
+        guard !providers.isEmpty else {
+            await MainActor.run {
+                showError(String(localized: "no_audio_found"))
+            }
             return
         }
 
-        for item in items {
-            guard let attachments = item.attachments else { continue }
-            for provider in attachments {
-                if provider.hasItemConformingToTypeIdentifier(UTType.audio.identifier) {
-                    loadAudio(from: provider)
-                    return
-                }
-                // 動画の音声も受け付ける
-                if provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) {
-                    loadAudio(from: provider, typeIdentifier: UTType.movie.identifier)
-                    return
-                }
+        var staged: [StagedItem] = []
+        for provider in providers {
+            if let item = await stage(provider) {
+                staged.append(item)
             }
         }
 
-        finish(error: NSLocalizedString("no_audio_found", comment: ""))
+        guard let first = staged.first else {
+            await MainActor.run {
+                showError(String(localized: "file_load_failed"))
+            }
+            return
+        }
+
+        await MainActor.run {
+            presentCard(first)
+        }
     }
 
-    private func loadAudio(from provider: NSItemProvider, typeIdentifier: String? = nil) {
-        let uti = typeIdentifier ?? UTType.audio.identifier
+    private func sharedProviders() -> [(NSItemProvider, String, ShareCardMediaKind)] {
+        guard let items = extensionContext?.inputItems as? [NSExtensionItem] else {
+            return []
+        }
+        var result: [(NSItemProvider, String, ShareCardMediaKind)] = []
+        for item in items {
+            for provider in item.attachments ?? [] {
+                if provider.hasItemConformingToTypeIdentifier(UTType.audio.identifier) {
+                    result.append((provider, UTType.audio.identifier, .audio))
+                } else if provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier) {
+                    result.append((provider, UTType.movie.identifier, .video))
+                }
+            }
+        }
+        return result
+    }
 
-        provider.loadFileRepresentation(forTypeIdentifier: uti) { [weak self] url, error in
-            guard let self else { return }
-            if let url {
-                // temp fileはこのcallback終了後に削除されるため、ここでコピーする
+    private func stage(
+        _ provider: (NSItemProvider, String, ShareCardMediaKind)
+    ) async -> StagedItem? {
+        let (provider, typeIdentifier, kind) = provider
+        return await withCheckedContinuation { continuation in
+            provider.loadFileRepresentation(forTypeIdentifier: typeIdentifier) { url, error in
+                guard let url else {
+                    self.logger.error(
+                        "Load failed: \(error?.localizedDescription ?? "unknown")"
+                    )
+                    continuation.resume(returning: nil)
+                    return
+                }
                 let staging = AppGroup.stagingDirectory
                 let ext = url.pathExtension
                 let stagedFileName = "\(UUID().uuidString).\(ext)"
-                let destURL = staging.appendingPathComponent(stagedFileName)
+                let destination = staging.appendingPathComponent(stagedFileName)
                 let originalName = url.deletingPathExtension().lastPathComponent
 
                 do {
-                    try FileManager.default.copyItem(at: url, to: destURL)
-
-                    let mediaKind = uti == UTType.movie.identifier ? "video" : "audio"
+                    try FileManager.default.copyItem(at: url, to: destination)
                     let pending = PendingSoundImport(
                         displayName: originalName,
                         stagedFileName: stagedFileName,
-                        mediaKind: mediaKind
+                        mediaKind: kind.rawValue
                     )
-                    let metadataURL = staging.appendingPathComponent("\(UUID().uuidString).json")
+                    let metadataURL = staging.appendingPathComponent(
+                        "\(UUID().uuidString).json"
+                    )
                     let data = try JSONEncoder().encode(pending)
                     try data.write(to: metadataURL)
-
-                    self.logger.info("Staged: \(originalName)")
-
-                    DispatchQueue.main.async {
-                        self.finish(success: originalName)
-                    }
+                    continuation.resume(returning: StagedItem(
+                        displayName: originalName,
+                        mediaURL: destination,
+                        metadataURL: metadataURL,
+                        mediaKind: kind
+                    ))
                 } catch {
-                    self.logger.error("Staging failed: \(error.localizedDescription)")
-                    DispatchQueue.main.async {
-                        self.finish(error: error.localizedDescription)
-                    }
-                }
-            } else {
-                DispatchQueue.main.async {
-                    self.finish(error: error?.localizedDescription ?? NSLocalizedString("file_load_failed", comment: ""))
+                    self.logger.error(
+                        "Staging failed: \(error.localizedDescription)"
+                    )
+                    continuation.resume(returning: nil)
                 }
             }
         }
     }
 
+    // MARK: - Card
 
-    // MARK: - Completion
-
-    private func finish(success name: String) {
-        spinner.stopAnimating()
-        statusLabel.text = NSLocalizedString("received_title", comment: "")
-        detailLabel.text = NSLocalizedString("received_detail", comment: "")
-        detailLabel.isHidden = false
-
-        let checkmark = UIImageView(image: UIImage(systemName: "checkmark.circle.fill"))
-        checkmark.tintColor = .systemGreen
-        checkmark.translatesAutoresizingMaskIntoConstraints = false
-        checkmark.contentMode = .scaleAspectFit
-        view.addSubview(checkmark)
+    private func presentCard(_ item: StagedItem) {
+        let session = ShareCardSession(
+            sourceURL: item.mediaURL,
+            displayName: item.displayName,
+            kind: item.mediaKind,
+            stagingMetadataURL: item.metadataURL,
+            stagingMediaURL: item.mediaURL
+        )
+        let root = ShareCardView(
+            session: session,
+            onClose: { [weak self] in
+                self?.finish()
+            },
+            openApp: { [weak self] completion in
+                self?.openContainingApp(completion: completion)
+            }
+        )
+        let host = UIHostingController(rootView: root)
+        host.view.backgroundColor = .clear
+        addChild(host)
+        view.addSubview(host.view)
+        host.view.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            checkmark.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            checkmark.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -20),
-            checkmark.widthAnchor.constraint(equalToConstant: 60),
-            checkmark.heightAnchor.constraint(equalToConstant: 60),
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: view.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.extensionContext?.completeRequest(returningItems: nil)
-        }
+        host.didMove(toParent: self)
+        hostingController = host
     }
 
-    private func finish(error message: String) {
-        spinner.stopAnimating()
-        detailLabel.isHidden = true
-        statusLabel.text = message
-        statusLabel.textColor = .systemRed
+    private func openContainingApp(completion: @escaping (Bool) -> Void) {
+        guard let url = URL(string: "customsoundalarm://share-card/finish") else {
+            completion(false)
+            return
+        }
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let application = current as? UIApplication {
+                application.open(url, options: [:]) { success in
+                    DispatchQueue.main.async {
+                        completion(success)
+                    }
+                }
+                return
+            }
+            responder = current.next
+        }
+        completion(false)
+    }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+    // MARK: - Finish / Error
+
+    private func finish() {
+        extensionContext?.completeRequest(returningItems: nil, completionHandler: nil)
+    }
+
+    private func showError(_ message: String) {
+        let label = UILabel()
+        label.text = message
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.textColor = .secondaryLabel
+        label.font = .preferredFont(forTextStyle: .body)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        view.backgroundColor = .systemBackground
+        view.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24)
+        ])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             self?.extensionContext?.cancelRequest(withError: NSError(
                 domain: "com.tkysdev.customsoundalarm.share",
                 code: -1,

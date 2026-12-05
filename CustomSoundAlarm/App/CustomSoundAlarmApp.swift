@@ -767,6 +767,11 @@ struct CustomSoundAlarmApp: App {
 
                     // PostHog 計測の初期化（Info.plist にキーが無い場合は安全に無効化）
                     AnalyticsService.shared.configure()
+                    // 共有カードが置いた受け取り箱を、オンボ判定より先に取り込む（#393）
+                    if ShareCardInboxIngestor.ingest() > 0 {
+                        // 拡張が書いた対応表を、同期より先に読み直す。
+                        AlarmScheduler.shared.reloadMapsFromAppGroup()
+                    }
                     setUserProperties()
 
                     // 判定前に取り込まれた音を、前面にいる間に1本ずつ判定する（#202）。
@@ -855,6 +860,11 @@ struct CustomSoundAlarmApp: App {
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     if newPhase == .active {
+                        // 共有カードが置いた受け取り箱を先に取り込む（#393）。
+                        // 対応表を入れてから同期するので、取り残しの掃除で消えない。
+                        if ShareCardInboxIngestor.ingest() > 0 {
+                            AlarmScheduler.shared.reloadMapsFromAppGroup()
+                        }
                         // Share Extension 等の外部変更を反映
                         SoundStore.shared.reload()
                         // 前面に戻るたびに再同期する（#110）。

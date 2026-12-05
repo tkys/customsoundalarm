@@ -424,3 +424,22 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "Als Wecker";
+"share_card_details" = "Weitere Optionen";
+"share_card_later" = "Später";
+"share_card_done" = "Fertig";
+"share_card_retry" = "Erneut versuchen";
+"share_card_range" = "Wiedergabebereich";
+"share_card_day_today_fmt" = "Heute (%@)";
+"share_card_day_tomorrow_fmt" = "Morgen (%@)";
+"share_card_ring_tomorrow_fmt" = "Klingelt morgen um %@";
+"share_card_load_failed" = "Ton konnte nicht geladen werden.";
+"share_card_save_failed" = "Wecker konnte nicht gespeichert werden.";
+"share_card_play" = "Abspielen";
+"share_card_pause" = "Pause";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "in %ld Std.";
+"share_card_remaining_minutes_fmt" = "in %ld Min.";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "In der App einstellen";

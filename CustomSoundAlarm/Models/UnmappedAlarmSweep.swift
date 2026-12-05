@@ -29,14 +29,17 @@ enum UnmappedAlarmSweep {
     }
 
     /// 取り消すアラームの ID。
-    /// 既知の ID（本体・最終アラームの対応表、試し鳴らし、登録処理中）に無く、
-    /// 待機中（`.scheduled`）のものだけを対象にする。鳴動中・スヌーズ中・一時停止中は触らない。
+    /// 既知の ID（本体・最終アラームの対応表、試し鳴らし、登録処理中）と、
+    /// 共有カードの受け取り箱にある ID に無く、待機中（`.scheduled`）のものだけを対象にする。
+    /// 鳴動中・スヌーズ中・一時停止中は触らない。
     static func orphanIDs(
         snapshots: [AlarmSnapshot],
-        knownIDs: Set<Alarm.ID>
+        knownIDs: Set<Alarm.ID>,
+        inboxIDs: Set<Alarm.ID> = []
     ) -> [Alarm.ID] {
-        snapshots
-            .filter { $0.state == .scheduled && !knownIDs.contains($0.id) }
+        let protected = knownIDs.union(inboxIDs)
+        return snapshots
+            .filter { $0.state == .scheduled && !protected.contains($0.id) }
             .map(\.id)
     }
 }

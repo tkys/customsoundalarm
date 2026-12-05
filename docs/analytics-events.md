@@ -12,7 +12,7 @@
 
 | イベント名 | プロパティ（型） | 送るタイミング | 答えたい問い | App closed? | 追加版 |
 | --- | --- | --- | --- | --- | --- |
-| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick/stack_offer/stack_menu・任意）, `batch_id` string（任意）, `batch_index` int（任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率・連続アラーム | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4、`source=stack_offer`/`batch_id`/`batch_index` は1.8.6、`source=stack_menu` は1.8.7） |
+| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick/stack_offer/stack_menu/share_card・任意。`share_card` はカードで作成し、本体の取り込み時に送信）, `batch_id` string（任意）, `batch_index` int（任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率・連続アラーム | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4、`source=stack_offer`/`batch_id`/`batch_index` は1.8.6、`source=stack_menu` は1.8.7） |
 | `stack_offer_shown` | `interval` int（分）, `count` int | 2本目の保存直後に連続アラームの提案を出した | 提案の到達と間隔 | アプリ動作中のみ | 1.8.6 |
 | `stack_offer_accepted` | `interval` int（分）, `count` int | 連続アラームの提案を押して足した | 提案からの作成率 | アプリ動作中のみ | 1.8.6 |
 | `stack_offer_undone` | `interval` int（分）, `count` int | 足した連続アラームを取り消した | 取り消し率 | アプリ動作中のみ | 1.8.6 |
@@ -25,6 +25,10 @@
 | `permission_banner_shown` | `status` string（denied/not_determined） | アラーム一覧の許可バナーを出した | 拒否済みユーザーへの気づき | アプリ動作中のみ | 1.8.3 |
 | `permission_banner_tapped` | `status` string（denied/not_determined）, `step` string（sheet_shown/settings_opened・denied のみ）, `origin` string（list_banner/after_save） | 許可バナーのボタンを押した（`after_save` は保存後に自動で出したシート） | 許可への転換・入口別の効果 | アプリ動作中のみ | 1.8.3（`step` は1.8.3、`origin` は1.8.8） |
 | `sound_thumbnail_changed` | `source` string（frame/photo/artwork）, `sound_kind` string（video/audio/music） | 音の画像を変えた | 自動の1枚をどれくらいの人が変えるか | アプリ動作中のみ | 1.8.9 |
+| `share_card_shown` | `media` string（video/audio）, `duration_bucket` string, `authorized` bool | 共有カードが開いた | 共有の入口 | 次回起動時に送信 | 1.8.9 |
+| `share_alarm_created` | `seconds_from_open` int, `range_moved` bool, `range_length_bucket` string, `details_opened` bool, `repeat_kind` string | 共有カードでアラームを作った | カードの使われ方 | 次回起動時に送信 | 1.8.9 |
+| `share_card_dismissed` | `seconds_from_open` int, `reason` string（later/swipe/permission/open_app） | 共有カードを閉じた | 離脱・アプリへ渡した | 次回起動時に送信 | 1.8.9 |
+| `share_card_ingested` | `delay_bucket` string（under_1min/1_5min/5_30min/30min_1day/over_1day） | 本体が受け取り箱を取り込んだ | 受け渡しの遅れ | アプリ動作中のみ | 1.8.9 |
 | `sound_import_landed` | `source` string（share/video/audio/music_library）, `destination` string（add_alarm/library） | 取り込みを保存したあとの着地先 | 取り込み後の導線 | アプリ動作中のみ | 1.8.3（`sound_import_landed` は1.8.9） |
 | `silent_sound_blocked` | `level` string（silent/very_quiet）, `source` string（video/audio/share/existing/music_library）, `action` string（reselect/other_sound/use_anyway/fixed_existing） | 無音・ほぼ無音で保存を止めた／既存アラームを直した | 無音の取り込み | アプリ動作中のみ | 1.8.4（`source=music_library` は1.8.4） |
 | `alarm_fired` | `was_app_foreground` bool, `hour` int, `is_repeating` bool, `detection` string（observer/reconcile/stopped）, `sound_mode` string | アラーム発火検知 | 実際に鳴ったか・プレイリストで鳴ったか・止めた記録から補った分 | アプリ動作中／起動時にも補完／停止時に補完 | 既存（`sound_mode` は1.8.2、`detection=stopped` と時刻は1.8.4） |
