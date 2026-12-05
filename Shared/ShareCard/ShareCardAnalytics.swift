@@ -11,14 +11,15 @@ enum ShareCardAnalytics {
     static func shownEvent(
         media: String,
         durationBucket: String,
-        authorized: Bool
+        authorization: ShareCardAlarmAuthorization
     ) -> PendingAlarmEvent {
         PendingAlarmEvent(
             name: shown,
             properties: [
                 "media": media,
                 "duration_bucket": durationBucket,
-                "authorized": authorized ? "true" : "false"
+                "auth_state": authorization.rawValue,
+                "authorized": authorization == .authorized ? "true" : "false"
             ],
             timestamp: Date()
         )
@@ -46,11 +47,16 @@ enum ShareCardAnalytics {
 
     static func dismissedEvent(
         secondsFromOpen: Int,
-        via: String
+        via: String,
+        scheduleError: String? = nil
     ) -> PendingAlarmEvent {
-        PendingAlarmEvent(
+        var properties = ["reason": via]
+        if let scheduleError {
+            properties["schedule_error"] = scheduleError
+        }
+        return PendingAlarmEvent(
             name: dismissed,
-            properties: ["reason": via],
+            properties: properties,
             intProperties: ["seconds_from_open": max(0, secondsFromOpen)],
             timestamp: Date()
         )

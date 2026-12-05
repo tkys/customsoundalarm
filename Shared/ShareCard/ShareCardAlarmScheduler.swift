@@ -1,10 +1,20 @@
 import Foundation
 import AlarmKit
+import os
 
 /// カードで使う AlarmKit の許可状態（#393）。
-enum ShareCardAlarmAuthorization: Sendable {
+enum ShareCardAlarmAuthorization: String, Sendable {
     case authorized
-    case notAuthorized
+    case denied
+    case notDetermined = "not_determined"
+    case unknown
+}
+
+/// 登録を試した結果（#410）。
+struct ShareCardScheduleOutcome: Sendable, Equatable {
+    let alarmID: UUID?
+    /// 失敗したときの NSError.code（数字だけ）。
+    let errorCode: String?
 }
 
 /// 共有カードから主アラームを1本だけ登録する（#393）。
@@ -12,24 +22,40 @@ enum ShareCardAlarmAuthorization: Sendable {
 /// 最終アラーム・署名・受け取り箱は本体が受け取ってから作る。
 /// ここでは `requestAuthorization()` を呼ばない（拡張では失敗するため）。
 enum ShareCardAlarmScheduler {
+    private static let logger = Logger(
+        subsystem: "com.tkysdev.customsoundalarm.share",
+        category: "ShareCardAlarm"
+    )
+
     static func authorization() -> ShareCardAlarmAuthorization {
+        let result: ShareCardAlarmAuthorization
         switch AlarmManager.shared.authorizationState {
         case .authorized:
-            return .authorized
-        default:
-            return .notAuthorized
+            result = .authorized
+        case .denied:
+            result = .denied
+        case .notDetermined:
+            result = .notDetermined
+        @unknown default:
+            result = .unknown
         }
+        // 拡張の中の状態が本体とずれることがある（#410）。あとで原因を見られるように残す。
+        logger.notice("authorizationState=\(result.rawValue, privacy: .public)")
+        return result
     }
 
-    /// 登録できたら AlarmKit の ID を返す。
+    /// 登録を1回試す。許可状態では止めない（.notDetermined / .denied でも試す）。
     static func schedule(
         entry: AlarmEntry,
         soundFileName: String,
         displayName: String
-    ) async -> UUID? {
-        guard !soundFileName.isEmpty else { return nil }
-        guard (0...23).contains(entry.hour), (0...59).contains(entry.minute) else {
-            return nil
+    ) async -> ShareCardScheduleOutcome {
+        let auth = authorization()
+        guard !soundFileName.isEmpty,
+              (0...23).contains(entry.hour),
+              (0...59).contains(entry.minute) else {
+            logger.error("schedule invalid input auth=\(auth.rawValue, privacy: .public)")
+            return ShareCardScheduleOutcome(alarmID: nil, errorCode: "invalid")
         }
 
         let alarmID = Alarm.ID()
@@ -87,9 +113,17 @@ enum ShareCardAlarmScheduler {
                 id: alarmID,
                 configuration: configuration
             )
-            return alarmID
+            logger.info("schedule ok auth=\(auth.rawValue, privacy: .public)")
+            return ShareCardScheduleOutcome(alarmID: alarmID, errorCode: nil)
         } catch {
-            return nil
+            let nsError = error as NSError
+            logger.error(
+                "schedule failed auth=\(auth.rawValue, privacy: .public) domain=\(nsError.domain, privacy: .public) code=\(nsError.code, privacy: .public)"
+            )
+            return ShareCardScheduleOutcome(
+                alarmID: nil,
+                errorCode: String(nsError.code)
+            )
         }
     }
 }
