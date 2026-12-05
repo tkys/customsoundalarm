@@ -24,7 +24,7 @@
 | `alarm_permission` | `status` string（authorized/denied/not_determined/request_failed/unknown） | 権限状態が変わったとき（永続化比較） | 許可率・拒否の影響 | アプリ動作中のみ | 既存 |
 | `permission_banner_shown` | `status` string（denied/not_determined） | アラーム一覧の許可バナーを出した | 拒否済みユーザーへの気づき | アプリ動作中のみ | 1.8.3 |
 | `permission_banner_tapped` | `status` string（denied/not_determined）, `step` string（sheet_shown/settings_opened・denied のみ）, `origin` string（list_banner/after_save） | 許可バナーのボタンを押した（`after_save` は保存後に自動で出したシート） | 許可への転換・入口別の効果 | アプリ動作中のみ | 1.8.3（`step` は1.8.3、`origin` は1.8.8） |
-| `import_landed` | `source` string（share/library）, `destination` string（add_alarm/library） | 取り込みを保存したあとの着地先 | 取り込み後の導線 | アプリ動作中のみ | 1.8.3 |
+| `sound_import_landed` | `source` string（share/video/audio/music_library）, `destination` string（add_alarm/library） | 取り込みを保存したあとの着地先 | 取り込み後の導線 | アプリ動作中のみ | 1.8.3（`sound_import_landed` は1.8.9） |
 | `silent_sound_blocked` | `level` string（silent/very_quiet）, `source` string（video/audio/share/existing/music_library）, `action` string（reselect/other_sound/use_anyway/fixed_existing） | 無音・ほぼ無音で保存を止めた／既存アラームを直した | 無音の取り込み | アプリ動作中のみ | 1.8.4（`source=music_library` は1.8.4） |
 | `alarm_fired` | `was_app_foreground` bool, `hour` int, `is_repeating` bool, `detection` string（observer/reconcile/stopped）, `sound_mode` string | アラーム発火検知 | 実際に鳴ったか・プレイリストで鳴ったか・止めた記録から補った分 | アプリ動作中／起動時にも補完／停止時に補完 | 既存（`sound_mode` は1.8.2、`detection=stopped` と時刻は1.8.4） |
 | `alarm_stopped` | `hour` int, `sound_mode` string | 本体アラームの停止（Intent） | 停止行動・プレイリストの継続 | **届く** | 既存（`sound_mode` は1.8.2、バッファ送信の時刻は1.8.4） |
@@ -164,7 +164,7 @@
 ## ライブラリを開く（#339 / 1.8.7）
 
 - `library_opened` は、**前面にいる間に1回**だけ送ります。アプリが裏に回ったらリセットし、次に前面でライブラリを開いたらまた1回です。タブを行き来するたびには送りません。
-- 見方: **ライブラリを開いた人のうち、同じ前面の間に `import_landed`（source=library）がある人の割合**で、上の取り込みボタンの使われ方を見ます。
+- 見方: **ライブラリを開いた人のうち、同じ前面の間に `sound_import_landed`（source=video/audio/music_library）がある人の割合**で、上の取り込みボタンの使われ方を見ます。
 - `via` は `tab`（ユーザーがタブを押した）/ `auto`（アプリが切り替えた）です。`own_sounds_bucket` は取り込んだ自分の音の数（0 / 1 / 2-4 / 5+）です。
 
 ## 保存後の許可案内（#383 / 1.8.8）

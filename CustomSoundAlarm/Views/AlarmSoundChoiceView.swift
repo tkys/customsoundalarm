@@ -53,10 +53,14 @@ struct AlarmSoundChoiceView: View {
                         dismiss()
                     }
                 },
-                onImportedSound: { sound in
+                onImportedSound: { sound, source in
                     // 保存したときだけ「戻る予定」を立てる。キャンセルでは立てない。
                     returnsAfterImport = true
                     importedSound = sound
+                    AnalyticsService.shared.capture(.soundImportLanded(
+                        source: source,
+                        destination: .addAlarm
+                    ))
                 }
             )
         }

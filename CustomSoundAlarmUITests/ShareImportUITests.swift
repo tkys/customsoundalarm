@@ -116,8 +116,8 @@ final class ShareImportUITests: XCTestCase {
         )
     }
 
-    /// アラームがあるときは、保存後にライブラリで取り込んだ音が見える（#246）。
-    func testSharedImportWithAlarmsLandsInLibrary() {
+    /// アラームがあっても、共有の保存後は追加画面でその音が選ばれる（#392）。
+    func testSharedImportWithAlarmsOpensAddAlarm() {
         app.launchArguments = [
             "-uitest-seed-share-import-audio",
             "-uitest-seed-alarms",
@@ -131,12 +131,14 @@ final class ShareImportUITests: XCTestCase {
         crop.tap()
 
         XCTAssertTrue(
-            app.collectionViews["library.root"].waitForExistence(timeout: 20),
-            "library should open after saving the shared sound: \(app.debugDescription)"
+            app.collectionViews["addAlarm.root"].waitForExistence(timeout: 20),
+            "add screen should open after saving the shared sound: \(app.debugDescription)"
         )
+        let sound = findElement("addAlarm.soundName")
+        XCTAssertTrue(sound.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(
-            app.buttons["Shared Sound"].firstMatch.waitForExistence(timeout: 10),
-            "shared sound row should be visible: \(app.debugDescription)"
+            sound.label.contains("Shared Sound"),
+            "shared sound should be selected: \(sound.label)"
         )
     }
 
@@ -163,8 +165,8 @@ final class ShareImportUITests: XCTestCase {
         )
     }
 
-    /// アラームがあるライブラリ取り込みは、ライブラリのまま（#246）。
-    func testLibraryImportWithAlarmsStaysInLibrary() {
+    /// アラームがあっても、取り込みを保存したら追加画面でその音が選ばれる（#392）。
+    func testLibraryImportWithAlarmsOpensAddAlarmWithTheSound() {
         app.launchArguments = [
             "-uitest-seed-suggestion",
             "-uitest-seed-alarms",
@@ -175,11 +177,33 @@ final class ShareImportUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(
-            app.collectionViews["library.root"].waitForExistence(timeout: 20),
-            app.debugDescription
+            app.collectionViews["addAlarm.root"].waitForExistence(timeout: 20),
+            "the add screen should open after the import: \(app.debugDescription)"
+        )
+        let sound = findElement("addAlarm.soundName")
+        XCTAssertTrue(sound.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(
+            sound.label.contains("Suggestion Bell")
+                || sound.label.contains("Suggestion Marimba"),
+            "the imported sound should be selected: \(sound.label)"
+        )
+
+        // キャンセルしたら、ライブラリに戻って取り込んだ行が見える（#392）
+        app.buttons["addAlarm.cancel"].tap()
+        for label in ["変更を破棄", "Discard Changes"] {
+            let discard = app.buttons[label]
+            if discard.waitForExistence(timeout: 2) {
+                discard.tap()
+                break
+            }
+        }
+        XCTAssertTrue(
+            app.collectionViews["library.root"].waitForExistence(timeout: 15),
+            "cancel should land in the library: \(app.debugDescription)"
         )
         XCTAssertTrue(
-            app.buttons["Suggestion Bell"].waitForExistence(timeout: 10),
+            app.buttons["library.sound.SuggestionBell.caf"]
+                .waitForExistence(timeout: 10),
             app.debugDescription
         )
     }
@@ -196,6 +220,19 @@ final class ShareImportUITests: XCTestCase {
         ]
         app.launch()
 
+        XCTAssertTrue(
+            app.collectionViews["addAlarm.root"].waitForExistence(timeout: 20),
+            "the add screen opens after the import: \(app.debugDescription)"
+        )
+        // キャンセルしてライブラリに戻る（#392）。音量の一言はその行の中にある。
+        app.buttons["addAlarm.cancel"].tap()
+        for label in ["変更を破棄", "Discard Changes"] {
+            let discard = app.buttons[label]
+            if discard.waitForExistence(timeout: 2) {
+                discard.tap()
+                break
+            }
+        }
         XCTAssertTrue(
             app.collectionViews["library.root"].waitForExistence(timeout: 20),
             app.debugDescription

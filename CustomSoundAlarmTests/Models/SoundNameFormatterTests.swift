@@ -150,10 +150,10 @@ struct SoundNameFormatterTests {
             SoundNameFormatter.sanitizedFileName("Bohemian_Rhapsody_1975_Remaster.mp3", fallback: fallback)
             == "Bohemian Rhapsody 1975 Remaster"
         )
-        // 混在グループが1個だけ（Final1234567890）→ 除去しない（安全側の外れは許容）
+        // 画面録画の RPReplay + 10桁の時刻は、#392 で日付の名前にする
         #expect(
             SoundNameFormatter.sanitizedFileName("RPReplay_Final1234567890.mp4", fallback: fallback)
-            == "RPReplay Final1234567890"
+            == fallback
         )
     }
 
@@ -167,6 +167,69 @@ struct SoundNameFormatterTests {
     func shortHyphenatedName_isKept() {
         // 短いハイフン名はスラグ判定しない
         #expect(SoundNameFormatter.sanitizedFileName("BAA37D-52D9.mp3", fallback: fallback) == "BAA37D 52D9")
+    }
+
+    // MARK: - TikTok などの意味のない名前（#392）
+
+    private var fixedDate: Date {
+        Calendar(identifier: .gregorian).date(
+            from: DateComponents(
+                timeZone: TimeZone(secondsFromGMT: 0),
+                year: 2026, month: 12, day: 4
+            )
+        )!
+    }
+
+    private var japanese: Locale { Locale(identifier: "ja_JP") }
+
+    @Test
+    func meaninglessTikTokNamesUseTheImportDate() {
+        let date = fixedDate
+        let expected = SoundNameFormatter.dateName(date: date, locale: japanese)
+        #expect(expected == "12月4日")
+
+        for raw in [
+            "export_1796352265461.mp4",
+            "v12044gd0000dc74j6fog65mb4n5e3cg.mp4",
+            "RPReplay_Final1712345678.mp4"
+        ] {
+            #expect(
+                SoundNameFormatter.sanitizedFileName(
+                    raw, date: date, locale: japanese
+                ) == expected,
+                "\(raw)"
+            )
+        }
+    }
+
+    @Test
+    func dateNameUsesTheNextNumberOnTheSameDay() {
+        let base = SoundNameFormatter.sanitizedFileName(
+            "export_1796352265461.mp4",
+            date: fixedDate,
+            locale: japanese
+        )
+        #expect(
+            UniqueNameLogic.availableName(
+                base: base,
+                existingNames: [base]
+            ) == "\(base) 2"
+        )
+    }
+
+    @Test
+    func meaningfulPartIsKeptWhenTheNumberGoes() {
+        #expect(
+            SoundNameFormatter.sanitizedFileName(
+                "My Song export_1796352265461.mp4",
+                fallback: fallback
+            ) == "My Song"
+        )
+        // 4桁の番号は消さない（IMG_1234 は今までどおり）
+        #expect(
+            SoundNameFormatter.sanitizedFileName("IMG_1234.MOV", fallback: fallback)
+            == "IMG 1234"
+        )
     }
 
     // MARK: - 空になった場合の既定名

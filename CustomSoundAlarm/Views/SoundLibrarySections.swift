@@ -25,8 +25,8 @@ struct SoundLibrarySections: View {
     var spotlight: RowSpotlightController?
     var spotlightFileName: String?
     var spotlightFrameStore: RowFrameStore<String>?
-    /// ライブラリから取り込みを保存したとき（#246）
-    var onImportedSound: ((AlarmSound) -> Void)?
+    /// ライブラリから取り込みを保存したとき（#246）。経路も渡す（#392）。
+    var onImportedSound: ((AlarmSound, SoundImportSource) -> Void)?
 
     @State private var soundStore = SoundStore.shared
     @State private var audioPlayer = AudioPlayer.shared
@@ -125,7 +125,9 @@ struct SoundLibrarySections: View {
                 errorMessage: $errorMessage,
                 volumeBoostedFileName: $volumeBoostedFileName,
                 onImportFlowDismissed: onImportFlowDismissed,
-                onImportSaved: { sound in onImportedSound?(sound) }
+                onImportSaved: { sound, source in
+                    onImportedSound?(sound, source)
+                }
             )
             .alert(String(localized: "rename"), isPresented: Binding(
                 get: { renamingSound != nil },

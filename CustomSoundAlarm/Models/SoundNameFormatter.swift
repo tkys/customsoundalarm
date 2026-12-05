@@ -32,7 +32,12 @@ enum SoundNameFormatter {
     ///   - rawFileName: 取り込み元のファイル名（`url.lastPathComponent` 相当）
     ///   - fallback: 整形結果が空だった場合の名前（既定は ローカライズ済みの "Imported sound"）。
     ///     テストで決定的にするために注入可能
-    static func sanitizedFileName(_ rawFileName: String, fallback: String? = nil) -> String {
+    static func sanitizedFileName(
+        _ rawFileName: String,
+        fallback: String? = nil,
+        date: Date = Date(),
+        locale: Locale = .current
+    ) -> String {
         // 1. 拡張子除去
         var name = (rawFileName as NSString).deletingPathExtension
 
@@ -46,19 +51,80 @@ enum SoundNameFormatter {
         // 3. ランダムなスラグ連鎖の除去
         name = removeRandomSlugChains(name)
 
-        // 4. 記号を空白に置換
+        // 4. 意味のない ID・番号を語単位で除去（#392）
+        name = removeMeaninglessTokens(name)
+
+        // 5. 記号を空白に置換
         name = name.replacingOccurrences(of: "_", with: " ")
         name = name.replacingOccurrences(of: "-", with: " ")
 
-        // 5. 連続空白を1つにまとめて前後を除去
+        // 6. 連続空白を1つにまとめて前後を除去
         let collapsed = name
             .split(whereSeparator: { $0.isWhitespace })
             .joined(separator: " ")
 
         if collapsed.isEmpty {
-            return fallback ?? defaultName
+            if let fallback { return fallback }
+            return dateName(date: date, locale: locale)
         }
         return collapsed
+    }
+
+    /// 取り込み日の短い日付（例: 12月4日）。同じ日に複数あれば SoundStore の
+    /// 重複回避（UniqueNameLogic）が「12月4日 2」にする。
+    static func dateName(date: Date, locale: Locale = .current) -> String {
+        var style = Date.FormatStyle.dateTime.month().day()
+        style.locale = locale
+        return date.formatted(style)
+    }
+
+    /// `-` `_` 空白で区切った語から、意味のない ID・番号と、番号だけが残る飾り語を除く。
+    private static func removeMeaninglessTokens(_ name: String) -> String {
+        let tokens = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+        guard !tokens.isEmpty else { return name }
+
+        struct Token {
+            let value: String
+            let removed: Bool
+        }
+
+        var parsed: [Token] = []
+        for token in tokens {
+            let value = String(token)
+            let letters = value.filter(\.isLetter).count
+            let digits = value.filter(\.isNumber).count
+            let isLongMixed = letters > 0 && digits > 0 && value.count >= 16
+            let isLongDigits = letters == 0 && digits >= 10
+            // Final1712345678 のような「語 + 10桁以上の時刻」
+            let isWordWithLongTime = letters > 0 && digits >= 10
+            parsed.append(Token(
+                value: value,
+                removed: isLongMixed || isLongDigits || isWordWithLongTime
+            ))
+        }
+
+        let fillers: Set<String> = [
+            "export", "video", "movie", "img", "rpreplay", "final",
+            "tiktok", "download", "trim", "clip"
+        ]
+        var kept: [String] = []
+        for (index, token) in parsed.enumerated() where !token.removed {
+            let isFiller = fillers.contains(token.value.lowercased())
+            // 番号・ID のすぐ隣にある飾り語は、その番号と一緒に消す
+            let nextToRemoved =
+                (index > 0 && parsed[index - 1].removed)
+                || (index + 1 < parsed.count && parsed[index + 1].removed)
+            if isFiller, nextToRemoved {
+                continue
+            }
+            kept.append(token.value)
+        }
+
+        // 残ったのが飾り語だけなら、名前ごと消す（TikTok の export など）
+        if !kept.isEmpty, kept.allSatisfy({ fillers.contains($0.lowercased()) }) {
+            return ""
+        }
+        return kept.joined(separator: " ")
     }
 
     /// `-` / `_` で結合された英数グループの連鎖のうち、ランダム文字列と判断できるものを除去する。

@@ -45,7 +45,9 @@ struct LibraryView: View {
                     spotlight: spotlight,
                     spotlightFileName: spotlightFileName,
                     spotlightFrameStore: soundFrameStore,
-                    onImportedSound: { handleLibraryImportSaved($0) }
+                    onImportedSound: { sound, source in
+                        handleLibraryImportSaved(sound, source: source)
+                    }
                 )
 
                 #if DEBUG
@@ -79,7 +81,7 @@ struct LibraryView: View {
                 if AppGroup.isUITestQuietCrop {
                     volumeBoostedFileName = sound.fileName
                 }
-                handleLibraryImportSaved(sound)
+                handleLibraryImportSaved(sound, source: .audio)
                 #endif
             }
             .onChange(of: soundStore.hasPendingPlaylistUnlock) { _, hasPending in
@@ -227,19 +229,16 @@ struct LibraryView: View {
         pendingDelete = nil
     }
 
-    /// ライブラリから取り込みを保存したあとの着地先（#246）。
-    private func handleLibraryImportSaved(_ sound: AlarmSound) {
-        let destination: ShareImportDestination
-        if alarmStore.alarms.isEmpty {
-            destination = .addAlarm
-            shareLanding.addAlarmSound = sound
-        } else {
-            destination = .library
-            shareLanding.librarySoundFileName = sound.fileName
-        }
-        AnalyticsService.shared.capture(.importLanded(
-            source: .library,
-            destination: destination
+    /// ライブラリから取り込みを保存したあとの着地先（#246 / #392）。
+    /// アラームの有無に関係なく、その音を選んだ追加画面を開く。
+    private func handleLibraryImportSaved(
+        _ sound: AlarmSound,
+        source: SoundImportSource
+    ) {
+        shareLanding.addAlarmSound = sound
+        AnalyticsService.shared.capture(.soundImportLanded(
+            source: source,
+            destination: .addAlarm
         ))
     }
 
