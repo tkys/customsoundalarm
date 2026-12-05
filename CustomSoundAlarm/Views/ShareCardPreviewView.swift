@@ -5,6 +5,7 @@ import SwiftUI
 /// Share Extension は UI テストから直接起動できないため、同じカードを本体で開く。
 struct ShareCardPreviewView: View {
     let mediaPath: String?
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Group {
@@ -19,7 +20,7 @@ struct ShareCardPreviewView: View {
                         kind: kind,
                         isPreview: true
                     ),
-                    onClose: {},
+                    onClose: { dismiss() },
                     openApp: { completion in completion(false) }
                 )
             } else {

@@ -74,4 +74,61 @@ final class ShareCardUITests: XCTestCase {
         ]
         app.launch()
     }
+
+    func testWheelAndStripDraggingDoNotCloseTheCard() {
+        launch()
+        let create = app.buttons["shareCard.create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 30), app.debugDescription)
+
+        let wheel = app.pickerWheels.firstMatch
+        XCTAssertTrue(wheel.waitForExistence(timeout: 10), app.debugDescription)
+        dragDown(wheel, by: 140)
+        XCTAssertTrue(create.exists, "the wheel must not close the card: \(app.debugDescription)")
+
+        let strip = app.descendants(matching: .any)["shareCard.strip"]
+        XCTAssertTrue(strip.waitForExistence(timeout: 5), app.debugDescription)
+        dragDown(strip, by: 140)
+        XCTAssertTrue(create.exists, "the waveform must not close the card: \(app.debugDescription)")
+    }
+
+    func testHeaderSwipeClosesTheCard() {
+        launch()
+        let create = app.buttons["shareCard.create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 30), app.debugDescription)
+
+        let header = app.descendants(matching: .any).matching(identifier: "shareCard.header").firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 5), app.debugDescription)
+        dragDown(header, by: 140)
+
+        XCTAssertTrue(
+            create.waitForNonExistence(timeout: 5),
+            "the header swipe should close the card: \(app.debugDescription)"
+        )
+    }
+
+    func testOutsideDarkAreaSwipeClosesTheCardButTapDoesNot() {
+        launch()
+        let create = app.buttons["shareCard.create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 30), app.debugDescription)
+
+        let outside = app.coordinate(
+            withNormalizedOffset: CGVector(dx: 0.5, dy: 0.16)
+        )
+        outside.tap()
+        XCTAssertTrue(create.exists, "tapping outside must not close the card")
+
+        let end = outside.withOffset(CGVector(dx: 0, dy: 140))
+        outside.press(forDuration: 0.1, thenDragTo: end)
+        XCTAssertTrue(
+            create.waitForNonExistence(timeout: 5),
+            "the outside swipe should close the card: \(app.debugDescription)"
+        )
+    }
+
+    private func dragDown(_ element: XCUIElement, by distance: CGFloat) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: 0, dy: distance))
+        start.press(forDuration: 0.1, thenDragTo: end)
+    }
+
 }

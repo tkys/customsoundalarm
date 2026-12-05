@@ -15,6 +15,7 @@ struct ShareCardView: View {
     @State private var openFailed = false
     @State private var didClose = false
     @State private var closeTask: Task<Void, Never>?
+    @State private var cardFrame: CGRect = .zero
 
     private let weekdayButtons: [(id: Int, short: String, full: String)] = [
         (2, "day_mon", "every_monday"),
@@ -30,20 +31,27 @@ struct ShareCardView: View {
         ZStack {
             ShareCardStyle.dim
                 .ignoresSafeArea()
+                .gesture(dismissGesture)
 
             ScrollView(.vertical, showsIndicators: false) {
                 card
                     .frame(maxWidth: 380)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 24)
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .named("shareCardSpace"))
+                    } action: { frame in
+                        cardFrame = frame
+                    }
             }
             .scrollBounceBehavior(.basedOnSize)
             .defaultScrollAnchor(.center)
+            .simultaneousGesture(outsideDismissGesture)
         }
+        .coordinateSpace(name: "shareCardSpace")
         .opacity(isClosing ? 0 : 1)
         .scaleEffect(isClosing ? 0.98 : 1)
         .animation(.easeInOut(duration: 0.35), value: isClosing)
-        .simultaneousGesture(dismissGesture)
         .task {
             await session.load()
         }
@@ -127,6 +135,9 @@ struct ShareCardView: View {
             }
             Spacer(minLength: 0)
         }
+        .contentShape(Rectangle())
+        .gesture(dismissGesture)
+        .accessibilityIdentifier("shareCard.header")
     }
 
     private var timeArea: some View {
@@ -281,6 +292,19 @@ struct ShareCardView: View {
             .disabled(session.phase == .saving || session.phase == .created)
             .accessibilityIdentifier("shareCard.openApp")
         }
+    }
+
+    /// カードの外（暗い部分）から始めた下スワイプだけを拾う（#410）。
+    private var outsideDismissGesture: some Gesture {
+        DragGesture(minimumDistance: 30, coordinateSpace: .named("shareCardSpace"))
+            .onEnded { value in
+                guard !cardFrame.contains(value.startLocation) else { return }
+                guard value.translation.height > 80,
+                      abs(value.translation.height) > abs(value.translation.width),
+                      session.phase != .saving,
+                      session.phase != .created else { return }
+                dismiss(via: "swipe")
+            }
     }
 
     private var dismissGesture: some Gesture {

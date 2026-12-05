@@ -40,7 +40,7 @@ final class ShareCardSession {
     private(set) var thumbnailFileName: String?
     private(set) var errorMessage: String?
     private(set) var completionText: String?
-    private(set) var authorization: ShareCardAlarmAuthorization = .notAuthorized
+    private(set) var authorization: ShareCardAlarmAuthorization = .unknown
 
     var detailsOpen = false
     var weekdays: Set<Int> = []
@@ -56,13 +56,25 @@ final class ShareCardSession {
     private var didReportShown = false
     private var didPersistSound = false
 
+    typealias ScheduleAction = (AlarmEntry, String, String) async -> ShareCardScheduleOutcome
+    private let scheduleAction: ScheduleAction
+    private let authorizationOverride: ShareCardAlarmAuthorization?
+
     init(
         sourceURL: URL,
         displayName: String,
         kind: ShareCardMediaKind,
         stagingMetadataURL: URL? = nil,
         stagingMediaURL: URL? = nil,
-        isPreview: Bool = false
+        isPreview: Bool = false,
+        authorizationOverride: ShareCardAlarmAuthorization? = nil,
+        scheduleAction: @escaping ScheduleAction = { entry, soundFileName, displayName in
+            await ShareCardAlarmScheduler.schedule(
+                entry: entry,
+                soundFileName: soundFileName,
+                displayName: displayName
+            )
+        }
     ) {
         self.sourceURL = sourceURL
         self.displayName = displayName
@@ -70,6 +82,8 @@ final class ShareCardSession {
         self.stagingMetadataURL = stagingMetadataURL
         self.stagingMediaURL = stagingMediaURL
         self.isPreview = isPreview
+        self.authorizationOverride = authorizationOverride
+        self.scheduleAction = scheduleAction
 
         let recent = ShareCardRecentAlarm.newest(in: AppGroup.savedAlarmEntries)
         let initial = ShareCardTimeLogic.initialHourAndMinute(
@@ -137,7 +151,7 @@ final class ShareCardSession {
 
     func load() async {
         guard phase == .loading else { return }
-        authorization = ShareCardAlarmScheduler.authorization()
+        authorization = authorizationOverride ?? ShareCardAlarmScheduler.authorization()
         do {
             let info = try await ShareCardMediaLoader.load(url: sourceURL, kind: kind)
             media = info
@@ -159,7 +173,7 @@ final class ShareCardSession {
                 ShareCardAnalytics.enqueue(ShareCardAnalytics.shownEvent(
                     media: kind.rawValue,
                     durationBucket: ShareCardTimeLogic.mediaDurationBucket(info.duration),
-                    authorized: authorization == .authorized
+                    authorization: authorization
                 ))
             }
         } catch {
@@ -209,14 +223,20 @@ final class ShareCardSession {
 
             let entryID = UUID()
             let entry = draft.entry(entryID: entryID, soundFileName: sound.fileName)
-            guard authorization == .authorized,
-                  let alarmID = await ShareCardAlarmScheduler.schedule(
-                      entry: entry,
-                      soundFileName: sound.fileName,
-                      displayName: sound.name
-                  ) else {
-                // 許可が無い、または登録できなかった。本体で仕上げる。
-                return writePendingAndReturn(sound: sound, draft: draft, text: text)
+            // 拡張の authorizationState は本体とずれることがある（#410）。
+            // 状態で止めず、登録を1回試す。失敗したら本体へ渡す。
+            let outcome = await scheduleAction(
+                entry,
+                sound.fileName,
+                sound.name
+            )
+            guard let alarmID = outcome.alarmID else {
+                return writePendingAndReturn(
+                    sound: sound,
+                    draft: draft,
+                    text: text,
+                    scheduleError: outcome.errorCode
+                )
             }
 
             let item = ShareCardInboxItem(
@@ -360,12 +380,14 @@ final class ShareCardSession {
     private func writePendingAndReturn(
         sound: ShareCardSound,
         draft: ShareCardAlarmDraft,
-        text: String
+        text: String,
+        scheduleError: String?
     ) -> CreateResult {
         if !isPreview {
             ShareCardAnalytics.enqueue(ShareCardAnalytics.dismissedEvent(
                 secondsFromOpen: elapsedSeconds,
-                via: "permission"
+                via: "permission",
+                scheduleError: scheduleError
             ))
         }
         AppGroup.pendingShareAlarm = PendingShareAlarm(

@@ -71,6 +71,7 @@ struct ShareCardWaveformStrip: View {
             }
         }
         .frame(height: stripHeight)
+        .accessibilityIdentifier("shareCard.strip")
     }
 
     @ViewBuilder
