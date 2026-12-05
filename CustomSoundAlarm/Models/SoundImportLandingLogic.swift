@@ -24,13 +24,11 @@ enum SoundImportLandingLogic {
     ///
     /// - 追加・編集画面の中から取り込んだ → その画面へ戻る（今の動作）
     /// - 次の共有がある → 次の切り取りへ（最後の1件のあとだけ追加画面）
-    /// - それ以外 → アラームがあるかどうかに関係なく、追加画面を開く
+    /// - それ以外 → 追加画面を開く
     static func decide(
-        alarmCount: Int,
         isInsideEditor: Bool,
         hasQueuedShare: Bool
     ) -> SoundImportLandingDecision {
-        _ = alarmCount // 以前は 0 件のときだけ追加画面にしていた（#246）。今は件数で分けない。
         if isInsideEditor {
             return SoundImportLandingDecision(action: .editor, destination: .addAlarm)
         }

@@ -59,9 +59,13 @@ struct AlarmSoundChoiceView: View {
                     // 保存したときだけ「戻る予定」を立てる。キャンセルでは立てない。
                     returnsAfterImport = true
                     importedSound = sound
+                    let decision = SoundImportLandingLogic.decide(
+                        isInsideEditor: true,
+                        hasQueuedShare: false
+                    )
                     AnalyticsService.shared.capture(.soundImportLanded(
                         source: source,
-                        destination: .addAlarm
+                        destination: decision.destination
                     ))
                 },
                 onChangeImage: { sound in

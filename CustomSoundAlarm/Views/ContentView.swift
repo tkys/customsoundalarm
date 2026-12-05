@@ -372,11 +372,20 @@ struct ContentView: View {
                 if finished {
                     Task {
                         try? await Task.sleep(for: .milliseconds(400))
-                        if !ShareImportQueue.pendingItems().isEmpty {
+                        let decision = SoundImportLandingLogic.decide(
+                            isInsideEditor: false,
+                            hasQueuedShare: !ShareImportQueue.pendingItems().isEmpty
+                        )
+                        switch decision.action {
+                        case .nextShare:
                             // 複数を共有したときは、1つずつ順に開く（#222）
                             presentNextShareImportIfNeeded()
-                        } else if let savedSound {
-                            landShareImport(savedSound)
+                        case .addAlarm:
+                            if let savedSound {
+                                landShareImport(savedSound)
+                            }
+                        case .library, .editor:
+                            break
                         }
                     }
                 }
@@ -596,13 +605,17 @@ struct ContentView: View {
     /// 最後の1件を保存したあとの着地先（#246 / #392）。
     /// アラームの有無に関係なく、その音を選んだ追加画面を開く。
     private func landShareImport(_ sound: AlarmSound) {
+        let decision = SoundImportLandingLogic.decide(
+            isInsideEditor: false,
+            hasQueuedShare: false
+        )
         addScreenVisible = true
         addAlarmRequest = AddAlarmRequest(source: nil, initialSound: sound)
         importedAddAlarmSoundFileName = sound.fileName
         addScreenDidSave = false
         AnalyticsService.shared.capture(.soundImportLanded(
             source: .share,
-            destination: .addAlarm
+            destination: decision.destination
         ))
     }
 

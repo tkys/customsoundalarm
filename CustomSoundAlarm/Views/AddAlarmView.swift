@@ -303,9 +303,13 @@ struct AlarmDetailView: View {
                 volumeBoostedFileName: $volumeBoostedFileName,
                 onImportSaved: { _, source in
                     // 追加・編集画面の中の取り込み。着地はこの画面のまま（#392）。
+                    let decision = SoundImportLandingLogic.decide(
+                        isInsideEditor: true,
+                        hasQueuedShare: false
+                    )
                     AnalyticsService.shared.capture(.soundImportLanded(
                         source: source,
-                        destination: .addAlarm
+                        destination: decision.destination
                     ))
                 },
                 initialVideoURL: videoCropTestURL
