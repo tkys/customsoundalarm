@@ -104,6 +104,16 @@ struct AnalyticsEventsDocTests {
     }
 
     @Test
+    func customSoundImportedProcessingBucketIsDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        let row = try #require(
+            doc.split(separator: "\n").first { $0.hasPrefix("| `custom_sound_imported` |") }
+        )
+        #expect(row.contains("processing_ms_bucket"))
+        #expect(row.contains("under_300ms"))
+    }
+
+    @Test
     func alarmEditedSoundChangedIsDocumented() throws {
         let doc = try String(contentsOf: docURL, encoding: .utf8)
         let row = try #require(

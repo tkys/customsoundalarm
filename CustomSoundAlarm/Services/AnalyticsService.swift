@@ -132,7 +132,8 @@ enum AnalyticsEvent: Sendable {
         gainDbBucket: String? = nil,
         lufsBucket: String? = nil,
         shareMedia: ShareImportMedia? = nil,
-        volumeNoticeShown: Bool = false
+        volumeNoticeShown: Bool = false,
+        processingMsBucket: String? = nil
     )
 
     /// 取り込んだ音を端末内で判定した（#202）
@@ -654,7 +655,8 @@ enum AnalyticsEvent: Sendable {
             gainDbBucket,
             lufsBucket,
             shareMedia,
-            volumeNoticeShown
+            volumeNoticeShown,
+            processingMsBucket
         ):
             var d: [String: Any] = [
                 "source": source.rawValue,
@@ -664,6 +666,9 @@ enum AnalyticsEvent: Sendable {
             if let gainDbBucket { d["gain_db_bucket"] = gainDbBucket }
             if let lufsBucket { d["lufs_bucket"] = lufsBucket }
             if let shareMedia { d["share_media"] = shareMedia.rawValue }
+            if let processingMsBucket {
+                d["processing_ms_bucket"] = processingMsBucket
+            }
             return d
         case let .soundAnalyzed(contentKind, bpmBucket, trigger, source):
             var d: [String: Any] = [

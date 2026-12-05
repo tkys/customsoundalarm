@@ -692,6 +692,16 @@ struct AnalyticsEventTests {
     }
 
     @Test
+    func customSoundImportedProperties_processingMillisecondsBucket() {
+        let props = AnalyticsEvent.customSoundImported(
+            source: .video,
+            processingMsBucket: "1_3s"
+        ).properties
+
+        #expect(props["processing_ms_bucket"] as? String == "1_3s")
+    }
+
+    @Test
     func customSoundImportedProperties_lufsBucket() {
         let props = AnalyticsEvent.customSoundImported(
             source: .audio,

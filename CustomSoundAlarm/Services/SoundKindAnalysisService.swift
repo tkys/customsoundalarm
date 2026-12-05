@@ -14,6 +14,8 @@ struct SoundImportAnalytics: Sendable, Equatable {
     let lufsBucket: String?
     let shareMedia: ShareImportMedia?
     let volumeNoticeShown: Bool
+    /// 変換にかかった時間の区分（#399）。不明なら nil。
+    var processingMsBucket: String? = nil
 }
 
 /// 取り込んだ音の種類を端末内で1本ずつ判定する（#202）。
@@ -56,7 +58,8 @@ final class SoundKindAnalysisService {
             gainDbBucket: analytics.gainDbBucket,
             lufsBucket: analytics.lufsBucket,
             shareMedia: analytics.shareMedia,
-            volumeNoticeShown: analytics.volumeNoticeShown
+            volumeNoticeShown: analytics.volumeNoticeShown,
+            processingMsBucket: analytics.processingMsBucket
         ))
 
         #if DEBUG

@@ -589,6 +589,15 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト・スクショ用: 波形の読み込みをわざと遅らせる（DEBUGのみ・#399）。
+    static var isUITestSlowWaveform: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-slow-waveform")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト・スクショ用: シミュレータでも試しに鳴らすを登録する（DEBUGのみ・#358）。
     /// 通常は SpringBoard が落ちるため登録しない。バーの見た目を撮るときだけ使う。
     static var isUITestAllowSimulatorTestRing: Bool {
