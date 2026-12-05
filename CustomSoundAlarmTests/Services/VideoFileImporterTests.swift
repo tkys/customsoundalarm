@@ -147,13 +147,24 @@ struct VideoFileImporterTests {
     }
 
     @Test
-    func defaultSoundName_uuid_returnsDefaultName() {
-        // #93-2a: UUID だけの名前は既定名にフォールバック（空を返さない）
+    func defaultSoundName_uuid_returnsTheImportDate() {
+        // #93-2a / #392: UUID だけの名前は取り込み日の名前にする（空を返さない）
         let uuid = UUID().uuidString
         let url = URL(fileURLWithPath: "/tmp/\(uuid).mov")
-        let name = VideoFileImporter.defaultSoundName(from: url)
+        let date = Calendar(identifier: .gregorian).date(
+            from: DateComponents(
+                timeZone: TimeZone(secondsFromGMT: 0),
+                year: 2026, month: 12, day: 4
+            )
+        )!
+        let locale = Locale(identifier: "ja_JP")
+        let name = VideoFileImporter.defaultSoundName(
+            from: url,
+            date: date,
+            locale: locale
+        )
         #expect(!name.isEmpty)
-        #expect(name == SoundNameFormatter.defaultName)
+        #expect(name == SoundNameFormatter.dateName(date: date, locale: locale))
     }
 
     @Test
@@ -200,11 +211,20 @@ struct VideoFileImporterTests {
     @Test
     func initialSoundName_emptySharedNameFallsBack() {
         let url = URL(fileURLWithPath: "/tmp/\(UUID().uuidString).mov")
+        let date = Calendar(identifier: .gregorian).date(
+            from: DateComponents(
+                timeZone: TimeZone(secondsFromGMT: 0),
+                year: 2026, month: 12, day: 4
+            )
+        )!
+        let locale = Locale(identifier: "ja_JP")
         let name = VideoFileImporter.initialSoundName(
             sharedDisplayName: " ",
-            fileURL: url
+            fileURL: url,
+            date: date,
+            locale: locale
         )
-        #expect(name == SoundNameFormatter.defaultName)
+        #expect(name == SoundNameFormatter.dateName(date: date, locale: locale))
     }
 
     @Test
@@ -232,12 +252,21 @@ struct VideoFileImporterTests {
     }
 
     @Test
-    func defaultSoundName_lowercaseUuid_returnsDefaultName() {
+    func defaultSoundName_lowercaseUuid_returnsTheImportDate() {
         // UUID() は大文字小文字両方を受理する。
-        // #93-2a: 既定名にフォールバック（空を返さない）
+        // #93-2a / #392: 取り込み日の名前（空を返さない）
         let url = URL(fileURLWithPath: "/tmp/550e8400-e29b-41d4-a716-446655440000.mov")
-        let name = VideoFileImporter.defaultSoundName(from: url)
+        let date = Calendar(identifier: .gregorian).date(
+            from: DateComponents(
+                timeZone: TimeZone(secondsFromGMT: 0),
+                year: 2026, month: 12, day: 4
+            )
+        )!
+        let locale = Locale(identifier: "ja_JP")
+        let name = VideoFileImporter.defaultSoundName(
+            from: url, date: date, locale: locale
+        )
         #expect(!name.isEmpty)
-        #expect(name == SoundNameFormatter.defaultName)
+        #expect(name == SoundNameFormatter.dateName(date: date, locale: locale))
     }
 }

@@ -46,16 +46,26 @@ enum VideoFileImporter {
     /// - UUID 形式のファイル名（`XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX`）は
     ///   `VideoFileImporter.copyToTemp` が生成した temp 名なので空文字を返す
     ///   （呼び出し元でフォールバックさせる）
-    static func defaultSoundName(from url: URL) -> String {
+    static func defaultSoundName(
+        from url: URL,
+        date: Date = Date(),
+        locale: Locale = .current
+    ) -> String {
         // #93-2a: 取り込み時に名前を整える（UUID・ランダムスラグ除去、記号の空白化）。
-        // 整形結果が空になったら既定名を返す（呼び出し側の空文字フォールバックも兼ねる）
-        SoundNameFormatter.sanitizedFileName(url.lastPathComponent)
+        // 整形結果が空になったら取り込み日の名前にする（#392）
+        SoundNameFormatter.sanitizedFileName(
+            url.lastPathComponent,
+            date: date,
+            locale: locale
+        )
     }
 
     /// 共有シートが控えた表示名を優先し、空なら URL から既定名を導出する（#239）。
     static func initialSoundName(
         sharedDisplayName: String?,
-        fileURL: URL
+        fileURL: URL,
+        date: Date = Date(),
+        locale: Locale = .current
     ) -> String {
         if let sharedDisplayName {
             let sanitized = SoundNameFormatter.sanitizedFileName(
@@ -64,7 +74,7 @@ enum VideoFileImporter {
             )
             if !sanitized.isEmpty { return sanitized }
         }
-        return defaultSoundName(from: fileURL)
+        return defaultSoundName(from: fileURL, date: date, locale: locale)
     }
 
     // MARK: - File Copy（I/O）

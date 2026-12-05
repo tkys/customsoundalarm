@@ -14,10 +14,12 @@ struct SoundImportModifier: ViewModifier {
     @Binding var volumeBoostedFileName: String?
     /// 取り込み画面（切り取り・動画）が閉じたとき（#216）
     var onImportFlowDismissed: (() -> Void)?
-    /// 取り込みを保存できたとき（#246）
-    var onImportSaved: ((AlarmSound) -> Void)?
+    /// 取り込みを保存できたとき（#246）。経路も渡す（#392）。
+    var onImportSaved: ((AlarmSound, SoundImportSource) -> Void)?
     /// UIテスト用: 動画の切り取り画面を直接開く（#237）
     var initialVideoURL: URL?
+    /// ファイルから選んだ動画（#392）
+    @State private var pendingVideoURL: URL?
 
     func body(content: Content) -> some View {
         content
@@ -36,7 +38,7 @@ struct SoundImportModifier: ViewModifier {
                         customSoundSource: pending.source,
                         onSaved: {
                             if let sound = selectedSound {
-                                onImportSaved?(sound)
+                                onImportSaved?(sound, pending.source)
                             }
                         },
                         volumeBoostedFileName: $volumeBoostedFileName
@@ -44,14 +46,17 @@ struct SoundImportModifier: ViewModifier {
                 }
                 .interactiveDismissDisabled()
             }
-            .sheet(isPresented: $showingVideoImport, onDismiss: onImportFlowDismissed) {
+            .sheet(isPresented: $showingVideoImport, onDismiss: {
+                pendingVideoURL = nil
+                onImportFlowDismissed?()
+            }) {
                 NavigationStack {
                     VideoImportFlow(
                         selectedSound: $selectedSound,
-                        initialFileURL: initialVideoURL,
+                        initialFileURL: pendingVideoURL ?? initialVideoURL,
                         onSaved: {
                             if let sound = selectedSound {
-                                onImportSaved?(sound)
+                                onImportSaved?(sound, .video)
                             }
                         },
                         volumeBoostedFileName: $volumeBoostedFileName
@@ -64,7 +69,9 @@ struct SoundImportModifier: ViewModifier {
     private static let supportedTypes: [UTType] = [
         .mp3, .aiff, .wav, .mpeg4Audio,
         UTType("com.apple.coreaudio-format") ?? .audio,
-        .audio
+        .audio,
+        // ファイルから動画も選べる（#392）。動画は動画の切り取り画面へ渡す。
+        .movie, .mpeg4Movie, .quickTimeMovie
     ]
 
     private func handleImport(_ result: Result<[URL], Error>) {
@@ -89,19 +96,36 @@ struct SoundImportModifier: ViewModifier {
         }
         defer { url.stopAccessingSecurityScopedResource() }
 
-        let tempURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(UUID().uuidString).\(url.pathExtension)")
+        // 元のファイル名を残したまま temp へコピーする（名前の整形に使う）
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let tempURL = directory.appendingPathComponent(url.lastPathComponent)
         do {
+            try FileManager.default.createDirectory(
+                at: directory,
+                withIntermediateDirectories: true
+            )
             try FileManager.default.copyItem(at: url, to: tempURL)
         } catch {
             errorMessage = error.localizedDescription
             return
         }
 
-        pendingAudio = PendingAudioImport(
-            url: tempURL,
-            name: SoundNameFormatter.sanitizedFileName(url.lastPathComponent)
-        )
+        if isVideoFile(tempURL) {
+            // 動画は動画の切り取り画面へ（#392）
+            pendingVideoURL = tempURL
+            showingVideoImport = true
+        } else {
+            pendingAudio = PendingAudioImport(
+                url: tempURL,
+                name: SoundNameFormatter.sanitizedFileName(url.lastPathComponent)
+            )
+        }
+    }
+
+    private func isVideoFile(_ url: URL) -> Bool {
+        guard let type = UTType(filenameExtension: url.pathExtension) else { return false }
+        return type.conforms(to: .movie)
     }
 }
 
@@ -114,7 +138,7 @@ extension View {
         errorMessage: Binding<String?>,
         volumeBoostedFileName: Binding<String?>,
         onImportFlowDismissed: (() -> Void)? = nil,
-        onImportSaved: ((AlarmSound) -> Void)? = nil,
+        onImportSaved: ((AlarmSound, SoundImportSource) -> Void)? = nil,
         initialVideoURL: URL? = nil
     ) -> some View {
         modifier(SoundImportModifier(

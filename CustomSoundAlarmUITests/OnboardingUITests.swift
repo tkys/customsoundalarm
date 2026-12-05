@@ -98,14 +98,13 @@ final class OnboardingUITests: XCTestCase {
         let addRoot = app.collectionViews["addAlarm.root"]
         XCTAssertTrue(addRoot.waitForExistence(timeout: 8), "add screen should appear: \(app.debugDescription)")
 
-        // 取り込み画面は、開いた直後に画面内の2行（写真ライブラリ / ファイル）を出す（#200）。
-        // この行は動画の取り込みにしか無いので、出ていれば直接開けている。
-        let photoRow = app.buttons["videoImport.source.photo"]
-        let videoExists = photoRow.waitForExistence(timeout: 6)
-        if !videoExists {
+        // #392: 動画の取り込みは、開いた直後に写真の一覧を直接出す。
+        let cancel = app.buttons["Cancel"]
+        let pickerExists = cancel.waitForExistence(timeout: 10)
+        if !pickerExists {
             print("DEBUG videoImport not found, hierarchy:\n\(app.debugDescription)")
         }
-        XCTAssertTrue(videoExists, "video import should be presented directly on add screen")
+        XCTAssertTrue(pickerExists, "photo picker should open directly on the add screen")
 
         let empty = findElement(identifier: "empty.title")
         // Empty list is behind the sheets; check it is not hittable (visible) rather than not existing

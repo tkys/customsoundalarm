@@ -156,6 +156,10 @@ struct ContentView: View {
     @State private var permissionSettingsOrigin: PermissionBannerOrigin = .listBanner
     /// 保存後に許可を確かめる（#383）
     @State private var pendingPermissionCheckAfterSave = false
+    /// 取り込みから開いた追加画面の音。キャンセルしたらライブラリへ着地する（#392）
+    @State private var importedAddAlarmSoundFileName: String?
+    /// 取り込みから開いた追加画面で保存したか（#392）
+    @State private var addScreenDidSave = false
     /// 許可がオンになったときの触覚（#239）
     @State private var permissionFeedbackTrigger = 0
     @State private var skipToast: String?
@@ -292,6 +296,12 @@ struct ContentView: View {
                 addAlarmRequest = nil
                 schedulePlaylistUnlockAttempt()
                 startPendingSpotlight()
+                // 取り込みから開いた追加画面をキャンセルしたら、ライブラリで光らせる（#392）
+                if let fileName = importedAddAlarmSoundFileName, !addScreenDidSave {
+                    ShareImportLanding.shared.librarySoundFileName = fileName
+                }
+                importedAddAlarmSoundFileName = nil
+                addScreenDidSave = false
             }) { request in
                 AlarmDetailView(
                     mode: .add,
@@ -532,6 +542,8 @@ struct ContentView: View {
             guard let sound else { return }
             Task {
                 try? await Task.sleep(for: .milliseconds(300))
+                importedAddAlarmSoundFileName = sound.fileName
+                addScreenDidSave = false
                 addScreenVisible = true
                 addAlarmRequest = AddAlarmRequest(source: nil, initialSound: sound)
                 shareLanding.addAlarmSound = nil
@@ -581,20 +593,16 @@ struct ContentView: View {
         }
     }
 
-    /// 最後の1件を保存したあとの着地先（#246）。
+    /// 最後の1件を保存したあとの着地先（#246 / #392）。
+    /// アラームの有無に関係なく、その音を選んだ追加画面を開く。
     private func landShareImport(_ sound: AlarmSound) {
-        let destination: ShareImportDestination
-        if alarmStore.alarms.isEmpty {
-            destination = .addAlarm
-            addScreenVisible = true
-            addAlarmRequest = AddAlarmRequest(source: nil, initialSound: sound)
-        } else {
-            destination = .library
-            ShareImportLanding.shared.librarySoundFileName = sound.fileName
-        }
-        AnalyticsService.shared.capture(.importLanded(
+        addScreenVisible = true
+        addAlarmRequest = AddAlarmRequest(source: nil, initialSound: sound)
+        importedAddAlarmSoundFileName = sound.fileName
+        addScreenDidSave = false
+        AnalyticsService.shared.capture(.soundImportLanded(
             source: .share,
-            destination: destination
+            destination: .addAlarm
         ))
     }
 
@@ -1265,6 +1273,7 @@ struct ContentView: View {
         shouldAnnounce: Bool,
         stackOffer: StackOffer?
     ) {
+        addScreenDidSave = true
         // 保存が済んだので、シートが閉じたら許可を確かめる（#383）
         pendingPermissionCheckAfterSave = true
         pendingUntilRing = nil

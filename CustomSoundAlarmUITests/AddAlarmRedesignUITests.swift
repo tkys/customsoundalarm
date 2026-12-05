@@ -250,8 +250,8 @@ final class AddAlarmRedesignUITests: XCTestCase {
         return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
     }
 
-    /// #200: 動画の取り込み元は、吹き出しのダイアログではなく画面内の2行で出す。
-    func testVideoImportShowsTwoSourceRowsWithoutDialog() {
+    /// #392: 「動画から音声を追加」は、写真かファイルかを聞かずに写真の一覧を直接出す。
+    func testVideoImportOpensPhotoPickerDirectly() {
         launchAdd()
         _ = openSoundChoice()
 
@@ -260,26 +260,22 @@ final class AddAlarmRedesignUITests: XCTestCase {
         addVideo.tap()
 
         XCTAssertTrue(
-            app.buttons["videoImport.source.photo"].waitForExistence(timeout: 10),
-            "photo library row should appear: \(app.debugDescription)"
+            app.buttons["Cancel"].waitForExistence(timeout: 10),
+            "photo picker should open directly: \(app.debugDescription)"
         )
-        XCTAssertTrue(app.buttons["videoImport.source.file"].exists, "files row should appear")
-        // 標準のダイアログ（吹き出し）のタイトルは出さない
-        XCTAssertFalse(app.staticTexts["Select Video Source"].exists)
-        XCTAssertFalse(app.staticTexts["動画の選択元"].exists)
+        XCTAssertFalse(
+            app.buttons["videoImport.source.photo"].isHittable,
+            "the source rows should not be in front of the photo picker"
+        )
     }
 
-    /// #200 レビュー: 写真の行からピッカーを閉じても、もう一度開ける。
-    func testPhotoSourceRowCanReopenPicker() {
+    /// #200 レビュー / #392: 写真の一覧を閉じたあとは、画面内の2行からもう一度開ける。
+    func testPhotoPickerCanReopenFromSourceRows() {
         launchAdd()
         _ = openSoundChoice()
         let addVideo = app.buttons["soundPicker.addVideo"]
         XCTAssertTrue(addVideo.waitForExistence(timeout: 10))
         addVideo.tap()
-
-        let photo = app.buttons["videoImport.source.photo"]
-        XCTAssertTrue(photo.waitForExistence(timeout: 10))
-        photo.tap()
 
         let cancel = app.buttons["Cancel"]
         XCTAssertTrue(
@@ -288,7 +284,8 @@ final class AddAlarmRedesignUITests: XCTestCase {
         )
         cancel.tap()
 
-        XCTAssertTrue(photo.waitForExistence(timeout: 10))
+        let photo = app.buttons["videoImport.source.photo"]
+        XCTAssertTrue(photo.waitForExistence(timeout: 10), app.debugDescription)
         photo.tap()
         XCTAssertTrue(
             cancel.waitForExistence(timeout: 10),

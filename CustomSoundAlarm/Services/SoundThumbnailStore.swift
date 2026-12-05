@@ -75,7 +75,10 @@ final class SoundThumbnailStore {
 
     /// 動画から12枚のフレーム候補を生成し、輝度分散が最大の1枚を返す（#86）。
     /// 映像トラックが無い素材は nil
-    func bestVideoFrame(from videoURL: URL) async -> CGImage? {
+    func bestVideoFrame(
+        from videoURL: URL,
+        endCardStart: Double? = nil
+    ) async -> CGImage? {
         let asset = AVURLAsset(url: videoURL)
         guard let videoTracks = try? await asset.loadTracks(withMediaType: .video),
               !videoTracks.isEmpty else {
@@ -89,23 +92,81 @@ final class SoundThumbnailStore {
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 300, height: 300)
 
-        // 均等間隔で12枚生成（FilmstripView と同じ構成）
+        // 均等間隔で12枚生成（FilmstripView と同じ構成）。
+        // 末尾の締めの画面（#392）があれば、その区間のコマは候補から外す。
         let count = 12
-        var frames: [CGImage] = []
         let interval = totalSeconds / Double(count)
+        var candidates: [(time: Double, image: CGImage)] = []
         for i in 0..<count {
             if Task.isCancelled { return nil }
-            let time = CMTime(seconds: interval * Double(i), preferredTimescale: 600)
+            let seconds = interval * Double(i)
+            if let endCardStart, seconds >= endCardStart - 0.05 {
+                continue
+            }
+            let time = CMTime(seconds: seconds, preferredTimescale: 600)
             if let frame = try? await generator.image(at: time).image {
-                frames.append(frame)
+                candidates.append((seconds, frame))
             }
         }
+        // 全部外れたら（短い動画など）元の候補に戻す
+        if candidates.isEmpty, endCardStart != nil {
+            for i in 0..<count {
+                if Task.isCancelled { return nil }
+                let seconds = interval * Double(i)
+                let time = CMTime(seconds: seconds, preferredTimescale: 600)
+                if let frame = try? await generator.image(at: time).image {
+                    candidates.append((seconds, frame))
+                }
+            }
+        }
+        let frames = candidates.map(\.image)
         guard !frames.isEmpty else { return nil }
 
         // 輝度分散が最大 = 暗転・無地でない フレームを自動選択
         let variances = frames.map { SoundThumbnailLogic.variance(samples: Self.luminanceSamples(of: $0)) }
         guard let best = SoundThumbnailLogic.bestFrameIndex(variances: variances) else { return nil }
         return frames[best]
+    }
+
+    /// 動画の末尾の締めの画面（暗い一色のコマ列）の開始秒（#392）。
+    /// 見つからなければ nil。ファイル名では判定しない。
+    func endCardStart(for videoURL: URL) async -> Double? {
+        let asset = AVURLAsset(url: videoURL)
+        guard let duration = try? await asset.load(.duration) else { return nil }
+        let totalSeconds = CMTimeGetSeconds(duration)
+        guard totalSeconds > 0 else { return nil }
+
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 64, height: 64)
+
+        var times: [Double] = [0, totalSeconds / 2]
+        var time = max(0, totalSeconds - VideoEndCardLogic.maxDuration - 0.5)
+        while time < totalSeconds {
+            times.append(min(time, totalSeconds - 0.1))
+            time += 0.5
+        }
+        var seen = Set<Int>()
+        var frames: [VideoFrameLuminance] = []
+        for seconds in times {
+            let key = Int((seconds * 10).rounded())
+            guard seen.insert(key).inserted else { continue }
+            let cmTime = CMTime(seconds: max(0, seconds), preferredTimescale: 600)
+            guard let image = try? await generator.image(at: cmTime).image else { continue }
+            let samples = Self.luminanceSamples(of: image)
+            guard !samples.isEmpty else { continue }
+            let mean = samples.reduce(0, +) / Double(samples.count)
+            let variance = SoundThumbnailLogic.variance(samples: samples)
+            frames.append(VideoFrameLuminance(
+                time: seconds,
+                mean: mean,
+                variance: variance
+            ))
+        }
+        return VideoEndCardLogic.endCardStart(
+            frames: frames,
+            duration: totalSeconds
+        )
     }
 
     // MARK: - アートワーク

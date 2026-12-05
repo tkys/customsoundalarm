@@ -384,24 +384,35 @@ struct AnalyticsEventTests {
         #expect(afterSaveSheet["origin"] as? String == "after_save")
     }
 
-    // MARK: share import landing (#246)
+    // MARK: sound import landing (#246 / #392)
 
     @Test
-    func shareImportLandedProperties() {
-        let props = AnalyticsEvent.importLanded(
+    func soundImportLandedProperties() {
+        let props = AnalyticsEvent.soundImportLanded(
             source: .share,
-            destination: .library
+            destination: .addAlarm
         ).properties
         #expect(props.count == 2)
         #expect(props["source"] as? String == "share")
-        #expect(props["destination"] as? String == "library")
+        #expect(props["destination"] as? String == "add_alarm")
 
-        let library = AnalyticsEvent.importLanded(
-            source: .library,
-            destination: .addAlarm
+        let library = AnalyticsEvent.soundImportLanded(
+            source: .video,
+            destination: .library
         ).properties
-        #expect(library["source"] as? String == "library")
-        #expect(library["destination"] as? String == "add_alarm")
+        #expect(library["source"] as? String == "video")
+        #expect(library["destination"] as? String == "library")
+
+        for source in [
+            SoundImportSource.audio,
+            .musicLibrary
+        ] {
+            let value = AnalyticsEvent.soundImportLanded(
+                source: source,
+                destination: .addAlarm
+            ).properties["source"] as? String
+            #expect(value == source.rawValue)
+        }
     }
 
     // MARK: alarm history (#241)

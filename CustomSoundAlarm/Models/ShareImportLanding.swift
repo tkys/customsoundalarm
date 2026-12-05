@@ -5,11 +5,6 @@ enum ShareImportDestination: String, Sendable, CaseIterable {
     case library
 }
 
-enum ImportLandingSource: String, Sendable, CaseIterable {
-    case share
-    case library
-}
-
 /// 共有から保存したあとの着地先を、タブをまたいで伝える（#246）。
 @Observable
 @MainActor

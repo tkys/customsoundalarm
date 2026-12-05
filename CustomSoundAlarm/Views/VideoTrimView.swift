@@ -52,6 +52,10 @@ struct VideoImportFlow: View {
     @State private var extractedAudioURL: URL?
     /// 共有で渡された動画を一度だけ読む（#222）
     @State private var didLoadInitialFile = false
+    /// 画面を開いたときに写真の一覧を一度だけ直接出す（#392）
+    @State private var didAutoOpenPhotoPicker = false
+    /// 末尾の締めの画面の開始秒（#392）。自動サムネイルからも外す。
+    @State private var endCardStart: Double?
 
     // インポートソース（計測用）
     @State private var importSource: VideoImportSource = .photoLibrary
@@ -119,9 +123,20 @@ struct VideoImportFlow: View {
             Text("discard_edits_message")
         }
         .task {
-            guard !didLoadInitialFile, let initialFileURL else { return }
-            didLoadInitialFile = true
-            loadVideoFromFile(url: initialFileURL)
+            if let initialFileURL {
+                guard !didLoadInitialFile else { return }
+                didLoadInitialFile = true
+                loadVideoFromFile(url: initialFileURL)
+                return
+            }
+            // 「動画から音声を追加」は、写真かファイルかを聞かずに写真の一覧を直接出す（#392）。
+            guard !didAutoOpenPhotoPicker else { return }
+            didAutoOpenPhotoPicker = true
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            selectedItem = nil
+            importSource = .photoLibrary
+            showingPhotoPicker = true
         }
         .onDisappear {
             previewer.stop()
@@ -433,8 +448,15 @@ struct VideoImportFlow: View {
                 }
 
                 let duration = try await VideoAudioExtractor.shared.getDuration(from: movie.url)
+                let endCard = await SoundThumbnailStore.shared.endCardStart(for: movie.url)
+                endCardStart = endCard
                 videoDuration = duration
                 applyFullRange(duration: duration)
+                // 締めの画面があれば、初期の終わりをその手前にする（#392）。
+                // ユーザーは今までどおり後ろへ伸ばせる。
+                if let endCard, endCard > startTime + 1 {
+                    endTime = min(endTime, endCard)
+                }
                 videoURL = movie.url
                 soundName = movie.displayName
             } catch {
@@ -478,9 +500,14 @@ struct VideoImportFlow: View {
 
             do {
                 let duration = try await VideoAudioExtractor.shared.getDuration(from: tempURL)
+                let endCard = await SoundThumbnailStore.shared.endCardStart(for: tempURL)
                 await MainActor.run {
+                    endCardStart = endCard
                     videoDuration = duration
                     applyFullRange(duration: duration)
+                    if let endCard, endCard > startTime + 1 {
+                        endTime = min(endTime, endCard)
+                    }
                     videoURL = tempURL
                     soundName = originalName
                     isProcessing = false
@@ -496,8 +523,14 @@ struct VideoImportFlow: View {
 
     /// 元動画からサムネイルを生成して保存し、ファイル名を返す（#86）。
     /// 失敗（映像なし等）は nil（プリセット/波形の代替表示にフォールバック）
-    private static func generateThumbnail(videoURL: URL) async -> String? {
-        guard let frame = await SoundThumbnailStore.shared.bestVideoFrame(from: videoURL) else {
+    private static func generateThumbnail(
+        videoURL: URL,
+        endCardStart: Double?
+    ) async -> String? {
+        guard let frame = await SoundThumbnailStore.shared.bestVideoFrame(
+            from: videoURL,
+            endCardStart: endCardStart
+        ) else {
             return nil
         }
         return SoundThumbnailStore.shared.save(frame)
@@ -524,7 +557,10 @@ struct VideoImportFlow: View {
                 let cafName = result.fileName
 
                 // サムネイル: 元動画の12フレーム候補から輝度分散最大の1枚（#86）
-                let thumbnailFileName = await Self.generateThumbnail(videoURL: url)
+                let thumbnailFileName = await Self.generateThumbnail(
+                    videoURL: url,
+                    endCardStart: endCardStart
+                )
 
                 let level = SilentSoundLogic.judge(
                     lufsBefore: result.lufsBefore,

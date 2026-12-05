@@ -180,8 +180,8 @@ enum AnalyticsEvent: Sendable {
         origin: PermissionBannerOrigin = .listBanner
     )
 
-    /// 取り込みを保存したあとの着地先（#246）
-    case importLanded(source: ImportLandingSource, destination: ShareImportDestination)
+    /// 取り込みを保存したあとの着地先（#246 / #392）
+    case soundImportLanded(source: SoundImportSource, destination: ShareImportDestination)
 
     /// 無音・ほぼ無音のため保存を止めた／選び直した（#256）
     case silentSoundBlocked(
@@ -499,7 +499,7 @@ enum AnalyticsEvent: Sendable {
         case .alarmPermission: return "alarm_permission"
         case .permissionBannerShown: return "permission_banner_shown"
         case .permissionBannerTapped: return "permission_banner_tapped"
-        case .importLanded: return "import_landed"
+        case .soundImportLanded: return "sound_import_landed"
         case .silentSoundBlocked: return "silent_sound_blocked"
         case .videoImportStarted: return "video_import_started"
         case .videoImportFailed: return "video_import_failed"
@@ -700,7 +700,7 @@ enum AnalyticsEvent: Sendable {
             ]
             if let step { d["step"] = step.rawValue }
             return d
-        case let .importLanded(source, destination):
+        case let .soundImportLanded(source, destination):
             return [
                 "source": source.rawValue,
                 "destination": destination.rawValue
