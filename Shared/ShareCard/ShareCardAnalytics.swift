@@ -50,7 +50,7 @@ enum ShareCardAnalytics {
     ) -> PendingAlarmEvent {
         PendingAlarmEvent(
             name: dismissed,
-            properties: ["via": via],
+            properties: ["reason": via],
             intProperties: ["seconds_from_open": max(0, secondsFromOpen)],
             timestamp: Date()
         )

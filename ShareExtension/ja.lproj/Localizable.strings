@@ -41,3 +41,9 @@
 "share_card_play" = "再生";
 "share_card_pause" = "一時停止";
 "stop_alarm" = "止める";
+"share_card_date_weekday_fmt" = "%1$@（%2$@）";
+"share_card_remaining_hours_fmt" = "あと%ld時間";
+"share_card_remaining_minutes_fmt" = "あと%ld分";
+"share_card_date_remaining_fmt" = "%1$@・%2$@";
+"share_card_repeat_date_fmt" = "%1$@・%2$@・%3$@";
+"share_card_open_app" = "アプリで細かく設定";

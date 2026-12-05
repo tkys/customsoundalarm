@@ -111,7 +111,10 @@ final class ShareCardSession {
             minute: minute,
             repeatWeekdays: Array(weekdays)
         ) else { return nil }
-        return ShareCardTimeLogic.relativeDayText(fireDate: fire)
+        return ShareCardTimeLogic.dateAndRemainingText(
+            fireDate: fire,
+            repeatSummary: weekdays.isEmpty ? nil : repeatSummary
+        )
     }
 
     var repeatSummary: String {
@@ -200,62 +203,16 @@ final class ShareCardSession {
             return .created(completion)
         }
 
-        guard let media else {
-            phase = .failed
-            return .failed
-        }
-
         do {
-            let result = try await AudioConverter.shared.convertToCAF(
-                from: media.audioURL,
-                outputName: UUID().uuidString,
-                startTime: range.lowerBound,
-                endTime: range.upperBound,
-                destinationDirectory: AppGroup.soundsDirectory
-            )
-            let fileName = result.fileName
-            let thumbnail: String?
-            if !rangeMoved, let thumbnailFileName {
-                thumbnail = thumbnailFileName
-            } else {
-                thumbnail = await ShareCardMediaLoader.makeThumbnail(
-                    info: media,
-                    kind: kind,
-                    range: range
-                )
-                if let old = thumbnailFileName, old != thumbnail {
-                    SoundThumbnailStore.shared.delete(fileName: old)
-                }
-                thumbnailFileName = thumbnail
-            }
-
-            let sound = ShareCardPayload.sound(
-                id: soundID,
-                name: formattedName,
-                fileName: fileName,
-                thumbnailFileName: thumbnail,
-                durationSeconds: ShareCardRangeLogic.rangeLength(range),
-                lufsAtImport: result.lufsBefore,
-                gainDbAtImport: result.gainDb,
-                importKind: kind.rawValue
-            )
-            didPersistSound = true
-            let draft = ShareCardAlarmDraft(
-                hour: hour,
-                minute: minute,
-                repeatWeekdays: Array(weekdays).sorted(),
-                snoozeMinutes: snoozeMinutes,
-                label: label,
-                backupMinutes: backupMinutes
-            )
+            let (sound, draft) = try await prepareSoundAndDraft()
             let text = completion
 
             let entryID = UUID()
-            let entry = draft.entry(entryID: entryID, soundFileName: fileName)
+            let entry = draft.entry(entryID: entryID, soundFileName: sound.fileName)
             guard authorization == .authorized,
                   let alarmID = await ShareCardAlarmScheduler.schedule(
                       entry: entry,
-                      soundFileName: fileName,
+                      soundFileName: sound.fileName,
                       displayName: sound.name
                   ) else {
                 // 許可が無い、または登録できなかった。本体で仕上げる。
@@ -292,6 +249,86 @@ final class ShareCardSession {
             errorMessage = String(localized: "share_card_save_failed")
             return .failed
         }
+    }
+
+    /// アプリの追加画面へ渡す。アラームは登録しない（#393 追加決定）。
+    func handOffToApp() async -> Bool {
+        guard phase == .ready || phase == .failed else { return false }
+        phase = .saving
+        errorMessage = nil
+        if isPreview {
+            phase = .needsApp
+            return true
+        }
+        do {
+            let (sound, draft) = try await prepareSoundAndDraft()
+            ShareCardAnalytics.enqueue(ShareCardAnalytics.dismissedEvent(
+                secondsFromOpen: elapsedSeconds,
+                via: "open_app"
+            ))
+            AppGroup.pendingShareAlarm = PendingShareAlarm(
+                id: UUID(),
+                createdAt: Date(),
+                sound: sound,
+                alarm: draft
+            )
+            completionText = completion
+            phase = .needsApp
+            cleanUpStaging()
+            return true
+        } catch {
+            phase = .failed
+            errorMessage = String(localized: "share_card_save_failed")
+            return false
+        }
+    }
+
+    /// 選んだ範囲を CAF にして、音とアラームの設定を作る。
+    private func prepareSoundAndDraft() async throws -> (ShareCardSound, ShareCardAlarmDraft) {
+        guard let media else { throw ShareCardPrepareError.noMedia }
+        let result = try await AudioConverter.shared.convertToCAF(
+            from: media.audioURL,
+            outputName: UUID().uuidString,
+            startTime: range.lowerBound,
+            endTime: range.upperBound,
+            destinationDirectory: AppGroup.soundsDirectory
+        )
+        let fileName = result.fileName
+        let thumbnail: String?
+        if !rangeMoved, let thumbnailFileName {
+            thumbnail = thumbnailFileName
+        } else {
+            thumbnail = await ShareCardMediaLoader.makeThumbnail(
+                info: media,
+                kind: kind,
+                range: range
+            )
+            if let old = thumbnailFileName, old != thumbnail {
+                SoundThumbnailStore.shared.delete(fileName: old)
+            }
+            thumbnailFileName = thumbnail
+        }
+
+        let sound = ShareCardPayload.sound(
+            id: soundID,
+            name: formattedName,
+            fileName: fileName,
+            thumbnailFileName: thumbnail,
+            durationSeconds: ShareCardRangeLogic.rangeLength(range),
+            lufsAtImport: result.lufsBefore,
+            gainDbAtImport: result.gainDb,
+            importKind: kind.rawValue
+        )
+        didPersistSound = true
+        let draft = ShareCardAlarmDraft(
+            hour: hour,
+            minute: minute,
+            repeatWeekdays: Array(weekdays).sorted(),
+            snoozeMinutes: snoozeMinutes,
+            label: label,
+            backupMinutes: backupMinutes
+        )
+        return (sound, draft)
     }
 
     func dismiss(via: String) {
@@ -357,4 +394,8 @@ final class ShareCardSession {
         let total = max(0, Int(seconds.rounded(.down)))
         return String(format: "%d:%02d", total / 60, total % 60)
     }
+}
+
+private enum ShareCardPrepareError: Error {
+    case noMedia
 }

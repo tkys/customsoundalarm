@@ -451,6 +451,13 @@ final class AlarmScheduler {
         await task.value
     }
 
+    /// 共有カードなど、別プロセスが書いた対応表を読み直す（#393）。
+    /// 起動・前面復帰の取り込みのあと、同期より先に呼ぶ。
+    func reloadMapsFromAppGroup() {
+        loadIDMap()
+        loadBackupIDMap()
+    }
+
     /// 実行中の同期が終わるまで待つ（テスト用）。
     /// まとめ待ち・実行中のワーカー・停止後の作り直しの鎖をすべて待つ（#342）。
     func waitForPendingSync() async {
@@ -532,6 +539,10 @@ final class AlarmScheduler {
             : pendingShuffleRefresh
         var effectiveForceEntryIDs = forceRescheduleEntryIDs
         effectiveForceEntryIDs.formUnion(pendingShuffleForThisSync)
+        // 共有カードが置いたアラームは停止 Intent を持たない。取り込み時に
+        // `.scheduled` だったものを、この同期で作り直す（#393 レビュー）。
+        let pendingCardReschedule = AppGroup.pendingShareCardRescheduleEntryIDs
+        effectiveForceEntryIDs.formUnion(pendingCardReschedule)
 
         // 署名計算（#163）。プレイリストは内容が変わっていなければキャッシュを使う。
         // 計測イベントは実際に登録するときだけ送る（reportEvents: false）。
@@ -658,6 +669,8 @@ final class AlarmScheduler {
         // 作り直しが完了したシャッフル順の待ちを外す（延期・失敗は残す）
         AppGroup.pendingShuffleRefreshEntryIDs = pendingShuffleRefresh
             .subtracting(newlyScheduledIDs)
+        AppGroup.pendingShareCardRescheduleEntryIDs = pendingCardReschedule
+            .subtracting(newlyScheduledIDs)
 
         // 最終アラーム（#110）: 本体と必ず一緒に同期する。
         // 停止 Intent が次回分を登録している場合があるので、永続化された最新マップを読む。
@@ -688,16 +701,22 @@ final class AlarmScheduler {
             return entry.id
         })
 
+        // 停止 Intent 付きに作り直すまで（鳴動中など）は、最終アラームを作らない。
+        let pendingCardRescheduleForBackup = AppGroup.pendingShareCardRescheduleEntryIDs
         // 生成方式の版が古い .loud.caf は次の同期で作り直す（#134）。
         // プレイリストの寝過ごし防止も、存在する最初の曲の「大きくした版」を使う（#151）。
-        for entry in entries where entry.isEnabled && entry.backupMinutes != nil {
+        for entry in entries
+        where entry.isEnabled && entry.backupMinutes != nil
+            && !pendingCardRescheduleForBackup.contains(entry.id) {
             if let source = backupSourceFileName(for: entry), !source.isEmpty {
                 _ = await BackupLoudVariantService.ensureVariant(for: source)
             }
         }
 
         var desiredBackupSignatures: [UUID: BackupAlarmScheduleSignature] = [:]
-        for entry in entries where entry.isEnabled && entry.backupMinutes != nil {
+        for entry in entries
+        where entry.isEnabled && entry.backupMinutes != nil
+            && !pendingCardRescheduleForBackup.contains(entry.id) {
             guard let nextDate = BackupAlarmLogic.nextBackupDate(
                 for: entry,
                 after: backupNow,

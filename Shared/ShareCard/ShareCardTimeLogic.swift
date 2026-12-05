@@ -12,9 +12,18 @@ enum ShareCardTimeLogic {
             entries: entries,
             after: now,
             calendar: calendar
-        ).first {
+        ).first,
+           let fire = nextFireDate(
+               hour: suggestion.hour,
+               minute: suggestion.minute,
+               repeatWeekdays: [],
+               after: now,
+               calendar: calendar
+           ),
+           fire.timeIntervalSince(now) > 60 * 60 {
             return (suggestion.hour, suggestion.minute)
         }
+        // 候補が1時間以内に鳴るなら使わない。7:00 の次の回にする。
         return (7, 0)
     }
 
@@ -35,50 +44,101 @@ enum ShareCardTimeLogic {
         ).nextFireDate(from: now, calendar: calendar)
     }
 
-    /// 時刻の下に出す「今日（金）」「明日（土）」など。
-    static func relativeDayText(
-        fireDate: Date,
-        now: Date = Date(),
+    /// 時刻の下に出す日付。「12月6日（土）」。
+    static func dateText(
+        _ fireDate: Date,
         locale: Locale = .autoupdatingCurrent,
         calendar: Calendar = .autoupdatingCurrent,
         bundle: Bundle = .main
     ) -> String {
-        let narrow = weekdayText(
+        var dateStyle = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        dateStyle.locale = locale
+        dateStyle.calendar = calendar
+        let date = fireDate.formatted(dateStyle)
+        let weekday = weekdayText(
             fireDate,
-            width: .narrow,
+            width: .abbreviated,
             locale: locale,
             calendar: calendar
         )
-        if calendar.isDate(fireDate, inSameDayAs: now) {
-            return String(
-                format: bundle.localizedString(
-                    forKey: "share_card_day_today_fmt",
-                    value: nil,
-                    table: nil
-                ),
-                narrow
-            )
-        }
-        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
-           calendar.isDate(fireDate, inSameDayAs: tomorrow) {
-            return String(
-                format: bundle.localizedString(
-                    forKey: "share_card_day_tomorrow_fmt",
-                    value: nil,
-                    table: nil
-                ),
-                narrow
-            )
-        }
-        return weekdayText(
-            fireDate,
-            width: .wide,
-            locale: locale,
-            calendar: calendar
+        return String(
+            format: bundle.localizedString(
+                forKey: "share_card_date_weekday_fmt",
+                value: nil,
+                table: nil
+            ),
+            date,
+            weekday
         )
     }
 
-    /// 「明日 7:00 に鳴ります」「平日 7:00 に鳴ります」。
+    /// 「あと6時間」「あと45分」。1時間以上は分を切り捨てる。
+    static func remainingText(
+        until fireDate: Date,
+        now: Date = Date(),
+        bundle: Bundle = .main
+    ) -> String {
+        let seconds = max(0, fireDate.timeIntervalSince(now))
+        if seconds >= 3600 {
+            return String(
+                format: bundle.localizedString(
+                    forKey: "share_card_remaining_hours_fmt",
+                    value: nil,
+                    table: nil
+                ),
+                Int(seconds / 3600)
+            )
+        }
+        return String(
+            format: bundle.localizedString(
+                forKey: "share_card_remaining_minutes_fmt",
+                value: nil,
+                table: nil
+            ),
+            max(1, Int(seconds / 60))
+        )
+    }
+
+    /// 「12月6日（土）・あと6時間」。繰り返しは「平日・…」。
+    static func dateAndRemainingText(
+        fireDate: Date,
+        now: Date = Date(),
+        repeatSummary: String? = nil,
+        locale: Locale = .autoupdatingCurrent,
+        calendar: Calendar = .autoupdatingCurrent,
+        bundle: Bundle = .main
+    ) -> String {
+        let date = dateText(
+            fireDate,
+            locale: locale,
+            calendar: calendar,
+            bundle: bundle
+        )
+        let remaining = remainingText(until: fireDate, now: now, bundle: bundle)
+        if let repeatSummary, !repeatSummary.isEmpty {
+            return String(
+                format: bundle.localizedString(
+                    forKey: "share_card_repeat_date_fmt",
+                    value: nil,
+                    table: nil
+                ),
+                repeatSummary,
+                date,
+                remaining
+            )
+        }
+        return String(
+            format: bundle.localizedString(
+                forKey: "share_card_date_remaining_fmt",
+                value: nil,
+                table: nil
+            ),
+            date,
+            remaining
+        )
+    }
+
+    /// 「12月6日（土）7:00 に鳴ります」「平日 7:00 に鳴ります」。
     static func completionText(
         hour: Int,
         minute: Int,
@@ -115,24 +175,13 @@ enum ShareCardTimeLogic {
         ) else {
             return time
         }
-        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
-           calendar.isDate(fireDate, inSameDayAs: tomorrow) {
-            return String(
-                format: bundle.localizedString(
-                    forKey: "share_card_ring_tomorrow_fmt",
-                    value: nil,
-                    table: nil
-                ),
-                time
-            )
-        }
         return String(
             format: bundle.localizedString(
                 forKey: "alarm_will_ring_on_weekday_fmt",
                 value: nil,
                 table: nil
             ),
-            weekdayText(fireDate, width: .wide, locale: locale, calendar: calendar),
+            dateText(fireDate, locale: locale, calendar: calendar, bundle: bundle),
             time
         )
     }

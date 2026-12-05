@@ -437,3 +437,9 @@
 "share_card_save_failed" = "알람을 저장하지 못했습니다.";
 "share_card_play" = "재생";
 "share_card_pause" = "일시 정지";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "%ld시간 후";
+"share_card_remaining_minutes_fmt" = "%ld분 후";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "앱에서 자세히 설정";

@@ -41,3 +41,9 @@
 "share_card_play" = "Abspielen";
 "share_card_pause" = "Pause";
 "stop_alarm" = "Stopp";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "in %ld Std.";
+"share_card_remaining_minutes_fmt" = "in %ld Min.";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "In der App einstellen";

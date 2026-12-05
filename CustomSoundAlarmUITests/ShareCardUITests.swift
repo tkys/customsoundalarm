@@ -28,6 +28,7 @@ final class ShareCardUITests: XCTestCase {
             app.debugDescription
         )
         XCTAssertTrue(app.switches["shareCard.snooze"].exists, app.debugDescription)
+        XCTAssertTrue(app.buttons["shareCard.openApp"].exists, app.debugDescription)
 
         let play = app.buttons["shareCard.play"]
         XCTAssertTrue(play.exists, app.debugDescription)

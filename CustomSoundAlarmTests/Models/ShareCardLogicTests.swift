@@ -77,17 +77,41 @@ struct ShareCardLogicTests {
 
     @Test
     func theInitialTimeIsTheFirstSuggestion() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(
+            year: 2027, month: 1, day: 15, hour: 0, minute: 0
+        ))!
         let entries = [
             AlarmEntry(hour: 7, minute: 0, isEnabled: true),
             AlarmEntry(hour: 8, minute: 0, isEnabled: true)
         ]
         let initial = ShareCardTimeLogic.initialHourAndMinute(
             entries: entries,
-            after: now
+            after: now,
+            calendar: calendar
         )
         #expect(initial.hour == 8)
         #expect(initial.minute == 5)
+    }
+
+    @Test
+    func aSuggestionWithinOneHourFallsBackToSeven() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(
+            year: 2027, month: 1, day: 15, hour: 18, minute: 58
+        ))!
+        let entries = [
+            AlarmEntry(hour: 19, minute: 0, isEnabled: true)
+        ]
+        let initial = ShareCardTimeLogic.initialHourAndMinute(
+            entries: entries,
+            after: now,
+            calendar: calendar
+        )
+        #expect(initial.hour == 7)
+        #expect(initial.minute == 0)
     }
 
     @Test
@@ -153,5 +177,26 @@ struct ShareCardLogicTests {
             )
         )
         #expect(ShareCardInboxLogic.alarmKitIDs(in: [item]) == [id])
+    }
+
+    @Test
+    func theDateLineShowsTheDateAndRemainingTime() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(
+            year: 2027, month: 1, day: 15, hour: 20, minute: 0
+        ))!
+        let fire = calendar.date(from: DateComponents(
+            year: 2027, month: 1, day: 16, hour: 7, minute: 0
+        ))!
+        let text = ShareCardTimeLogic.dateAndRemainingText(
+            fireDate: fire,
+            now: now,
+            locale: Locale(identifier: "ja_JP"),
+            calendar: calendar
+        )
+        #expect(text.contains("1月16日"))
+        #expect(text.contains("あと"))
+        #expect(text.contains("時間"))
     }
 }

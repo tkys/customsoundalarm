@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import AlarmKit
 @testable import CustomSoundAlarm
 
 /// 共有カードの受け取り箱を本体へ取り込む（#393）。
@@ -38,6 +39,9 @@ struct ShareCardInboxIngestorTests {
             var fireDates = AppGroup.primaryScheduledFireDates
             fireDates.removeValue(forKey: entryID)
             AppGroup.primaryScheduledFireDates = fireDates
+            var reschedule = AppGroup.pendingShareCardRescheduleEntryIDs
+            reschedule.remove(entryID)
+            AppGroup.pendingShareCardRescheduleEntryIDs = reschedule
             AppGroup.shareCardInbox = []
             _ = AlarmEventBuffer.dequeueAll()
         }
@@ -85,10 +89,123 @@ struct ShareCardInboxIngestorTests {
         #expect(AppGroup.primarySoundNames[entryID] == fileName)
         #expect(AppGroup.primaryAlarmSignatures[entryID] != nil)
         #expect(AppGroup.primaryScheduledFireDates[entryID] != nil)
+        // ID が見つからない繰り返しは、次の同期で停止 Intent つきに作り直す。
+        #expect(AppGroup.pendingShareCardRescheduleEntryIDs.contains(entryID))
 
         // 二度目は何もしない（ID も作り直さない）。
         #expect(ShareCardInboxIngestor.ingest() == 0)
         #expect(AlarmIDMaps.loadPrimary()[entryID] == alarmKitID)
+    }
+
+    @Test
+    func anAlreadyFiredOneTimeAlarmIsAddedOff() throws {
+        let soundID = UUID()
+        let entryID = UUID()
+        let fileName = "__share_card_fired_\(UUID().uuidString).caf"
+        let source = try #require(
+            Bundle.main.url(forResource: "PresetMarimba", withExtension: "caf")
+        )
+        let destination = AppGroup.soundsDirectory.appendingPathComponent(fileName)
+        try FileManager.default.copyItem(at: source, to: destination)
+        defer {
+            if let sound = SoundStore.shared.sounds.first(where: { $0.id == soundID }) {
+                SoundStore.shared.remove(sound)
+            }
+            if let alarm = AlarmStore.shared.alarms.first(where: { $0.id == entryID }) {
+                AlarmStore.shared.remove(alarm)
+            }
+            try? FileManager.default.removeItem(at: destination)
+            var map = AlarmIDMaps.loadPrimary()
+            map.removeValue(forKey: entryID)
+            AlarmIDMaps.savePrimary(map)
+            var fireDates = AppGroup.primaryScheduledFireDates
+            fireDates.removeValue(forKey: entryID)
+            AppGroup.primaryScheduledFireDates = fireDates
+            var pending = AppGroup.pendingShareCardRescheduleEntryIDs
+            pending.remove(entryID)
+            AppGroup.pendingShareCardRescheduleEntryIDs = pending
+            AppGroup.shareCardInbox = []
+            _ = AlarmEventBuffer.dequeueAll()
+        }
+
+        AppGroup.shareCardInbox = []
+        AppGroup.appendShareCardInbox(ShareCardInboxItem(
+            id: UUID(),
+            createdAt: Date(timeIntervalSinceNow: -3600),
+            entryID: entryID,
+            alarmKitID: UUID(),
+            sound: ShareCardPayload.sound(
+                id: soundID,
+                name: "Fired card",
+                fileName: fileName,
+                thumbnailFileName: nil,
+                durationSeconds: 12,
+                lufsAtImport: nil,
+                gainDbAtImport: nil,
+                importKind: "audio"
+            ),
+            alarm: ShareCardAlarmDraft(
+                hour: 7,
+                minute: 0,
+                repeatWeekdays: [],
+                snoozeMinutes: 9,
+                label: "Fired",
+                backupMinutes: 15
+            )
+        ))
+
+        #expect(ShareCardInboxIngestor.ingest() == 1)
+        let saved = try #require(AlarmStore.shared.alarms.first { $0.id == entryID })
+        #expect(saved.isEnabled == false)
+        #expect(AlarmIDMaps.loadPrimary()[entryID] == nil)
+        #expect(!AppGroup.pendingShareCardRescheduleEntryIDs.contains(entryID))
+        #expect(AppGroup.primaryScheduledFireDates[entryID] != nil)
+    }
+
+    @Test
+    func ingestDecisionCoversTheStateAndOneTimeCases() {
+        #expect(
+            ShareCardInboxIngestor.decision(
+                repeatWeekdays: [],
+                state: .scheduled,
+                didReadState: true
+            ) == .addAfterCancelingOld
+        )
+        #expect(
+            ShareCardInboxIngestor.decision(
+                repeatWeekdays: [2, 4],
+                state: .scheduled,
+                didReadState: true
+            ) == .addAfterCancelingOld
+        )
+        #expect(
+            ShareCardInboxIngestor.decision(
+                repeatWeekdays: [],
+                state: nil,
+                didReadState: true
+            ) == .addDisabled
+        )
+        #expect(
+            ShareCardInboxIngestor.decision(
+                repeatWeekdays: [2, 4],
+                state: nil,
+                didReadState: true
+            ) == .addAndReschedule
+        )
+        #expect(
+            ShareCardInboxIngestor.decision(
+                repeatWeekdays: [],
+                state: .alerting,
+                didReadState: true
+            ) == .addActive
+        )
+        #expect(
+            ShareCardInboxIngestor.decision(
+                repeatWeekdays: [],
+                state: nil,
+                didReadState: false
+            ) == .addActive
+        )
     }
 
     @Test

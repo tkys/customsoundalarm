@@ -437,3 +437,9 @@
 "share_card_save_failed" = "تعذّر حفظ المنبه.";
 "share_card_play" = "تشغيل";
 "share_card_pause" = "إيقاف مؤقت";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "بعد %ld ساعة";
+"share_card_remaining_minutes_fmt" = "بعد %ld دقيقة";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "الإعداد في التطبيق";

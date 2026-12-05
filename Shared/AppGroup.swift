@@ -1138,6 +1138,20 @@ enum AppGroup {
         }
     }
 
+    /// 共有カードの取り込みで作り直すアラーム（#393）。次の同期で強制的に作り直す。
+    static var pendingShareCardRescheduleEntryIDs: Set<UUID> {
+        get {
+            guard let data = userDefaults.data(forKey: "share_card_reschedule_entry_ids"),
+                  let ids = try? JSONDecoder().decode(Set<UUID>.self, from: data)
+            else { return [] }
+            return ids
+        }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            userDefaults.set(data, forKey: "share_card_reschedule_entry_ids")
+        }
+    }
+
     /// 拡張が作った音を置く共有の Library/Sounds（#393）。
     /// 本体の Library/Sounds とは別に置き、読み込みは両方を見る。
     static var soundsDirectory: URL {

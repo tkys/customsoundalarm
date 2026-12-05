@@ -437,3 +437,9 @@
 "share_card_save_failed" = "Nie udało się zapisać budzika.";
 "share_card_play" = "Odtwórz";
 "share_card_pause" = "Wstrzymaj";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "za %ld godz.";
+"share_card_remaining_minutes_fmt" = "za %ld min";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "Ustaw w aplikacji";

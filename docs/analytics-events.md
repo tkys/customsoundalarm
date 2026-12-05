@@ -27,7 +27,7 @@
 | `sound_thumbnail_changed` | `source` string（frame/photo/artwork）, `sound_kind` string（video/audio/music） | 音の画像を変えた | 自動の1枚をどれくらいの人が変えるか | アプリ動作中のみ | 1.8.9 |
 | `share_card_shown` | `media` string（video/audio）, `duration_bucket` string, `authorized` bool | 共有カードが開いた | 共有の入口 | 次回起動時に送信 | 1.8.9 |
 | `share_alarm_created` | `seconds_from_open` int, `range_moved` bool, `range_length_bucket` string, `details_opened` bool, `repeat_kind` string | 共有カードでアラームを作った | カードの使われ方 | 次回起動時に送信 | 1.8.9 |
-| `share_card_dismissed` | `seconds_from_open` int, `via` string（later/swipe/permission） | 共有カードを閉じた | 離脱 | 次回起動時に送信 | 1.8.9 |
+| `share_card_dismissed` | `seconds_from_open` int, `reason` string（later/swipe/permission/open_app） | 共有カードを閉じた | 離脱・アプリへ渡した | 次回起動時に送信 | 1.8.9 |
 | `share_card_ingested` | `delay_bucket` string（under_1min/1_5min/5_30min/30min_1day/over_1day） | 本体が受け取り箱を取り込んだ | 受け渡しの遅れ | アプリ動作中のみ | 1.8.9 |
 | `sound_import_landed` | `source` string（share/video/audio/music_library）, `destination` string（add_alarm/library） | 取り込みを保存したあとの着地先 | 取り込み後の導線 | アプリ動作中のみ | 1.8.3（`sound_import_landed` は1.8.9） |
 | `silent_sound_blocked` | `level` string（silent/very_quiet）, `source` string（video/audio/share/existing/music_library）, `action` string（reselect/other_sound/use_anyway/fixed_existing） | 無音・ほぼ無音で保存を止めた／既存アラームを直した | 無音の取り込み | アプリ動作中のみ | 1.8.4（`source=music_library` は1.8.4） |

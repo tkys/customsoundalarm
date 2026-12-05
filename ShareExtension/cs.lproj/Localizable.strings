@@ -41,3 +41,9 @@
 "share_card_play" = "Přehrát";
 "share_card_pause" = "Pozastavit";
 "stop_alarm" = "Zastavit";
+"share_card_date_weekday_fmt" = "%1$@ (%2$@)";
+"share_card_remaining_hours_fmt" = "za %ld h";
+"share_card_remaining_minutes_fmt" = "za %ld min";
+"share_card_date_remaining_fmt" = "%1$@ · %2$@";
+"share_card_repeat_date_fmt" = "%1$@ · %2$@ · %3$@";
+"share_card_open_app" = "Nastavit v aplikaci";

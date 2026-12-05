@@ -746,4 +746,57 @@ extension AlarmSchedulerSkipTests {
             #expect(second.changedCount == 0)
         }
     }
+
+    @Test
+    func shareCardPendingRescheduleRebuildsAScheduledAlarm() async throws {
+        try await withCleanState {
+            defer { AppGroup.pendingShareCardRescheduleEntryIDs = [] }
+            let fake = RecordingAlarmManager()
+            let scheduler = AlarmScheduler(manager: fake)
+            let calendar = Calendar.current
+            let hour = (calendar.component(.hour, from: Date()) + 1) % 24
+            let entry = AlarmEntry(
+                hour: hour,
+                minute: 0,
+                isEnabled: true,
+                label: "share-card",
+                repeatWeekdays: []
+            )
+
+            scheduler.syncAlarms([entry], trigger: .launch)
+            await scheduler.waitForPendingSync()
+            let first = try #require(fake.registeredIDs.first)
+            #expect(fake.registeredIDs.count == 1)
+
+            AppGroup.pendingShareCardRescheduleEntryIDs = [entry.id]
+            scheduler.syncAlarms([entry], trigger: .foreground)
+            await scheduler.waitForPendingSync()
+
+            let second = try #require(fake.registeredIDs.first)
+            #expect(fake.canceled.contains(first))
+            #expect(second != first)
+            #expect(AppGroup.pendingShareCardRescheduleEntryIDs.isEmpty)
+        }
+    }
+
+    @Test
+    func anActiveShareCardAlarmIsNotRebuiltYet() {
+        let old = UUID()
+        let entry = AlarmEntry(
+            hour: 7,
+            minute: 0,
+            isEnabled: true,
+            label: "share-card-active",
+            repeatWeekdays: []
+        )
+        let diff = computeSyncDiff(
+            oldMap: [entry.id: old],
+            entries: [entry],
+            activeStates: [old: .alerting],
+            forceRescheduleEntryIDs: [entry.id]
+        )
+        #expect(diff.keptMap[entry.id] == old)
+        #expect(diff.scheduleEntries.isEmpty)
+    }
+
 }

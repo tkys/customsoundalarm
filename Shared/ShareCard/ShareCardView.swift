@@ -146,6 +146,8 @@ struct ShareCardView: View {
                 Text(dayText)
                     .font(.subheadline)
                     .foregroundStyle(Color.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
         }
     }
@@ -267,6 +269,17 @@ struct ShareCardView: View {
             Toggle("snooze", isOn: $session.snoozeEnabled)
                 .tint(ShareCardStyle.accent)
                 .accessibilityIdentifier("shareCard.snooze")
+
+            Button {
+                handOffToApp()
+            } label: {
+                Text("share_card_open_app")
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondary)
+            }
+            .buttonStyle(.plain)
+            .disabled(session.phase == .saving || session.phase == .created)
+            .accessibilityIdentifier("shareCard.openApp")
         }
     }
 
@@ -297,6 +310,19 @@ struct ShareCardView: View {
             Task { await create() }
         case .loading, .saving:
             break
+        }
+    }
+
+    private func handOffToApp() {
+        Task {
+            guard await session.handOffToApp() else { return }
+            openApp { success in
+                if success {
+                    closeOnce()
+                } else {
+                    openFailed = true
+                }
+            }
         }
     }
 
