@@ -228,7 +228,6 @@ final class ShareCardSession {
                 alarm: draft
             )
             AppGroup.appendShareCardInbox(item)
-            ShareCardAnalytics.enqueue(ShareCardAnalytics.alarmCreatedCoreEvent(draft))
             ShareCardAnalytics.enqueue(ShareCardAnalytics.alarmCreatedEvent(
                 secondsFromOpen: elapsedSeconds,
                 rangeMoved: rangeMoved,

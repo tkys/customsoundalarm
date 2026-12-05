@@ -98,6 +98,82 @@ struct ShareCardInboxIngestorTests {
     }
 
     @Test
+    func alarmCreatedIsReportedOncePerInboxItem() throws {
+        let soundID = UUID()
+        let entryID = UUID()
+        let fileName = "__share_card_once_\(UUID().uuidString).caf"
+        let source = try #require(
+            Bundle.main.url(forResource: "PresetMarimba", withExtension: "caf")
+        )
+        let destination = AppGroup.soundsDirectory.appendingPathComponent(fileName)
+        try FileManager.default.copyItem(at: source, to: destination)
+        defer {
+            if let sound = SoundStore.shared.sounds.first(where: { $0.id == soundID }) {
+                SoundStore.shared.remove(sound)
+            }
+            if let alarm = AlarmStore.shared.alarms.first(where: { $0.id == entryID }) {
+                AlarmStore.shared.remove(alarm)
+            }
+            try? FileManager.default.removeItem(at: destination)
+            var map = AlarmIDMaps.loadPrimary()
+            map.removeValue(forKey: entryID)
+            AlarmIDMaps.savePrimary(map)
+            var names = AppGroup.primarySoundNames
+            names.removeValue(forKey: entryID)
+            AppGroup.primarySoundNames = names
+            var signatures = AppGroup.primaryAlarmSignatures
+            signatures.removeValue(forKey: entryID)
+            AppGroup.primaryAlarmSignatures = signatures
+            var fireDates = AppGroup.primaryScheduledFireDates
+            fireDates.removeValue(forKey: entryID)
+            AppGroup.primaryScheduledFireDates = fireDates
+            var pending = AppGroup.pendingShareCardRescheduleEntryIDs
+            pending.remove(entryID)
+            AppGroup.pendingShareCardRescheduleEntryIDs = pending
+            AppGroup.shareCardInbox = []
+        }
+
+        AppGroup.shareCardInbox = []
+        AppGroup.appendShareCardInbox(ShareCardInboxItem(
+            id: UUID(),
+            createdAt: Date(),
+            entryID: entryID,
+            alarmKitID: UUID(),
+            sound: ShareCardPayload.sound(
+                id: soundID,
+                name: "Report once",
+                fileName: fileName,
+                thumbnailFileName: nil,
+                durationSeconds: 12,
+                lufsAtImport: nil,
+                gainDbAtImport: nil,
+                importKind: "audio"
+            ),
+            alarm: ShareCardAlarmDraft(
+                hour: 7,
+                minute: 0,
+                repeatWeekdays: [2, 4],
+                snoozeMinutes: 9,
+                label: "Once",
+                backupMinutes: nil
+            )
+        ))
+
+        var events: [AnalyticsEvent] = []
+        let capture: (AnalyticsEvent, Date?) -> Void = { event, _ in
+            events.append(event)
+        }
+        #expect(ShareCardInboxIngestor.ingest(capture: capture) == 1)
+        #expect(ShareCardInboxIngestor.ingest(capture: capture) == 0)
+
+        let created = events.filter {
+            $0.name == "alarm_created"
+                && ($0.properties["source"] as? String) == "share_card"
+        }
+        #expect(created.count == 1)
+    }
+
+    @Test
     func anAlreadyFiredOneTimeAlarmIsAddedOff() throws {
         let soundID = UUID()
         let entryID = UUID()

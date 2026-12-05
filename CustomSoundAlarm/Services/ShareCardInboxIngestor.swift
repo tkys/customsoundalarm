@@ -48,7 +48,11 @@ enum ShareCardInboxIngestor {
     )
 
     @discardableResult
-    static func ingest() -> Int {
+    static func ingest(
+        capture: (AnalyticsEvent, Date?) -> Void = { event, timestamp in
+            AnalyticsService.shared.capture(event, timestamp: timestamp)
+        }
+    ) -> Int {
         let items = AppGroup.shareCardInbox
         guard !items.isEmpty else { return 0 }
         var processed = Set<UUID>()
@@ -83,11 +87,16 @@ enum ShareCardInboxIngestor {
             if decision == .addDisabled {
                 recordAlreadyFired(
                     entry: plannedEntry,
-                    createdAt: item.createdAt
+                    createdAt: item.createdAt,
+                    capture: capture
                 )
-                AnalyticsService.shared.capture(.shareCardIngested(
-                    delayBucket: ShareCardInboxLogic.delayBucket(from: item.createdAt)
-                ))
+                capture(
+                    .shareCardIngested(
+                        delayBucket: ShareCardInboxLogic.delayBucket(from: item.createdAt)
+                    ),
+                    nil
+                )
+                reportAlarmCreated(entry: plannedEntry, capture: capture)
                 processed.insert(item.id)
                 logger.info("Ingested an already-fired share card alarm as off: \(entry.timeString)")
                 continue
@@ -97,9 +106,13 @@ enum ShareCardInboxIngestor {
                 // 停止 Intent の無い登録を残さない。対応表・署名も入れず、
                 // このあとの通常の同期で DismissAlarmIntent 付きに作り直す。
                 try? AlarmManager.shared.cancel(id: item.alarmKitID)
-                AnalyticsService.shared.capture(.shareCardIngested(
-                    delayBucket: ShareCardInboxLogic.delayBucket(from: item.createdAt)
-                ))
+                capture(
+                    .shareCardIngested(
+                        delayBucket: ShareCardInboxLogic.delayBucket(from: item.createdAt)
+                    ),
+                    nil
+                )
+                reportAlarmCreated(entry: plannedEntry, capture: capture)
                 processed.insert(item.id)
                 logger.info("Scheduled share card alarm will be rebuilt: \(entry.timeString)")
                 continue
@@ -135,11 +148,15 @@ enum ShareCardInboxIngestor {
             pending.insert(entry.id)
             AppGroup.pendingShareCardRescheduleEntryIDs = pending
 
-            AnalyticsService.shared.capture(.shareCardIngested(
-                delayBucket: ShareCardInboxLogic.delayBucket(
-                    from: item.createdAt
-                )
-            ))
+            capture(
+                .shareCardIngested(
+                    delayBucket: ShareCardInboxLogic.delayBucket(
+                        from: item.createdAt
+                    )
+                ),
+                nil
+            )
+            reportAlarmCreated(entry: plannedEntry, capture: capture)
 
             processed.insert(item.id)
             logger.info("Ingested share card alarm: \(entry.timeString)")
@@ -152,7 +169,8 @@ enum ShareCardInboxIngestor {
     /// 鳴ったあとの1回きりを、既存の遡及計測に乗せる（#393 レビュー）。
     private static func recordAlreadyFired(
         entry: AlarmEntry,
-        createdAt: Date
+        createdAt: Date,
+        capture: (AnalyticsEvent, Date?) -> Void
     ) {
         guard let planned = entry.nextFireDate(from: createdAt) else { return }
         var dates = AppGroup.primaryScheduledFireDates
@@ -164,7 +182,7 @@ enum ShareCardInboxIngestor {
             occurrence: planned
         )
         guard shouldReport else { return }
-        AnalyticsService.shared.capture(
+        capture(
             .alarmFired(
                 wasAppForeground: false,
                 hour: entry.hour,
@@ -173,7 +191,28 @@ enum ShareCardInboxIngestor {
                 soundMode: .single,
                 context: AlarmHistoryLogic.context(for: entry)
             ),
-            timestamp: planned
+            planned
+        )
+    }
+
+    /// カードで作ったアラームを、どの判断でも1回だけ記録する（#393 再レビュー）。
+    private static func reportAlarmCreated(
+        entry: AlarmEntry,
+        capture: (AnalyticsEvent, Date?) -> Void
+    ) {
+        capture(
+            .alarmCreated(
+                hasCustomSound: true,
+                isRepeating: !entry.repeatWeekdays.isEmpty,
+                snoozeMinutes: entry.snoozeMinutes,
+                backupMinutes: entry.backupMinutes ?? 0,
+                soundMode: .single,
+                fadeIn: .off,
+                timeSuggestionUsed: false,
+                carriedOver: true,
+                source: .shareCard
+            ),
+            nil
         )
     }
 }

@@ -12,7 +12,7 @@
 
 | イベント名 | プロパティ（型） | 送るタイミング | 答えたい問い | App closed? | 追加版 |
 | --- | --- | --- | --- | --- | --- |
-| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick/stack_offer/stack_menu/share_card・任意）, `batch_id` string（任意）, `batch_index` int（任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率・連続アラーム | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4、`source=stack_offer`/`batch_id`/`batch_index` は1.8.6、`source=stack_menu` は1.8.7） |
+| `alarm_created` | `has_custom_sound` bool, `is_repeating` bool, `snooze_minutes` int, `backup_minutes` int（オフは0）, `sound_mode` string（single/playlist_order/playlist_shuffle/playlist_random）, `fade_in` string（off/5/15/30）, `time_suggestion_used` bool, `carried_over` bool, `source` string（empty_quick/stack_offer/stack_menu/share_card・任意。`share_card` はカードで作成し、本体の取り込み時に送信）, `batch_id` string（任意）, `batch_index` int（任意）, `hours_until` int（任意） | アラーム新規作成時 | 作成行動・寝過ごし防止・プレイリストの利用率・連続アラーム | アプリ動作中のみ | 既存（`sound_mode` は1.8.2、`time_suggestion_used`/`carried_over` は1.8.3、`source` は1.8.4、`source=stack_offer`/`batch_id`/`batch_index` は1.8.6、`source=stack_menu` は1.8.7） |
 | `stack_offer_shown` | `interval` int（分）, `count` int | 2本目の保存直後に連続アラームの提案を出した | 提案の到達と間隔 | アプリ動作中のみ | 1.8.6 |
 | `stack_offer_accepted` | `interval` int（分）, `count` int | 連続アラームの提案を押して足した | 提案からの作成率 | アプリ動作中のみ | 1.8.6 |
 | `stack_offer_undone` | `interval` int（分）, `count` int | 足した連続アラームを取り消した | 取り消し率 | アプリ動作中のみ | 1.8.6 |

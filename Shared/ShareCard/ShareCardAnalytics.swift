@@ -56,29 +56,6 @@ enum ShareCardAnalytics {
         )
     }
 
-    /// 通常の alarm_created も、カードで作ったことを source=share_card で残す。
-    static func alarmCreatedCoreEvent(_ draft: ShareCardAlarmDraft) -> PendingAlarmEvent {
-        PendingAlarmEvent(
-            name: "alarm_created",
-            properties: [
-                "sound_mode": "single",
-                "fade_in": "off",
-                "source": "share_card"
-            ],
-            intProperties: [
-                "snooze_minutes": draft.snoozeMinutes,
-                "backup_minutes": draft.backupMinutes ?? 0
-            ],
-            boolProperties: [
-                "has_custom_sound": true,
-                "is_repeating": !draft.repeatWeekdays.isEmpty,
-                "time_suggestion_used": false,
-                "carried_over": true
-            ],
-            timestamp: Date()
-        )
-    }
-
     static func enqueue(_ event: PendingAlarmEvent) {
         AlarmEventBuffer.enqueue(event)
     }
