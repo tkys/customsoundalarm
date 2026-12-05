@@ -252,10 +252,16 @@ struct LibraryView: View {
         _ sound: AlarmSound,
         source: SoundImportSource
     ) {
-        shareLanding.addAlarmSound = sound
+        let decision = SoundImportLandingLogic.decide(
+            isInsideEditor: false,
+            hasQueuedShare: false
+        )
+        if decision.action == .addAlarm {
+            shareLanding.addAlarmSound = sound
+        }
         AnalyticsService.shared.capture(.soundImportLanded(
             source: source,
-            destination: .addAlarm
+            destination: decision.destination
         ))
     }
 

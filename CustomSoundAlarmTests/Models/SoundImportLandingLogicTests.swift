@@ -6,22 +6,18 @@ import Foundation
 struct SoundImportLandingLogicTests {
 
     @Test
-    func withOrWithoutAlarmsTheAddScreenOpens() {
-        for count in [0, 1, 5] {
-            let decision = SoundImportLandingLogic.decide(
-                alarmCount: count,
-                isInsideEditor: false,
-                hasQueuedShare: false
-            )
-            #expect(decision.action == .addAlarm)
-            #expect(decision.destination == .addAlarm)
-        }
+    func theAddScreenOpens() {
+        let decision = SoundImportLandingLogic.decide(
+            isInsideEditor: false,
+            hasQueuedShare: false
+        )
+        #expect(decision.action == .addAlarm)
+        #expect(decision.destination == .addAlarm)
     }
 
     @Test
     func importingInsideTheEditorReturnsToTheEditor() {
         let decision = SoundImportLandingLogic.decide(
-            alarmCount: 3,
             isInsideEditor: true,
             hasQueuedShare: false
         )
@@ -32,7 +28,6 @@ struct SoundImportLandingLogicTests {
     @Test
     func queuedSharesGoToTheNextOneFirst() {
         let decision = SoundImportLandingLogic.decide(
-            alarmCount: 0,
             isInsideEditor: false,
             hasQueuedShare: true
         )

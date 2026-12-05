@@ -147,9 +147,10 @@ final class AddAlarmRedesignUITests: XCTestCase {
             playlist.waitForExistence(timeout: 10),
             "playlist should exist: \(app.debugDescription)"
         )
-        let playlistName = ["モーニング", "Morning mix"].first {
-            playlist.label.contains($0)
-        } ?? playlist.label
+        // 並び順に頼らず、押した行の識別子から名前を取る（#405）
+        let playlistName = playlist.identifier
+            .replacingOccurrences(of: "alarmSoundChoice.playlist.", with: "")
+        XCTAssertFalse(playlistName.isEmpty, app.debugDescription)
         playlist.tap()
 
         XCTAssertTrue(soundRow.waitForExistence(timeout: 10), "should return to add screen")
@@ -164,7 +165,10 @@ final class AddAlarmRedesignUITests: XCTestCase {
         standard.tap()
         let sound = app.buttons["library.preset.PresetMarimba.caf"]
         XCTAssertTrue(sound.waitForExistence(timeout: 10))
+        // 行の読み上げには長さも入るので、名前の部分だけを見る（#405）
         let soundName = sound.label
+            .split(whereSeparator: { $0 == "、" || $0 == "," })
+            .first.map(String.init) ?? sound.label
         sound.tap()
         closeStandardSoundsSheet()
 
