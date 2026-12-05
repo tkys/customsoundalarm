@@ -56,6 +56,7 @@ struct SoundImagePickerSheet: View {
                 }
             }
         }
+        .presentationDetents([.medium, .large])
         .onChange(of: selectedItem) { _, item in
             guard let item else { return }
             Task { await applyPhoto(item) }

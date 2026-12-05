@@ -117,7 +117,6 @@ struct LibraryView: View {
             .navigationTitle(String(localized: "library_title"))
             .sheet(item: $changingImageSound) { sound in
                 SoundImagePickerSheet(soundID: sound.id)
-                    .presentationDetents([.medium, .large])
             }
             .task {
                 #if DEBUG

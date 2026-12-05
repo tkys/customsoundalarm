@@ -31,7 +31,7 @@ final class SoundThumbnailStore {
     }
 
     /// 1.8.9 までアプリの Library/Thumbnails に置いていた画像（移し替え元）。
-    private var legacyThumbnailsDirectory: URL {
+    var legacyThumbnailsDirectory: URL {
         let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first!
         return library.appendingPathComponent("Thumbnails", isDirectory: true)
     }
@@ -41,6 +41,13 @@ final class SoundThumbnailStore {
     }
 
     private init() {}
+
+    #if DEBUG
+    /// テスト用: 移し替えの記録を消す。
+    static func resetMigrationForTesting() {
+        AppGroup.userDefaults.removeObject(forKey: Migration.key)
+    }
+    #endif
 
     /// 既存のサムネイルを App Group の共有フォルダへ一度だけ移す（#391）。
     func migrateToAppGroupIfNeeded() {
@@ -81,7 +88,11 @@ final class SoundThumbnailStore {
         if let cached = cache.object(forKey: fileName as NSString) {
             return cached
         }
-        let url = thumbnailsDirectory.appendingPathComponent(fileName)
+        var url = thumbnailsDirectory.appendingPathComponent(fileName)
+        if !FileManager.default.fileExists(atPath: url.path) {
+            // 移し替えがまだでも、更新直後に空に見えないよう旧フォルダも見る（#391 レビュー）
+            url = legacyThumbnailsDirectory.appendingPathComponent(fileName)
+        }
         guard let image = UIImage(contentsOfFile: url.path) else { return nil }
         cache.setObject(image, forKey: fileName as NSString)
         return image

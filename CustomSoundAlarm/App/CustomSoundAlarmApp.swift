@@ -10,6 +10,8 @@ struct CustomSoundAlarmApp: App {
         // タブの選択中だけはブランドのオレンジ（図形・装飾・#174）。
         // 文字・押せるアイコンは RootTabView の .tint(Color.actionText) を使う。
         UITabBar.appearance().tintColor = UIColor(named: "AccentColor") ?? .systemOrange
+        // 画面が出る前に、既存のサムネイルを App Group へ移す（#391 レビュー）。
+        SoundThumbnailStore.shared.migrateToAppGroupIfNeeded()
         // 入力中だけ出る iOS 標準の × ボタン（#386）。
         // SwiftUI の1行 TextField は UITextField なので、まとめて付く。
         UITextField.appearance().clearButtonMode = .whileEditing
@@ -21,8 +23,6 @@ struct CustomSoundAlarmApp: App {
                 .task {
                     guard !hasLaunched else { return }
                     hasLaunched = true
-                    // 既存のサムネイルを App Group の共有フォルダへ（#391・1回だけ）
-                    SoundThumbnailStore.shared.migrateToAppGroupIfNeeded()
 
 #if DEBUG
                     if AppGroup.isUITestClearAlarms {

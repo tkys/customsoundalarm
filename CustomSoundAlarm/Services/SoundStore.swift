@@ -117,10 +117,17 @@ final class SoundStore {
         save()
     }
 
-    /// 画像を差し替える（#391）。サムネイルのファイルは消さない（候補として残す）。
+    /// 画像を差し替える（#391）。
+    /// 前の画像が候補でなければ（写真から選んだものなど）、ファイルを消す（#391 レビュー）。
     func updateThumbnail(soundID: UUID, fileName: String) {
         guard let index = sounds.firstIndex(where: { $0.id == soundID }) else { return }
+        let previous = sounds[index].thumbnailFileName
         sounds[index].thumbnailFileName = fileName
+        if let previous,
+           previous != fileName,
+           !(sounds[index].thumbnailCandidateFileNames ?? []).contains(previous) {
+            SoundThumbnailStore.shared.delete(fileName: previous)
+        }
         save()
     }
 

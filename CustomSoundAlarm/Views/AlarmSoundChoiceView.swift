@@ -73,7 +73,6 @@ struct AlarmSoundChoiceView: View {
         .warmListBackground()
         .sheet(item: $changingImageSound) { sound in
             SoundImagePickerSheet(soundID: sound.id)
-                .presentationDetents([.medium, .large])
         }
         .musicLibraryImport(musicLibrary)
         .navigationTitle(String(localized: "sound"))
