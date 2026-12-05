@@ -10,6 +10,8 @@ struct CustomSoundAlarmApp: App {
         // タブの選択中だけはブランドのオレンジ（図形・装飾・#174）。
         // 文字・押せるアイコンは RootTabView の .tint(Color.actionText) を使う。
         UITabBar.appearance().tintColor = UIColor(named: "AccentColor") ?? .systemOrange
+        // 画面が出る前に、既存のサムネイルを App Group へ移す（#391 レビュー）。
+        SoundThumbnailStore.shared.migrateToAppGroupIfNeeded()
         // 入力中だけ出る iOS 標準の × ボタン（#386）。
         // SwiftUI の1行 TextField は UITextField なので、まとめて付く。
         UITextField.appearance().clearButtonMode = .whileEditing
@@ -351,6 +353,61 @@ struct CustomSoundAlarmApp: App {
                     }
                     if AppGroup.isUITestOpenLibrary {
                         AppGroup.hasCompletedOnboarding = true
+                    }
+                    // UIテスト・スクショ用: 画像の候補がある音（#391）
+                    if AppGroup.isUITestSeedThumbnailCandidates {
+                        AppGroup.hasCompletedOnboarding = true
+                        AlarmStore.shared.resetForUITest()
+                        PlaylistStore.shared.resetForUITest()
+                        AppGroup.dismissedPresetFileNames = []
+                        SoundStore.shared.resetForUITest()
+                        SoundStore.shared.resetPresetNamesForUITest()
+
+                        let fileName = "ThumbnailSeed.caf"
+                        let url = AudioConverter.shared.soundsDirectory
+                            .appendingPathComponent(fileName)
+                        try? FileManager.default.removeItem(at: url)
+                        if let source = Bundle.main.url(
+                            forResource: "PresetBell",
+                            withExtension: "caf"
+                        ) {
+                            try? FileManager.default.copyItem(at: source, to: url)
+                        }
+
+                        let colors: [UIColor] = [
+                            .systemIndigo, .systemTeal, .systemPink, .systemOrange,
+                            .systemGreen, .systemBlue, .systemPurple, .systemRed
+                        ]
+                        var candidates: [String] = []
+                        for (index, color) in colors.enumerated() {
+                            let image = UIGraphicsImageRenderer(
+                                size: CGSize(width: 300, height: 300)
+                            ).image { context in
+                                context.cgContext.setFillColor(color.cgColor)
+                                context.cgContext.fill(CGRect(x: 0, y: 0, width: 300, height: 300))
+                                let text = "\(index + 1)" as NSString
+                                text.draw(
+                                    at: CGPoint(x: 130, y: 120),
+                                    withAttributes: [
+                                        .font: UIFont.systemFont(ofSize: 48, weight: .bold),
+                                        .foregroundColor: UIColor.white
+                                    ]
+                                )
+                            }
+                            if let cgImage = image.cgImage,
+                               let name = SoundThumbnailStore.shared.save(cgImage) {
+                                candidates.append(name)
+                            }
+                        }
+                        let japanese = Locale.current.language.languageCode?.identifier == "ja"
+                        SoundStore.shared.add(AlarmSound(
+                            name: japanese ? "サムネイルのテスト" : "Thumbnail Test",
+                            fileName: fileName,
+                            isPreset: false,
+                            thumbnailFileName: candidates.count > 2 ? candidates[2] : nil,
+                            thumbnailCandidateFileNames: candidates,
+                            importKind: "video"
+                        ))
                     }
                     // UIテスト・スクショ用: 音の1行（#387）を20個ぶんで見る
                     if AppGroup.isUITestSeedManySounds {

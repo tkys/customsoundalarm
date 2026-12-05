@@ -22,6 +22,8 @@ struct AlarmSoundChoiceView: View {
     @State private var returnsAfterImport = false
     /// 取り込みで保存した音（#357）。無音を直す画面では、これを選んだ扱いにする。
     @State private var importedSound: AlarmSound?
+    /// 画像を変えるシート（#391）
+    @State private var changingImageSound: AlarmSound?
 
     private var importedCount: Int {
         SoundPickerLogic.mySounds(in: soundStore.sounds).count
@@ -61,11 +63,17 @@ struct AlarmSoundChoiceView: View {
                         source: source,
                         destination: .addAlarm
                     ))
+                },
+                onChangeImage: { sound in
+                    changingImageSound = sound
                 }
             )
         }
         .accessibilityIdentifier("alarmSoundChoice.root")
         .warmListBackground()
+        .sheet(item: $changingImageSound) { sound in
+            SoundImagePickerSheet(soundID: sound.id)
+        }
         .musicLibraryImport(musicLibrary)
         .navigationTitle(String(localized: "sound"))
         .navigationBarTitleDisplayMode(.inline)

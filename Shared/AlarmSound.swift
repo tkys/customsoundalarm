@@ -19,6 +19,11 @@ struct AlarmSound: Identifiable, Codable, Hashable, Sendable {
     /// nil = サムネイルなし（プリセットは固定アイコン、素の音声は波形で代替表示）。
     /// Optional は #17 罠1（既存データの欠落キー）対策。decodeIfPresent になり安全。
     var thumbnailFileName: String?
+    /// 取り込み時に残した画像の候補（App Group の Thumbnails 配下・#391）。
+    /// 動画は切り取った範囲のコマ、音声は埋め込みアートワーク。既存データは nil。
+    var thumbnailCandidateFileNames: [String]?
+    /// 取り込みの種類（"video" / "audio" / "music"）。画像変更の計測用（#391）。
+    var importKind: String?
     /// 取り込み時（ゲイン適用前）の LUFS。診断用（#255）。
     var lufsAtImport: Double?
     /// 取り込み時に適用したゲイン dB。診断用（#255）。
@@ -39,6 +44,8 @@ struct AlarmSound: Identifiable, Codable, Hashable, Sendable {
         isPreset: Bool = false,
         durationSeconds: Double? = nil,
         thumbnailFileName: String? = nil,
+        thumbnailCandidateFileNames: [String]? = nil,
+        importKind: String? = nil,
         lufsAtImport: Double? = nil,
         gainDbAtImport: Double? = nil,
         contentKind: SoundContentKind? = nil,
@@ -53,6 +60,8 @@ struct AlarmSound: Identifiable, Codable, Hashable, Sendable {
         self.isPreset = isPreset
         self.durationSeconds = durationSeconds
         self.thumbnailFileName = thumbnailFileName
+        self.thumbnailCandidateFileNames = thumbnailCandidateFileNames
+        self.importKind = importKind
         self.lufsAtImport = lufsAtImport
         self.gainDbAtImport = gainDbAtImport
         self.contentKind = contentKind

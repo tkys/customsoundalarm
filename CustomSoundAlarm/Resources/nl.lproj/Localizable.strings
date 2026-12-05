@@ -45,6 +45,7 @@
 
 /* SoundPickerView */
 "rename" = "Wijzig naam";
+"change_image" = "Afbeelding wijzigen";
 "sound_name_placeholder" = "Naam van geluid";
 "presets" = "Klaar voor gebruik";
 "imported_sounds" = "Mijn geluiden";

@@ -45,6 +45,7 @@
 
 /* SoundPickerView */
 "rename" = "Yeniden Adlandır";
+"change_image" = "Resmi değiştir";
 "sound_name_placeholder" = "Ses Adı";
 "presets" = "Hazır Sesler";
 "imported_sounds" = "Seslerim";

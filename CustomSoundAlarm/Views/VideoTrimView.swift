@@ -39,6 +39,7 @@ struct VideoImportFlow: View {
         let result: ConversionResult
         let cafName: String
         let thumbnailFileName: String?
+        let thumbnailCandidateFileNames: [String]
         let audioURL: URL
     }
     @State private var showingPhotoPicker = false
@@ -521,19 +522,32 @@ struct VideoImportFlow: View {
         }
     }
 
-    /// 元動画からサムネイルを生成して保存し、ファイル名を返す（#86）。
-    /// 失敗（映像なし等）は nil（プリセット/波形の代替表示にフォールバック）
-    private static func generateThumbnail(
+    /// 切り取った範囲から候補のコマを作り、明暗の差が最大の1枚を今の画像にする（#391）。
+    private static func makeSoundImages(
         videoURL: URL,
+        start: Double,
+        end: Double,
+        duration: Double,
         endCardStart: Double?
-    ) async -> String? {
-        guard let frame = await SoundThumbnailStore.shared.bestVideoFrame(
+    ) async -> (thumbnail: String?, candidates: [String]) {
+        let frames = await SoundThumbnailStore.shared.candidateFrames(
             from: videoURL,
+            start: start,
+            end: end,
+            duration: duration,
             endCardStart: endCardStart
-        ) else {
-            return nil
+        )
+        var saved: [(image: CGImage, name: String)] = []
+        for frame in frames {
+            if let name = SoundThumbnailStore.shared.save(frame) {
+                saved.append((frame, name))
+            }
         }
-        return SoundThumbnailStore.shared.save(frame)
+        guard !saved.isEmpty else { return (nil, []) }
+        let best = SoundThumbnailStore.shared.bestFrameIndex(
+            in: saved.map(\.image)
+        ) ?? 0
+        return (saved[best].name, saved.map(\.name))
     }
 
     private func extractAndConvert(from url: URL) {
@@ -556,9 +570,12 @@ struct VideoImportFlow: View {
                 )
                 let cafName = result.fileName
 
-                // サムネイル: 元動画の12フレーム候補から輝度分散最大の1枚（#86）
-                let thumbnailFileName = await Self.generateThumbnail(
+                // サムネイル: 切り取った範囲の8コマから、明暗の差が最大の1枚（#86 / #391）
+                let images = await Self.makeSoundImages(
                     videoURL: url,
+                    start: startTime,
+                    end: endTime,
+                    duration: videoDuration,
                     endCardStart: endCardStart
                 )
 
@@ -579,7 +596,8 @@ struct VideoImportFlow: View {
                     pendingSilentSave = PendingVideoSave(
                         result: result,
                         cafName: cafName,
-                        thumbnailFileName: thumbnailFileName,
+                        thumbnailFileName: images.thumbnail,
+                        thumbnailCandidateFileNames: images.candidates,
                         audioURL: audioURL
                     )
                     silentCoversWholeFile = wholeFileSilent
@@ -590,7 +608,8 @@ struct VideoImportFlow: View {
                 await completeSave(
                     result: result,
                     cafName: cafName,
-                    thumbnailFileName: thumbnailFileName,
+                    thumbnailFileName: images.thumbnail,
+                    thumbnailCandidateFileNames: images.candidates,
                     audioURL: audioURL,
                     videoURL: url
                 )
@@ -607,6 +626,7 @@ struct VideoImportFlow: View {
         result: ConversionResult,
         cafName: String,
         thumbnailFileName: String?,
+        thumbnailCandidateFileNames: [String],
         audioURL: URL,
         videoURL: URL
     ) async {
@@ -619,6 +639,8 @@ struct VideoImportFlow: View {
                 : NameInputLogic.trimmed(soundName),
             fileName: cafName,
             thumbnailFileName: thumbnailFileName,
+            thumbnailCandidateFileNames: thumbnailCandidateFileNames,
+            importKind: "video",
             lufsAtImport: result.lufsBefore,
             gainDbAtImport: result.gainDb
         )
@@ -682,6 +704,7 @@ struct VideoImportFlow: View {
                     result: pending.result,
                     cafName: pending.cafName,
                     thumbnailFileName: pending.thumbnailFileName,
+                    thumbnailCandidateFileNames: pending.thumbnailCandidateFileNames,
                     audioURL: pending.audioURL,
                     videoURL: videoURL ?? pending.audioURL
                 )

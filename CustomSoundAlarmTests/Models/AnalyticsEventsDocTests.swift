@@ -14,6 +14,7 @@ struct AnalyticsEventsDocTests {
         "permission_banner_shown",
         "permission_banner_tapped",
         "sound_import_landed",
+        "sound_thumbnail_changed",
         "silent_sound_blocked",
         "alarm_fired",
         "alarm_stopped",

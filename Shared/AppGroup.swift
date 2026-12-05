@@ -408,6 +408,24 @@ enum AppGroup {
     #endif
     }
 
+    /// UIテスト・スクショ用: 画像を変更するシートを直接開く（DEBUGのみ・#391）。
+    static var isUITestOpenImageChange: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-open-image-change")
+    #else
+        false
+    #endif
+    }
+
+    /// UIテスト・スクショ用: 画像の候補がある音を1つ作る（DEBUGのみ・#391）。
+    static var isUITestSeedThumbnailCandidates: Bool {
+    #if DEBUG
+        CommandLine.arguments.contains("-uitest-seed-thumbnail-candidates")
+    #else
+        false
+    #endif
+    }
+
     /// UIテスト用: 朝のアラームを10本並べる（DEBUGのみ・#282）
     static var isUITestSeedMorningAlarms: Bool {
 #if DEBUG

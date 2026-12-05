@@ -24,6 +24,7 @@
 | `alarm_permission` | `status` string（authorized/denied/not_determined/request_failed/unknown） | 権限状態が変わったとき（永続化比較） | 許可率・拒否の影響 | アプリ動作中のみ | 既存 |
 | `permission_banner_shown` | `status` string（denied/not_determined） | アラーム一覧の許可バナーを出した | 拒否済みユーザーへの気づき | アプリ動作中のみ | 1.8.3 |
 | `permission_banner_tapped` | `status` string（denied/not_determined）, `step` string（sheet_shown/settings_opened・denied のみ）, `origin` string（list_banner/after_save） | 許可バナーのボタンを押した（`after_save` は保存後に自動で出したシート） | 許可への転換・入口別の効果 | アプリ動作中のみ | 1.8.3（`step` は1.8.3、`origin` は1.8.8） |
+| `sound_thumbnail_changed` | `source` string（frame/photo/artwork）, `sound_kind` string（video/audio/music） | 音の画像を変えた | 自動の1枚をどれくらいの人が変えるか | アプリ動作中のみ | 1.8.9 |
 | `sound_import_landed` | `source` string（share/video/audio/music_library）, `destination` string（add_alarm/library） | 取り込みを保存したあとの着地先 | 取り込み後の導線 | アプリ動作中のみ | 1.8.3（`sound_import_landed` は1.8.9） |
 | `silent_sound_blocked` | `level` string（silent/very_quiet）, `source` string（video/audio/share/existing/music_library）, `action` string（reselect/other_sound/use_anyway/fixed_existing） | 無音・ほぼ無音で保存を止めた／既存アラームを直した | 無音の取り込み | アプリ動作中のみ | 1.8.4（`source=music_library` は1.8.4） |
 | `alarm_fired` | `was_app_foreground` bool, `hour` int, `is_repeating` bool, `detection` string（observer/reconcile/stopped）, `sound_mode` string | アラーム発火検知 | 実際に鳴ったか・プレイリストで鳴ったか・止めた記録から補った分 | アプリ動作中／起動時にも補完／停止時に補完 | 既存（`sound_mode` は1.8.2、`detection=stopped` と時刻は1.8.4） |

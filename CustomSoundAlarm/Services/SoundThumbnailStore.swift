@@ -21,15 +21,65 @@ final class SoundThumbnailStore {
     /// メモリキャッシュ（一覧のスクロールで毎回ディスクを読まない）
     private let cache = NSCache<NSString, UIImage>()
 
-    /// サムネイルの保存ディレクトリ
+    /// サムネイルと候補の保存ディレクトリ（App Group の共有フォルダ・#391）。
+    /// スヌーズ中の表示（#390）からも同じ画像を使えるようにする。
     var thumbnailsDirectory: URL {
-        let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first!
-        let dir = library.appendingPathComponent("Thumbnails", isDirectory: true)
+        let dir = AppGroup.containerURL
+            .appendingPathComponent("Thumbnails", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
 
+    /// 1.8.9 までアプリの Library/Thumbnails に置いていた画像（移し替え元）。
+    var legacyThumbnailsDirectory: URL {
+        let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first!
+        return library.appendingPathComponent("Thumbnails", isDirectory: true)
+    }
+
+    private enum Migration {
+        static let key = "sound_thumbnails_moved_to_app_group_v1"
+    }
+
     private init() {}
+
+    #if DEBUG
+    /// テスト用: 移し替えの記録を消す。
+    static func resetMigrationForTesting() {
+        AppGroup.userDefaults.removeObject(forKey: Migration.key)
+    }
+    #endif
+
+    /// 既存のサムネイルを App Group の共有フォルダへ一度だけ移す（#391）。
+    func migrateToAppGroupIfNeeded() {
+        let defaults = AppGroup.userDefaults
+        guard !defaults.bool(forKey: Migration.key) else { return }
+
+        let source = legacyThumbnailsDirectory
+        let destination = thumbnailsDirectory
+        var succeeded = true
+        if FileManager.default.fileExists(atPath: source.path) {
+            let files = (try? FileManager.default.contentsOfDirectory(
+                at: source,
+                includingPropertiesForKeys: nil
+            )) ?? []
+            for file in files {
+                let target = destination.appendingPathComponent(file.lastPathComponent)
+                if FileManager.default.fileExists(atPath: target.path) { continue }
+                do {
+                    try FileManager.default.copyItem(at: file, to: target)
+                } catch {
+                    succeeded = false
+                }
+            }
+            if succeeded {
+                try? FileManager.default.removeItem(at: source)
+            }
+        }
+        // 失敗したら次の起動でもう一度試す（移し替えは成功するまで1回ずつ）
+        if succeeded {
+            defaults.set(true, forKey: Migration.key)
+        }
+    }
 
     // MARK: - 読み書き
 
@@ -38,7 +88,11 @@ final class SoundThumbnailStore {
         if let cached = cache.object(forKey: fileName as NSString) {
             return cached
         }
-        let url = thumbnailsDirectory.appendingPathComponent(fileName)
+        var url = thumbnailsDirectory.appendingPathComponent(fileName)
+        if !FileManager.default.fileExists(atPath: url.path) {
+            // 移し替えがまだでも、更新直後に空に見えないよう旧フォルダも見る（#391 レビュー）
+            url = legacyThumbnailsDirectory.appendingPathComponent(fileName)
+        }
         guard let image = UIImage(contentsOfFile: url.path) else { return nil }
         cache.setObject(image, forKey: fileName as NSString)
         return image
@@ -62,6 +116,20 @@ final class SoundThumbnailStore {
             logger.error("Failed to write thumbnail: \(error.localizedDescription)")
             return nil
         }
+    }
+
+    /// 画像を中央で正方形に切り抜いて保存する（#391）。
+    @discardableResult
+    func saveSquare(_ image: CGImage) -> String? {
+        let side = min(image.width, image.height)
+        guard side > 0,
+              let cropped = image.cropping(to: CGRect(
+                  x: (image.width - side) / 2,
+                  y: (image.height - side) / 2,
+                  width: side,
+                  height: side
+              )) else { return nil }
+        return save(cropped)
     }
 
     /// サムネイルファイルを削除（音源削除時に呼ぶ）
@@ -126,6 +194,51 @@ final class SoundThumbnailStore {
         let variances = frames.map { SoundThumbnailLogic.variance(samples: Self.luminanceSamples(of: $0)) }
         guard let best = SoundThumbnailLogic.bestFrameIndex(variances: variances) else { return nil }
         return frames[best]
+    }
+
+    /// 切り取った範囲から、候補のコマを `count` 枚生成する（#391）。
+    /// 範囲が2秒未満なら動画全体。締めの画面があればその手前まで。
+    func candidateFrames(
+        from videoURL: URL,
+        start: Double,
+        end: Double,
+        duration: Double,
+        endCardStart: Double?,
+        count: Int = 8
+    ) async -> [CGImage] {
+        let asset = AVURLAsset(url: videoURL)
+        guard let videoTracks = try? await asset.loadTracks(withMediaType: .video),
+              !videoTracks.isEmpty else {
+            return []
+        }
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 300, height: 300)
+
+        let times = SoundThumbnailLogic.candidateTimes(
+            start: start,
+            end: end,
+            duration: duration,
+            endCardStart: endCardStart,
+            count: count
+        )
+        var frames: [CGImage] = []
+        for seconds in times {
+            if Task.isCancelled { return [] }
+            let time = CMTime(seconds: seconds, preferredTimescale: 600)
+            if let frame = try? await generator.image(at: time).image {
+                frames.append(frame)
+            }
+        }
+        return frames
+    }
+
+    /// 候補のコマのうち、明暗の差が最大の index（#86 の選び方）。
+    func bestFrameIndex(in images: [CGImage]) -> Int? {
+        let variances = images.map {
+            SoundThumbnailLogic.variance(samples: Self.luminanceSamples(of: $0))
+        }
+        return SoundThumbnailLogic.bestFrameIndex(variances: variances)
     }
 
     /// 動画の末尾の締めの画面（暗い一色のコマ列）の開始秒（#392）。

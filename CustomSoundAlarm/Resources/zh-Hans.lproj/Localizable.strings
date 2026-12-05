@@ -45,6 +45,7 @@
 
 /* SoundPickerView */
 "rename" = "重命名";
+"change_image" = "更换图片";
 "sound_name_placeholder" = "声音名称";
 "presets" = "即用";
 "imported_sounds" = "我的声音";
