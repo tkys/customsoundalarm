@@ -30,6 +30,7 @@ final class AudioConverter {
 
     /// 指定URLの音声ファイルをCAFに変換してLibrary/Soundsに保存
     /// - Parameters:
+    ///   - destinationDirectory: 出力先。nil ならアプリの Library/Sounds。共有カードは App Group を渡す。
     ///   - sourceURL: 元の音声ファイル（MP3, AAC, WAV, M4A等）
     ///   - outputName: 出力ファイル名（拡張子なし）
     ///   - startTime: 切り出し開始時間（秒）。nil で先頭から
@@ -42,10 +43,12 @@ final class AudioConverter {
         from sourceURL: URL,
         outputName: String,
         startTime: Double? = nil,
-        endTime: Double? = nil
+        endTime: Double? = nil,
+        destinationDirectory: URL? = nil
     ) async throws -> ConversionResult {
         let fileName = "\(outputName).caf"
-        let outputURL = soundsDirectory.appendingPathComponent(fileName)
+        let outputURL = (destinationDirectory ?? soundsDirectory)
+            .appendingPathComponent(fileName)
 
         // 既に存在する場合は上書き
         try? FileManager.default.removeItem(at: outputURL)
@@ -192,21 +195,46 @@ final class AudioConverter {
         )
     }
 
-    /// Library/Soundsにあるサウンドファイル一覧
-    func listSavedSounds() -> [String] {
-        let contents = (try? FileManager.default.contentsOfDirectory(
-            at: soundsDirectory,
-            includingPropertiesForKeys: nil
-        )) ?? []
-        return contents
-            .filter { $0.pathExtension == "caf" }
-            .map { $0.lastPathComponent }
+    /// ファイル名から、アプリの Library/Sounds か App Group の Library/Sounds を探す（#393）。
+    func resolveSoundURL(fileName: String) -> URL? {
+        guard !fileName.isEmpty else { return nil }
+        let appURL = soundsDirectory.appendingPathComponent(fileName)
+        if FileManager.default.fileExists(atPath: appURL.path) {
+            return appURL
+        }
+        let sharedURL = AppGroup.soundsDirectory.appendingPathComponent(fileName)
+        if FileManager.default.fileExists(atPath: sharedURL.path) {
+            return sharedURL
+        }
+        return nil
     }
 
-    /// サウンドファイルを削除
+    /// Library/Soundsにあるサウンドファイル一覧（アプリと共有の両方）
+    func listSavedSounds() -> [String] {
+        let directories = [soundsDirectory, AppGroup.soundsDirectory]
+        var names = Set<String>()
+        for directory in directories {
+            let contents = (try? FileManager.default.contentsOfDirectory(
+                at: directory,
+                includingPropertiesForKeys: nil
+            )) ?? []
+            names.formUnion(contents.filter { $0.pathExtension == "caf" }.map(\.lastPathComponent))
+        }
+        return names.sorted()
+    }
+
+    /// サウンドファイルを削除（アプリと共有の両方を試す）
     func deleteSound(fileName: String) throws {
-        let url = soundsDirectory.appendingPathComponent(fileName)
-        try FileManager.default.removeItem(at: url)
+        let directories = [soundsDirectory, AppGroup.soundsDirectory]
+        var removed = false
+        for directory in directories {
+            let url = directory.appendingPathComponent(fileName)
+            if FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.removeItem(at: url)
+                removed = true
+            }
+        }
+        guard removed else { throw CocoaError(.fileNoSuchFile) }
         logger.info("Deleted sound: \(fileName)")
     }
 
@@ -309,9 +337,8 @@ final class AudioConverter {
     /// 起動のたびに全ファイルを読まないよう、追加時計測と欠損分の一度きり補完のみで使う。
     func measureDurationSeconds(fileName: String) -> Double? {
         let sourceURL: URL
-        let importedURL = soundsDirectory.appendingPathComponent(fileName)
-        if FileManager.default.fileExists(atPath: importedURL.path) {
-            sourceURL = importedURL
+        if let resolved = resolveSoundURL(fileName: fileName) {
+            sourceURL = resolved
         } else {
             // プリセットはアプリバンドル内にある（#160 プレイリストの合計時間）
             let base = fileName.replacingOccurrences(of: ".caf", with: "")

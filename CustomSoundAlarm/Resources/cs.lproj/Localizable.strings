@@ -424,3 +424,16 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "Nastavit jako budík";
+"share_card_details" = "Další možnosti";
+"share_card_later" = "Později";
+"share_card_done" = "Hotovo";
+"share_card_retry" = "Zkusit znovu";
+"share_card_range" = "Rozsah přehrávání";
+"share_card_day_today_fmt" = "Dnes (%@)";
+"share_card_day_tomorrow_fmt" = "Zítra (%@)";
+"share_card_ring_tomorrow_fmt" = "Zazvoní zítra v %@";
+"share_card_load_failed" = "Zvuk se nepodařilo načíst.";
+"share_card_save_failed" = "Budík se nepodařilo uložit.";
+"share_card_play" = "Přehrát";
+"share_card_pause" = "Pozastavit";

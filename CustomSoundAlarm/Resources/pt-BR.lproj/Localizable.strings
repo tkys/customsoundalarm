@@ -424,3 +424,16 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "Definir como alarme";
+"share_card_details" = "Mais opções";
+"share_card_later" = "Depois";
+"share_card_done" = "Concluído";
+"share_card_retry" = "Tentar novamente";
+"share_card_range" = "Intervalo de reprodução";
+"share_card_day_today_fmt" = "Hoje (%@)";
+"share_card_day_tomorrow_fmt" = "Amanhã (%@)";
+"share_card_ring_tomorrow_fmt" = "Toca amanhã às %@";
+"share_card_load_failed" = "Não foi possível carregar o som.";
+"share_card_save_failed" = "Não foi possível salvar o alarme.";
+"share_card_play" = "Reproduzir";
+"share_card_pause" = "Pausar";

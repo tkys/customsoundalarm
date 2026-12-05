@@ -1006,8 +1006,7 @@ final class AlarmScheduler {
         if Bundle.main.url(forResource: base, withExtension: "caf") != nil {
             return true
         }
-        let url = AudioConverter.shared.soundsDirectory.appendingPathComponent(fileName)
-        return FileManager.default.fileExists(atPath: url.path)
+        return AudioConverter.shared.resolveSoundURL(fileName: fileName) != nil
     }
 
     /// 再生する音の表示名（プレイリストならプレイリスト名）
@@ -1220,6 +1219,8 @@ final class AlarmScheduler {
             // 休みで外した曜日を補う .fixed も消さない（#197）
             .union(AlarmIDMaps.loadSkipCoverage().values.flatMap { $0.keys })
             .union(AppGroup.testAlarmRecords.map(\.id))
+            // 受け取り箱に入ったが、まだ本体が取り込んでいないカードのアラーム（#393）
+            .union(AppGroup.shareCardInbox.map(\.alarmKitID))
             .union(inFlightAlarmIDs)
     }
 
@@ -1234,7 +1235,8 @@ final class AlarmScheduler {
         guard let snapshots = try? manager.alarmSnapshots() else { return }
         let orphanIDs = UnmappedAlarmSweep.orphanIDs(
             snapshots: snapshots,
-            knownIDs: knownAlarmIDs
+            knownIDs: knownAlarmIDs,
+            inboxIDs: Set(AppGroup.shareCardInbox.map(\.alarmKitID))
         )
         guard !orphanIDs.isEmpty else { return }
         for id in orphanIDs {

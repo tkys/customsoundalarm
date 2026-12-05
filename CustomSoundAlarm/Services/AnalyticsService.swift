@@ -44,6 +44,7 @@ enum AlarmCreatedSource: String, Sendable, CaseIterable {
     case emptyQuick = "empty_quick"
     case stackOffer = "stack_offer"
     case stackMenu = "stack_menu"
+    case shareCard = "share_card"
 }
 
 /// 許可バナーの行動の段階（#239）
@@ -203,6 +204,9 @@ enum AnalyticsEvent: Sendable {
         source: ThumbnailChangeSource,
         soundKind: ThumbnailSoundKind
     )
+
+    /// 共有カードの受け取り箱を本体が取り込んだ（#393）
+    case shareCardIngested(delayBucket: String)
 
     /// 無音・ほぼ無音のため保存を止めた／選び直した（#256）
     case silentSoundBlocked(
@@ -522,6 +526,7 @@ enum AnalyticsEvent: Sendable {
         case .permissionBannerTapped: return "permission_banner_tapped"
         case .soundImportLanded: return "sound_import_landed"
         case .soundThumbnailChanged: return "sound_thumbnail_changed"
+        case .shareCardIngested: return "share_card_ingested"
         case .silentSoundBlocked: return "silent_sound_blocked"
         case .videoImportStarted: return "video_import_started"
         case .videoImportFailed: return "video_import_failed"
@@ -736,6 +741,8 @@ enum AnalyticsEvent: Sendable {
                 "source": source.rawValue,
                 "sound_kind": soundKind.rawValue
             ]
+        case let .shareCardIngested(delayBucket):
+            return ["delay_bucket": delayBucket]
         case let .silentSoundBlocked(level, source, action):
             return [
                 "level": level.rawValue,

@@ -424,3 +424,16 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "Alarm olarak ayarla";
+"share_card_details" = "Daha fazla seçenek";
+"share_card_later" = "Sonra";
+"share_card_done" = "Tamam";
+"share_card_retry" = "Yeniden dene";
+"share_card_range" = "Çalma aralığı";
+"share_card_day_today_fmt" = "Bugün (%@)";
+"share_card_day_tomorrow_fmt" = "Yarın (%@)";
+"share_card_ring_tomorrow_fmt" = "Yarın %@ saatinde çalar";
+"share_card_load_failed" = "Ses yüklenemedi.";
+"share_card_save_failed" = "Alarm kaydedilemedi.";
+"share_card_play" = "Çal";
+"share_card_pause" = "Duraklat";

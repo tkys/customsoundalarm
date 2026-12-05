@@ -10,15 +10,19 @@ struct AddAlarmRequest: Identifiable {
     let initialSound: AlarmSound?
     /// プレイリストを作った直後に、そのプレイリストを選んだ状態で開く（#324）
     let initialPlaylistID: UUID?
+    /// 共有カードから引き継ぐ時刻・曜日・スヌーズ（#393）
+    let initialShareCardDraft: ShareCardAlarmDraft?
 
     init(
         source: OnboardingSource?,
         initialSound: AlarmSound? = nil,
-        initialPlaylistID: UUID? = nil
+        initialPlaylistID: UUID? = nil,
+        initialShareCardDraft: ShareCardAlarmDraft? = nil
     ) {
         self.source = source
         self.initialSound = initialSound
         self.initialPlaylistID = initialPlaylistID
+        self.initialShareCardDraft = initialShareCardDraft
     }
 }
 
@@ -302,12 +306,14 @@ struct ContentView: View {
                 }
                 importedAddAlarmSoundFileName = nil
                 addScreenDidSave = false
+                shareLanding.shareCardStartedAt = nil
             }) { request in
                 AlarmDetailView(
                     mode: .add,
                     initialImport: request.source,
                     initialSound: request.initialSound,
                     initialPlaylistID: request.initialPlaylistID,
+                    initialShareCardDraft: request.initialShareCardDraft,
                     onClose: {
                         addScreenVisible = false
                         addAlarmRequest = nil
@@ -549,13 +555,11 @@ struct ContentView: View {
         }
         .onChange(of: shareLanding.addAlarmSound) { _, sound in
             guard let sound else { return }
-            Task {
-                try? await Task.sleep(for: .milliseconds(300))
-                importedAddAlarmSoundFileName = sound.fileName
-                addScreenDidSave = false
-                addScreenVisible = true
-                addAlarmRequest = AddAlarmRequest(source: nil, initialSound: sound)
-                shareLanding.addAlarmSound = nil
+            openAddAlarmFromShareLanding(sound)
+        }
+        .onAppear {
+            if let sound = shareLanding.addAlarmSound {
+                openAddAlarmFromShareLanding(sound)
             }
         }
     }
@@ -617,6 +621,28 @@ struct ContentView: View {
             source: .share,
             destination: decision.destination
         ))
+    }
+
+    /// 共有カードの許可待ちなど、共有の着地が既に入っているときに追加画面を開く（#393）。
+    private func openAddAlarmFromShareLanding(_ sound: AlarmSound) {
+        guard addAlarmRequest == nil,
+              !addScreenVisible,
+              shareLanding.addAlarmSound?.id == sound.id else { return }
+        // onChange と onAppear の両方から来ても、追加画面は1回だけ開く。
+        let draft = shareLanding.shareCardDraft
+        shareLanding.shareCardDraft = nil
+        shareLanding.addAlarmSound = nil
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            importedAddAlarmSoundFileName = sound.fileName
+            addScreenDidSave = false
+            addScreenVisible = true
+            addAlarmRequest = AddAlarmRequest(
+                source: nil,
+                initialSound: sound,
+                initialShareCardDraft: draft
+            )
+        }
     }
 
     /// 共有された音の切り取り画面を、落ち着いているときだけ1件ずつ開く（#222）。

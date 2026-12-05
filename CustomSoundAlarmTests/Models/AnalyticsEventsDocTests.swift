@@ -15,6 +15,10 @@ struct AnalyticsEventsDocTests {
         "permission_banner_tapped",
         "sound_import_landed",
         "sound_thumbnail_changed",
+        "share_card_shown",
+        "share_alarm_created",
+        "share_card_dismissed",
+        "share_card_ingested",
         "silent_sound_blocked",
         "alarm_fired",
         "alarm_stopped",
@@ -111,6 +115,14 @@ struct AnalyticsEventsDocTests {
         )
         #expect(row.contains("processing_ms_bucket"))
         #expect(row.contains("under_300ms"))
+    }
+
+    @Test
+    func shareCardEventsAreDocumented() throws {
+        let doc = try String(contentsOf: docURL, encoding: .utf8)
+        for name in ["share_card_shown", "share_alarm_created", "share_card_dismissed", "share_card_ingested"] {
+            #expect(doc.contains("| `\(name)` |"), "\(name) が docs にありません")
+        }
     }
 
     @Test

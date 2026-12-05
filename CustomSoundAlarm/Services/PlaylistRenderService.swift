@@ -341,8 +341,7 @@ final class PlaylistRenderService {
         if let bundleURL = Bundle.main.url(forResource: base, withExtension: "caf") {
             return bundleURL
         }
-        let url = soundsDirectory.appendingPathComponent(fileName)
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        return AudioConverter.shared.resolveSoundURL(fileName: fileName)
     }
 
     /// 書き出せなかった理由を、空の音・ファイル無し・読み込めないで分ける（#307）。

@@ -30,7 +30,7 @@ final class AudioPlayer {
                 withExtension: "caf"
             )
         } else {
-            url = AudioConverter.shared.soundsDirectory.appendingPathComponent(sound.fileName)
+            url = AudioConverter.shared.resolveSoundURL(fileName: sound.fileName)
         }
 
         guard let url, FileManager.default.fileExists(atPath: url.path) else {
@@ -68,11 +68,9 @@ final class AudioPlayer {
     func playFile(fileName: String) {
         stop()
 
-        let importedURL = AudioConverter.shared.soundsDirectory
-            .appendingPathComponent(fileName)
         let url: URL?
-        if FileManager.default.fileExists(atPath: importedURL.path) {
-            url = importedURL
+        if let resolved = AudioConverter.shared.resolveSoundURL(fileName: fileName) {
+            url = resolved
         } else {
             let base = fileName.replacingOccurrences(of: ".caf", with: "")
             url = Bundle.main.url(forResource: base, withExtension: "caf")

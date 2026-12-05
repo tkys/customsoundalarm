@@ -424,3 +424,16 @@
 "more_accessibility_fmt" = "%1$@, %2$@";
 
 "control_open_list" = "My Sound Alarm";
+"share_card_create" = "Als wekker instellen";
+"share_card_details" = "Meer opties";
+"share_card_later" = "Later";
+"share_card_done" = "Gereed";
+"share_card_retry" = "Opnieuw proberen";
+"share_card_range" = "Afspeelbereik";
+"share_card_day_today_fmt" = "Vandaag (%@)";
+"share_card_day_tomorrow_fmt" = "Morgen (%@)";
+"share_card_ring_tomorrow_fmt" = "Gaat morgen om %@ af";
+"share_card_load_failed" = "Geluid kon niet worden geladen.";
+"share_card_save_failed" = "Wekker kon niet worden opgeslagen.";
+"share_card_play" = "Afspelen";
+"share_card_pause" = "Pauzeren";

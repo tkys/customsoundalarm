@@ -286,8 +286,9 @@ enum BackupLoudVariantService {
         if let bundleURL = Bundle.main.url(forResource: base, withExtension: "caf") {
             return SourceInfo(url: bundleURL, source: .preset)
         }
-        let url = soundsDirectory.appendingPathComponent(fileName)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        guard let url = AudioConverter.shared.resolveSoundURL(fileName: fileName) else {
+            return nil
+        }
         return SourceInfo(url: url, source: .imported)
     }
 }

@@ -23,6 +23,8 @@ struct RootTabView: View {
     @State private var shareLanding = ShareImportLanding.shared
     /// スクリーンショット用（DEBUGのみ・#239）
     @State private var showingShareReceipt = false
+    /// スクリーンショット・UIテスト用の共有カード（DEBUGのみ・#393）
+    @State private var showingShareCard = false
     /// コントロールセンターから開く要求（#272）
     @State private var controlOpenKind: ControlOpenKind?
     @State private var controlRouter = ControlOpenRouter.shared
@@ -71,11 +73,23 @@ struct RootTabView: View {
             if AppGroup.isUITestShowShareReceipt {
                 showingShareReceipt = true
             }
+            if AppGroup.isUITestOpenShareCard {
+                showingShareCard = true
+            }
+            if ShareCardPendingIngestor.presentIfNeeded() {
+                selection = .alarms
+            }
             if AppGroup.isUITestShowPlaylistUnlock {
                 try? await Task.sleep(for: .milliseconds(500))
                 unlock.presentForUITest()
             }
             #endif
+        }
+        .onOpenURL { url in
+            guard url.scheme == "customsoundalarm" else { return }
+            if ShareCardPendingIngestor.presentIfNeeded() {
+                selection = .alarms
+            }
         }
         .onChange(of: unlock.isPresented) { _, isPresented in
             showingUnlock = isPresented
@@ -169,6 +183,9 @@ struct RootTabView: View {
         #if DEBUG
         .fullScreenCover(isPresented: $showingShareReceipt) {
             ShareReceiptPreviewView()
+        }
+        .fullScreenCover(isPresented: $showingShareCard) {
+            ShareCardPreviewView(mediaPath: AppGroup.uiTestShareCardMediaPath)
         }
         #endif
     }

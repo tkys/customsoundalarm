@@ -54,6 +54,8 @@ struct AlarmDetailView: View {
     /// video/audio → 表示直後にサウンド選択を開き該当の取り込みを直接開く。
     /// preset → プリセット先頭を選択済みにする。nil なら従来どおり
     var initialImport: OnboardingSource?
+    /// 共有カードから開いた追加画面か（#393）
+    private let isFromShareCard: Bool
 
     @State private var selectedTime: Date
     @State private var label: String
@@ -115,12 +117,14 @@ struct AlarmDetailView: View {
         initialImport: OnboardingSource? = nil,
         initialSound: AlarmSound? = nil,
         initialPlaylistID: UUID? = nil,
+        initialShareCardDraft: ShareCardAlarmDraft? = nil,
         onClose: (() -> Void)? = nil,
         onSaved: ((AlarmEntry, Bool, Bool, StackOffer?) -> Void)? = nil
     ) {
         self.mode = mode
         self.initialImport = initialImport
         self.initialPlaylistID = initialPlaylistID
+        self.isFromShareCard = initialShareCardDraft != nil
         self.onClose = onClose
         self.onSaved = onSaved
 
@@ -147,7 +151,22 @@ struct AlarmDetailView: View {
         let startHolidayRingOverrides: Set<String>
         let startSkipDates: Set<String>
 
-        if case .edit(let entry) = mode {
+        if let initialShareCardDraft {
+            var components = DateComponents()
+            components.hour = initialShareCardDraft.hour
+            components.minute = initialShareCardDraft.minute
+            startTime = Calendar.current.date(from: components) ?? Date()
+            startLabel = initialShareCardDraft.label
+            startWeekdays = Set(initialShareCardDraft.repeatWeekdays)
+            startSound = initialSound
+            startSnoozeMinutes = initialShareCardDraft.snoozeMinutes
+            startBackupMinutes = initialShareCardDraft.backupMinutes
+            startPlaylistID = nil
+            startFadeIn = .off
+            startSkipsHolidays = false
+            startHolidayRingOverrides = []
+            startSkipDates = []
+        } else if case .edit(let entry) = mode {
             var components = DateComponents()
             components.hour = entry.hour
             components.minute = entry.minute
@@ -1484,11 +1503,27 @@ struct AlarmDetailView: View {
                         secondsToSave: max(0, Int(Date().timeIntervalSince(openedAt))),
                         prevAlarmTime: nil
                     ),
+                    source: isFromShareCard ? .shareCard : nil,
                     batchID: stackOffer?.batchID,
                     batchIndex: stackOffer == nil ? nil : 0
                 ),
                 properties: AlarmSaveAnalytics.hoursUntilProperties(for: entry)
             )
+            if isFromShareCard {
+                let startedAt = ShareImportLanding.shared.shareCardStartedAt ?? Date()
+                ShareCardAnalytics.enqueue(ShareCardAnalytics.alarmCreatedEvent(
+                    secondsFromOpen: max(0, Int(Date().timeIntervalSince(startedAt))),
+                    rangeMoved: false,
+                    rangeLengthBucket: ShareCardRangeLogic.lengthBucket(
+                        selectedSound?.durationSeconds ?? 0
+                    ),
+                    detailsOpened: false,
+                    repeatKind: ShareCardTimeLogic.repeatKind(
+                        weekdays: Array(repeatWeekdays)
+                    )
+                ))
+                ShareImportLanding.shared.shareCardStartedAt = nil
+            }
             if let backupMinutes {
                 AnalyticsService.shared.capture(.backupAlarmEnabled(minutes: backupMinutes))
             }

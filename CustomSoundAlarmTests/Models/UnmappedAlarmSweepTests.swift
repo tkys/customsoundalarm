@@ -48,6 +48,20 @@ struct UnmappedAlarmSweepTests {
     }
 
     @Test
+    func orphanIDs_keepTheInboxAlarmUntilItIsIngested() {
+        // 共有カードが登録したが、本体がまだ受け取り箱を取り込んでいない（#393）
+        let inbox = UUID()
+        let snapshots = [AlarmSnapshot(id: inbox, state: .scheduled)]
+        #expect(
+            UnmappedAlarmSweep.orphanIDs(
+                snapshots: snapshots,
+                knownIDs: [],
+                inboxIDs: [inbox]
+            ).isEmpty
+        )
+    }
+
+    @Test
     func orphanIDs_emptyWhenAllKnown() {
         let a = UUID(), b = UUID()
         let snapshots = [AlarmSnapshot(id: a, state: .scheduled), AlarmSnapshot(id: b, state: .scheduled)]
