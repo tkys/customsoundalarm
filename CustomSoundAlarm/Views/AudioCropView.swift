@@ -352,10 +352,13 @@ struct AudioCropView: View {
         thumbnailFileName: String?
     ) async throws {
         let fileName = result.fileName
+        let candidates = thumbnailFileName.map { [$0] } ?? []
         let sound = AlarmSound(
             name: NameInputLogic.trimmed(soundName),
             fileName: fileName,
             thumbnailFileName: thumbnailFileName,
+            thumbnailCandidateFileNames: candidates,
+            importKind: source.source == .musicLibrary ? "music" : "audio",
             lufsAtImport: result.lufsBefore,
             gainDbAtImport: result.gainDb
         )

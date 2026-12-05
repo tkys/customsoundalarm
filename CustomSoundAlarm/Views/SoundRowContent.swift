@@ -101,6 +101,10 @@ struct SoundRowContent: View {
         .foregroundStyle(.primary)
         .accessibilityIdentifier(rowIdentifier)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        #if DEBUG
+        // UIテスト用: いまの画像のファイル名を読めるようにする（#391）
+        .accessibilityValue(sound?.thumbnailFileName ?? "")
+        #endif
     }
 
     @ViewBuilder

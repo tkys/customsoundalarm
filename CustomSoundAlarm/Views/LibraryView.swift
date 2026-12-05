@@ -23,6 +23,8 @@ struct LibraryView: View {
     @State private var listViewport: CGRect = .zero
     @State private var didRunLibraryLandingUITest = false
     @State private var musicLibrary = MusicLibraryImportController()
+    /// 画像を変えるシート（#391）
+    @State private var changingImageSound: AlarmSound?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// サウンド一覧のバナー枠（#266）。試聴中は出さない。
@@ -47,6 +49,9 @@ struct LibraryView: View {
                     spotlightFrameStore: soundFrameStore,
                     onImportedSound: { sound, source in
                         handleLibraryImportSaved(sound, source: source)
+                    },
+                    onChangeImage: { sound in
+                        changingImageSound = sound
                     }
                 )
 
@@ -110,6 +115,19 @@ struct LibraryView: View {
             }
             .warmListBackground()
             .navigationTitle(String(localized: "library_title"))
+            .sheet(item: $changingImageSound) { sound in
+                SoundImagePickerSheet(soundID: sound.id)
+                    .presentationDetents([.medium, .large])
+            }
+            .task {
+                #if DEBUG
+                if AppGroup.isUITestOpenImageChange,
+                   let sound = soundStore.sounds.first(where: { !$0.isPreset }) {
+                    try? await Task.sleep(for: .milliseconds(700))
+                    changingImageSound = sound
+                }
+                #endif
+            }
             .navigationDestination(for: UUID.self) { id in
                 if let playlist = store.playlist(id: id) {
                     PlaylistEditorView(playlist: playlist, showsCancel: false) { _ in }

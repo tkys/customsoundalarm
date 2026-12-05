@@ -117,6 +117,13 @@ final class SoundStore {
         save()
     }
 
+    /// 画像を差し替える（#391）。サムネイルのファイルは消さない（候補として残す）。
+    func updateThumbnail(soundID: UUID, fileName: String) {
+        guard let index = sounds.firstIndex(where: { $0.id == soundID }) else { return }
+        sounds[index].thumbnailFileName = fileName
+        save()
+    }
+
     func rename(_ sound: AlarmSound, to newName: String) {
         guard let index = sounds.firstIndex(where: { $0.id == sound.id }) else { return }
         // 自分の名前は比べる相手から外す（#372）
@@ -134,9 +141,12 @@ final class SoundStore {
         BackupLoudVariantService.deleteVariant(for: sound.fileName)
         if !sound.isPreset {
             try? AudioConverter.shared.deleteSound(fileName: sound.fileName)
-            // サムネイルも一緒に消す（#86）
+            // サムネイルと候補も一緒に消す（#86 / #391）
             if let thumbnailFileName = sound.thumbnailFileName {
                 SoundThumbnailStore.shared.delete(fileName: thumbnailFileName)
+            }
+            for candidate in sound.thumbnailCandidateFileNames ?? [] {
+                SoundThumbnailStore.shared.delete(fileName: candidate)
             }
         } else {
             // プリセット削除を記録し、再起動時に復活しないようにする（罠1）

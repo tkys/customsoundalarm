@@ -47,6 +47,55 @@ enum SoundThumbnailLogic {
         }
     }
 
+    // MARK: - 候補のコマを取る時刻（#391）
+
+    /// 候補を取る範囲。切り取った範囲を使い、2秒未満なら動画全体に戻す。
+    /// 末尾の締めの画面（#392）があれば、その手前までにする。
+    static func candidateRange(
+        start: Double,
+        end: Double,
+        duration: Double,
+        endCardStart: Double? = nil
+    ) -> ClosedRange<Double> {
+        guard duration > 0 else { return 0...0 }
+        var lower = max(0, min(start, duration))
+        var upper = max(lower, min(end, duration))
+        if let endCardStart, endCardStart > 0 {
+            upper = min(upper, max(0, endCardStart - 0.05))
+        }
+        if upper - lower < 2 {
+            lower = 0
+            upper = duration
+            if let endCardStart, endCardStart > 0 {
+                upper = min(upper, max(0, endCardStart - 0.05))
+            }
+        }
+        if upper <= lower { return 0...duration }
+        return lower...upper
+    }
+
+    /// 範囲から均等に `count` 枚の時刻を返す（各区分の中央）。
+    static func candidateTimes(
+        start: Double,
+        end: Double,
+        duration: Double,
+        endCardStart: Double? = nil,
+        count: Int = 8
+    ) -> [Double] {
+        let range = candidateRange(
+            start: start,
+            end: end,
+            duration: duration,
+            endCardStart: endCardStart
+        )
+        let width = range.upperBound - range.lowerBound
+        guard width > 0, count > 0 else { return [] }
+        return (0..<count).map { index in
+            range.lowerBound
+                + width * (Double(index) + 0.5) / Double(count)
+        }
+    }
+
     // MARK: - フレーム候補から最良の1枚を選ぶ
 
     /// 標本の分散を計算する（輝度の散らばり = 画面としての情報量の代理指標）。

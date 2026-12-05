@@ -52,6 +52,20 @@ enum PermissionBannerStep: String, Sendable, CaseIterable {
     case settingsOpened = "settings_opened"
 }
 
+/// 画像の変更元（#391）。
+enum ThumbnailChangeSource: String, Sendable, CaseIterable {
+    case frame
+    case photo
+    case artwork
+}
+
+/// 画像を変えた音の種類（#391）。
+enum ThumbnailSoundKind: String, Sendable, CaseIterable {
+    case video
+    case audio
+    case music
+}
+
 /// 許可バナーの入口（#383）。
 enum PermissionBannerOrigin: String, Sendable, CaseIterable {
     /// 一覧の1行（#230）
@@ -182,6 +196,12 @@ enum AnalyticsEvent: Sendable {
 
     /// 取り込みを保存したあとの着地先（#246 / #392）
     case soundImportLanded(source: SoundImportSource, destination: ShareImportDestination)
+
+    /// 音の画像を変えた（#391）
+    case soundThumbnailChanged(
+        source: ThumbnailChangeSource,
+        soundKind: ThumbnailSoundKind
+    )
 
     /// 無音・ほぼ無音のため保存を止めた／選び直した（#256）
     case silentSoundBlocked(
@@ -500,6 +520,7 @@ enum AnalyticsEvent: Sendable {
         case .permissionBannerShown: return "permission_banner_shown"
         case .permissionBannerTapped: return "permission_banner_tapped"
         case .soundImportLanded: return "sound_import_landed"
+        case .soundThumbnailChanged: return "sound_thumbnail_changed"
         case .silentSoundBlocked: return "silent_sound_blocked"
         case .videoImportStarted: return "video_import_started"
         case .videoImportFailed: return "video_import_failed"
@@ -704,6 +725,11 @@ enum AnalyticsEvent: Sendable {
             return [
                 "source": source.rawValue,
                 "destination": destination.rawValue
+            ]
+        case let .soundThumbnailChanged(source, soundKind):
+            return [
+                "source": source.rawValue,
+                "sound_kind": soundKind.rawValue
             ]
         case let .silentSoundBlocked(level, source, action):
             return [

@@ -415,6 +415,29 @@ struct AnalyticsEventTests {
         }
     }
 
+    @Test
+    func soundThumbnailChangedProperties() {
+        let event = AnalyticsEvent.soundThumbnailChanged(
+            source: .frame,
+            soundKind: .video
+        )
+        #expect(event.name == "sound_thumbnail_changed")
+        #expect(event.properties.count == 2)
+        #expect(event.properties["source"] as? String == "frame")
+        #expect(event.properties["sound_kind"] as? String == "video")
+
+        for source in ThumbnailChangeSource.allCases {
+            for kind in ThumbnailSoundKind.allCases {
+                let value = AnalyticsEvent.soundThumbnailChanged(
+                    source: source,
+                    soundKind: kind
+                )
+                #expect(value.properties["source"] as? String == source.rawValue)
+                #expect(value.properties["sound_kind"] as? String == kind.rawValue)
+            }
+        }
+    }
+
     // MARK: alarm history (#241)
 
     @Test

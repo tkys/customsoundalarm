@@ -45,6 +45,7 @@
 
 /* SoundPickerView */
 "rename" = "Přejmenovat";
+"change_image" = "Změnit obrázek";
 "sound_name_placeholder" = "Název zvuku";
 "presets" = "Připraveno k použití";
 "imported_sounds" = "Moje zvuky";

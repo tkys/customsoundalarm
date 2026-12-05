@@ -27,6 +27,8 @@ struct SoundLibrarySections: View {
     var spotlightFrameStore: RowFrameStore<String>?
     /// ライブラリから取り込みを保存したとき（#246）。経路も渡す（#392）。
     var onImportedSound: ((AlarmSound, SoundImportSource) -> Void)?
+    /// 長押しメニューの「画像を変更」（#391）。シートは親画面が出す。
+    var onChangeImage: ((AlarmSound) -> Void)?
 
     @State private var soundStore = SoundStore.shared
     @State private var audioPlayer = AudioPlayer.shared
@@ -51,6 +53,7 @@ struct SoundLibrarySections: View {
     }
 
     var body: some View {
+        Group {
         // 取り込み・名前変更の提示は「動画から音声を追加」の行1つだけに付ける（下の addVideo）。
         // Group や Section に付けると、List の中では各セクション・各行に複製され、
         // 同じシートを何度も開こうとして失敗し、アラームの追加画面ごと閉じてしまう（1.8.1・実機で再現）。
@@ -90,6 +93,7 @@ struct SoundLibrarySections: View {
         if let middle { middle }
         standardSection
         errorSection
+        }
     }
 
     // MARK: - My Sounds
@@ -273,6 +277,15 @@ struct SoundLibrarySections: View {
                     )
                     .contextMenu {
                         if !isSelecting {
+                            Button {
+                                // メニューが閉じてからシートを出す（#391）
+                                Task { @MainActor in
+                                    try? await Task.sleep(for: .milliseconds(300))
+                                    onChangeImage?(sound)
+                                }
+                            } label: {
+                                Label("change_image", systemImage: "photo")
+                            }
                             Button {
                                 renameText = sound.name
                                 renamingSound = sound

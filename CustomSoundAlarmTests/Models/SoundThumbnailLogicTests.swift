@@ -139,4 +139,53 @@ struct SoundThumbnailLogicTests {
         let decoded = try JSONDecoder().decode(AlarmSound.self, from: data)
         #expect(decoded.thumbnailFileName == "thumb.jpg")
     }
+
+    // MARK: - 候補のコマの時刻（#391）
+
+    @Test
+    func candidateTimesStayInsideTheTrimmedRange() {
+        let times = SoundThumbnailLogic.candidateTimes(
+            start: 10,
+            end: 20,
+            duration: 60
+        )
+        #expect(times.count == 8)
+        #expect(times.allSatisfy { $0 >= 10 && $0 <= 20 })
+        #expect(times == times.sorted())
+    }
+
+    @Test
+    func aShortRangeFallsBackToTheWholeVideo() {
+        let times = SoundThumbnailLogic.candidateTimes(
+            start: 10,
+            end: 10.5,
+            duration: 30
+        )
+        #expect(times.count == 8)
+        #expect(times.allSatisfy { $0 >= 0 && $0 <= 30 })
+        #expect(times.first ?? 0 < 10)
+    }
+
+    @Test
+    func theEndCardIsExcludedFromTheCandidates() {
+        let times = SoundThumbnailLogic.candidateTimes(
+            start: 0,
+            end: 30,
+            duration: 30,
+            endCardStart: 27
+        )
+        #expect(!times.isEmpty)
+        #expect(times.allSatisfy { $0 < 27 })
+    }
+
+    @Test
+    func candidateCountCanBeChanged() {
+        let times = SoundThumbnailLogic.candidateTimes(
+            start: 0,
+            end: 16,
+            duration: 16,
+            count: 4
+        )
+        #expect(times.count == 4)
+    }
 }

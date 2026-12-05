@@ -45,6 +45,7 @@
 
 /* SoundPickerView */
 "rename" = "Renommer";
+"change_image" = "Changer l’image";
 "sound_name_placeholder" = "Nom du son";
 "presets" = "Prêts à l’emploi";
 "imported_sounds" = "Mes sons";
